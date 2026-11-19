@@ -1,0 +1,18 @@
+system                          planets     largest [Me]          at [AU]              AMD              S_c     M<1.5AU [Me]  M(1.3-2AU) [Me]            water       giant [AU]
+Solar System                          4             1.00             1.00           0.0016               90             1.87             0.11          1.2e-04             5.20
+seed 1 embryos                        8             1.07             2.41           0.0748               62             0.21             0.00          6.2e-01             6.10
+seed 2 embryos                        6             1.96             2.39           0.0667              102             0.13             0.80          6.8e-01             6.11
+seed 3 embryos                       11             1.07             3.81           0.0413               34             0.38             0.28          6.2e-01             6.11
+seed 4 embryos                        4             1.70             3.05           0.0472               64             0.11             1.14          7.0e-01             6.11
+seed 5 embryos                        7             1.07             2.25           0.0831               55             0.27             0.22          6.3e-01             6.10
+seed 6 embryos                        5             1.18             1.83           0.0607               98             0.08             1.24          5.6e-01             6.09
+seed 7 embryos                        9             1.96             2.69           0.0842               72             0.21             0.13          6.2e-01             6.11
+seed 8 embryos                        7             1.07             1.88           0.0234               85             0.18             1.18          5.3e-01             6.09
+seed 1 +planetesimals                 2             1.08             2.51           0.0061              165             0.00             0.47          7.6e-01             6.09
+seed 2 +planetesimals                 4             0.92             2.07           0.0419               82             0.09             0.00          7.0e-01             6.10
+seed 3 +planetesimals                 4             0.60             2.53           0.0151              115             0.00             0.56          7.1e-01             6.09
+seed 4 +planetesimals                 6             0.58             2.47           0.0224              167             0.05             0.53          6.6e-01             6.09
+seed 5 +planetesimals                 4             0.55             1.67           0.0242               65             0.00             0.55          6.6e-01             6.09
+seed 6 +planetesimals                 6             0.61             2.18           0.0166               84             0.23             0.59          5.6e-01             6.09
+seed 7 +planetesimals                 5             1.07             1.94           0.0034               75             0.23             1.14          6.5e-01             6.09
+seed 8 +planetesimals                 4             1.49             2.79           0.0073               67             0.09             0.50          6.9e-01             6.09
