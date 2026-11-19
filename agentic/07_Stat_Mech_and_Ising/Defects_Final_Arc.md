@@ -1,0 +1,281 @@
+# Defects from Cosmological Phase Transitions, Final Arc: What Does a Phase Transition Leave Behind?
+
+One of the three final seed projects. It builds on [Semester_Overview.md](Semester_Overview.md),
+the finished [KT_Equilibrium_Plan.md](KT_Equilibrium_Plan.md) (phase 0) and
+[Kibble_Zurek_Plan.md](Kibble_Zurek_Plan.md), whose steps 1–6 are reused here unchanged.
+This file adds the frame, the signature figures, a conserved-dynamics step, and the
+missing phases 4 (XY dynamics) and 5 (strings).
+
+## The Question
+
+When the early universe cooled through a symmetry-breaking transition, it left
+topological defects behind. Whether those defects are harmless, observable or fatal
+depends on what the transition left and what happened to it afterwards. Four things set
+the outcome:
+
+| Knob | Settings in this project | What it controls |
+|---|---|---|
+| **Symmetry** | Z₂ (Ising, real φ) vs U(1) (XY, complex φ) | The kind of defect: domain walls vs vortices, which are cosmic strings in 3D |
+| **Cooling rate** | Quench time τ_Q from ~30 to 10⁴ sweeps | How many defects form (Kibble–Zurek) |
+| **Dynamics afterwards** | Dissipative (Metropolis), conserved (Kawasaki), relativistic | How the network evolves: the growth law ℓ ∝ t^n |
+| **Background** | Flat vs expanding (radiation, matter) | Whether the network scales with the horizon |
+
+The project turns these knobs one at a time on one engine and records a **defect card**
+for every model:
+- the freeze-out exponent, ξ̂ ∝ τ_Q^a;
+- the growth law, ℓ(t) ∝ t^n with its log corrections;
+- the late-time defect density per horizon (or per ℓ²);
+- the cosmological verdict.
+
+The verdicts are concrete:
+- Walls dominate the universe (the Zel'dovich problem).
+- Global strings scale with a slowly growing log, which is the axion-string question.
+- Ising walls under conserved dynamics coarsen more slowly still.
+
+The punchline is a **defect atlas**: one panel per (symmetry, dynamics) pair at matched
+coarsening length, and every model's ℓ(t) on one rescaled plot. It shows which knob sets
+which part of the outcome. Symmetry picks the defect, dynamics picks the growth law, and
+the cooling rate only sets the starting point.
+
+**Plots are a deliverable.** The defects themselves are the pictures:
+- domain walls in Ising quench movies;
+- vortices on a phase field colored by hue, so each vortex is a point where all colors
+  meet;
+- string networks in 3D.
+
+Each step names a signature figure, and every snapshot uses the same color conventions.
+
+## Steps at a Glance
+
+| Step | Content | Source | Time (hands-on) | Signature figure |
+|---|---|---|---|---|
+| 0 | Close the phase-0 error-bar question | new | ~30 min | Υ(T = 1.4, L = 16) with blocked vs replica errors |
+| 1 | Ising checkerboard engine, plus the first quench movie | KZ step 1 | ~45–60 min | Onsager check; quench movie with domain walls drawn |
+| 2 | Critical slowing down: z | KZ step 2 | ~45–60 min | τ_int vs L with the z fit; Binder-crossing collapse |
+| 3 | Kibble–Zurek at the crossing | KZ step 3 | ~60 min | ξ(t)/ξ̂ vs t/t̂ collapsed for all τ_Q; snapshots at freeze-out for 4 τ_Q |
+| 4 | Coarsening: non-conserved vs conserved | KZ step 4 + new | ~75 min | ℓ(t) with slopes 1/2 and 1/3; S(k) collapse; side-by-side movies |
+| 5 | Slow quench into the ordered phase | KZ step 5 | ~45 min | ℓ_final vs τ_Q with the two-regime model |
+| 6 | Relativistic walls in an expanding universe | KZ step 6 | ~60–75 min | Walls per horizon vs η; Ising t^(1/2) vs φ⁴ η on one plot; Zel'dovich table |
+| 7 | XY Kibble–Zurek through T_KT | new (phase 4a) | ~60–75 min | n_v vs τ_Q: power-law fit vs log form; vortex snapshots at freeze-out |
+| 8 | XY coarsening: vortex annihilation | new (phase 4b) | ~60 min | Hue-colored phase movie; n_v(t) ∝ ln t / t; pair-annihilation test |
+| 9 | Relativistic global vortices in 2D | new (phase 5a) | ~45 min | Vortices per horizon vs η, next to the XY Metropolis result |
+| 10 | Global strings in 3D (GPU) | new (phase 5b) | ~90 min | 3D render of the string network; scaling parameter ξ vs ln(m_r t) |
+| 11 | Defect atlas, website and talk | new | ~3 h | Atlas grid; all growth laws on one plot; defect cards |
+
+**First-hour milestone:** step 1 ends with an Ising quench movie. Random spins at
+T = ∞ quench to 0.5 T_c with the domain walls drawn. It comes from the same engine the
+Onsager checks validate, so the first thing shown is already a defect network.
+
+**Total:** about 13–15 h hands-on, plus overnight compute for steps 3, 7 and 10. Steps
+1–6 are a complete Z₂ project, and steps 7–10 extend it to U(1). Stop for sign-off after
+every step.
+
+## Conventions
+
+The conventions of [Kibble_Zurek_Plan.md](Kibble_Zurek_Plan.md) hold: J = k_B = 1,
+periodic L × L, time in sweeps, and one update rule for every dynamical measurement.
+Additions:
+- **One engine, swappable spin type.** `lattice.py` already has the XY checkerboard.
+  Ising, Kawasaki and XY share the sweep structure and the replica batching (R, L, L).
+- **GPU for the field codes only.** Steps 9–10 use torch on the RTX 4090. The Monte
+  Carlo stays in numba. Check every torch kernel against a numpy version on a small grid
+  first.
+- **Figures:**
+  - Ising snapshots use two flat colors with walls drawn in black.
+  - XY snapshots color θ with a cyclic colormap (twilight or HSV), with vortices as white
+    dots and antivortices as black.
+  - 3D strings are rendered as tubes through plaquettes with nonzero winding.
+  - Every movie is saved as MP4 and GIF for the site.
+- **References:** check every DOI before it goes in a plan, as before.
+- Run everything in the `HaloPipeline` env.
+
+## Steps
+
+### Step 0: The phase-0 loose end (~30 min)
+
+At T = 1.4 and L = 16 the stiffness came out 3.8σ from zero, and two runs disagreed by
+2.6σ. The replica-scatter error bars may be too small, which would happen if each
+replica's time series is autocorrelated more than assumed or if the replicas share a
+seed.
+
+**Checks:**
+- Blocking analysis of Υ in each replica: the error should plateau with block size. If
+  it doesn't, the runs are too short.
+- Distinct seeds: confirm that no two replicas give identical streams.
+- Υ at T = 1.4 should fall towards zero as L grows (L = 16, 32, 64). A nonzero value at
+  L = 16 is allowed; it is a finite-size effect.
+
+**Result:** corrected error bars, and the phase-0 stiffness figure redone if they change.
+
+### Steps 1–6: The Z₂ story
+
+Follow [Kibble_Zurek_Plan.md](Kibble_Zurek_Plan.md), steps 1–6, with its checks
+unchanged. This plan adds the signature figures and one new piece of physics in step 4.
+
+**Step 1:** add the quench movie (the first-hour milestone) after the checks pass:
+L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
+
+**Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
+τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
+identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs
+t/t̂ collapse from the KZ plan.
+
+**Step 4, new: conserved dynamics.** Metropolis lets the magnetization change. Kawasaki
+dynamics swaps neighbouring opposite spins, so the magnetization is conserved. That is
+the analog of a conserved order parameter, like a binary alloy separating. Walls can
+then only move by transporting material, and coarsening slows from t^(1/2)
+(Allen–Cahn) to t^(1/3) (Lifshitz–Slyozov).
+- **Engine:** Kawasaki moves on a checkerboard of bonds, so that no two moves in one
+  sub-sweep share a site.
+- **Checks:**
+  - Magnetization is conserved exactly in every sweep.
+  - Equilibrium ⟨u⟩ at fixed M = 0 matches a long Metropolis run in the canonical
+    ensemble at L = 32, within the expected finite-size difference.
+  - ℓ(t) ∝ t^(1/3) at late times, with the slow approach to the asymptote seen by
+    Huse (1986). Fit the effective exponent against 1/ℓ, as he does.
+- **Signature figure:** Metropolis and Kawasaki quench movies side by side at the same
+  sweep counts, and both ℓ(t) curves on one log-log plot with slopes 1/2 and 1/3.
+
+**Step 6, signature figure:** the walls of the expanding φ⁴ field, with the horizon size
+drawn as a circle in each frame. The circle grows with the walls, which is scaling in a
+picture. Then the Zel'dovich table: domination time and temperature for wall tensions
+σ^(1/3) = 1 MeV, 1 GeV and 1 TeV.
+
+### Step 7: XY Kibble–Zurek through T_KT (~60–75 min)
+
+The XY transition is different in kind. Above T_KT the correlation length diverges
+exponentially, ξ ~ exp(b/√ε), not as a power. Below T_KT the whole phase is critical:
+correlations decay as a power law at every T < T_KT. Two consequences follow:
+- the freeze-out estimate picks up logarithms;
+- there is no clean "adiabatic again" regime after the crossing, because coarsening goes
+  on throughout the critical phase.
+
+The expected result is ξ̂² ∝ τ_Q / ln(τ_Q/τ₀), up to further log corrections, giving
+n_v ∝ 1/ξ̂² (Jelić & Cugliandolo 2011). Confirm the form against the paper before fitting.
+
+**Protocol:** the phase-0 XY engine with the same Metropolis update. Ramp linearly
+through T_KT = 0.893 from T_i = 1.5 to T_f = 0.3, for τ_Q from 30 to 10⁴ sweeps, at
+L = 256 with ~20 replicas. Count vortices along the ramp.
+
+**Checks:**
+- A pure power law fit to n_v(τ_Q) at the crossing gives an exponent that drifts with the
+  τ_Q window, while the log form fits the whole range with a fixed exponent. Show both.
+  This is the main result of the step.
+- The dynamic exponent is z = 2 for XY Metropolis below T_KT. Measure the
+  autocorrelation time of the magnetization at T = 0.6 for L = 16–64, as in step 2.
+- Finite size: rerun the slowest ramp at L = 128 and show where it departs.
+
+**Signature figure:** n_v vs τ_Q on log-log axes, with the power-law and log-form fits
+and residuals. Beside it, hue-colored phase snapshots at the crossing for three τ_Q, with
+vortices marked.
+
+### Step 8: XY coarsening, vortex annihilation (~60 min)
+
+Quench instantly from random angles to T = 0.3. Vortex–antivortex pairs find each other
+and annihilate. The attraction is logarithmic and the drag carries a ln R factor, so the
+growth law is not a clean power: ℓ ∝ (t / ln t)^(1/2), and n_v ∝ ln(t/t₀)/t (Yurke et al.
+1993; Bray 1994).
+
+**Checks:**
+- **Mechanism test, the pair analog of the shrinking droplet.** Plant one pair at
+  separation R₀ = 10, 20, 40, 80 at T = 0.3 and record the annihilation time. The
+  logarithmic force with a log-enhanced drag predicts t_ann ∝ R₀² ln(R₀/a). Show that it
+  beats a pure R₀² fit.
+- n_v(t) follows ln(t/t₀)/t at late times. A pure 1/t fit leaves a systematic residual.
+- The structure factor of the spin field collapses with ℓ, as Ising did in step 4.
+- Total vortex charge is zero at every frame.
+
+**Signature figure:** the coarsening movie. A hue-colored phase field with vortices as
+dots, on a log time axis, so pairs visibly find each other and vanish. Below it, n_v(t)
+with the log form and the pure power law.
+
+### Step 9: Relativistic global vortices in 2D (~45 min)
+
+Step 6's field code with a complex φ and V = (λ/4)(|φ|² − v²)². This is the same U(1)
+symmetry as XY, with relativistic dynamics, in the same expanding background as step 6.
+- **Checks:**
+  - **Static vortex profile.** Solve the radial ODE for |φ| = v f(r) with winding 1
+    (shooting or relaxation). Placed on the grid, the vortex stays put, and its energy
+    within radius R grows as πv² ln(R/δ).
+  - In flat space, energy is conserved to second order in dt.
+  - Vortices are counted with the same plaquette winding code as XY, so both models use
+    identical definitions.
+- **Signature figure:** vortices per horizon area vs η, compared with XY Metropolis's
+  n_v(t) from step 8. Same symmetry, different dynamics, different growth: the U(1)
+  version of step 6's walls comparison.
+
+### Step 10: Global strings in 3D (~90 min + GPU hours)
+
+The same field in 3D, on the GPU with torch, at N³ = 256³ (512³ if memory allows). In 3D
+the vortices become strings. Global strings, such as axion strings, are expected to reach
+scaling: about one string per horizon. But the measured number per horizon,
+ξ = ρ_string t² / μ, keeps growing slowly as ln(m_r t) (Gorghetto, Hardy & Villadoro
+2018). That log growth decides how many axions the network radiates.
+
+Use the fixed-comoving-width trick from step 6 so the core stays resolved. State the
+choice; Gorghetto et al. discuss what it does to the log.
+
+**Checks:**
+- The torch kernels match a numpy reference on a 32³ grid to round-off.
+- A straight static string, from step 9's profile extruded along z, stays put. Its energy
+  per length matches πv² ln(R/δ).
+- String length from plaquette windings: a planted ring of radius R measures 2πR within
+  the lattice-direction factor. Calibrate it once and state it.
+
+**Signature figure:**
+- a 3D render of the string network at three times (a matplotlib 3D tube plot, or a
+  plotly HTML export for the website), with the horizon size marked;
+- the scaling parameter ξ vs ln(m_r t), showing its slow climb, against the published
+  trend.
+
+### Step 11: Defect atlas, website and talk (~3 h)
+
+**The atlas** (the project's main figure):
+- **Grid:** rows are symmetry (Z₂, U(1)) and columns are dynamics (Metropolis, Kawasaki,
+  relativistic flat, relativistic expanding). Each cell holds a snapshot at matched ℓ and
+  the cell's defect card. Cells that make no sense (Kawasaki XY) are marked as such, not
+  left blank.
+- **Growth laws:** every model's ℓ(t) on one log-log plot, normalized to cross at ℓ = 1,
+  with the predicted laws as dashed lines: t^(1/2), t^(1/3), (t / ln t)^(1/2) and η.
+
+**Website:**
+- **Landing page:** the atlas as a clickable grid, each cell opening its step page with
+  the movie, the checks and the defect card.
+- A Kibble–Zurek page with the freeze-out snapshot row and the collapse.
+- A cosmology page with the Zel'dovich table, the string scaling plot and the 3D render.
+
+**Talk:**
+1. The universe cools and picks vacua: Kibble's argument.
+2. How many defects form: the Kibble–Zurek collapse.
+3. What happens next depends on the dynamics: the growth-law plot.
+4. Symmetry picks the defect: walls vs strings.
+5. The cosmological verdicts: walls are fatal, and strings scale up to a log.
+
+## Push Harder
+
+Kept from the Kibble–Zurek plan:
+- biased walls (a field h or a potential tilt) as the escape from the Zel'dovich
+  problem;
+- 3D Ising (ξ̂ ∝ τ_Q^0.277);
+- an inhomogeneous cooling front;
+- gravitational waves from the wall network.
+
+New:
+- **Axion strings with walls.** Add a small tilt that breaks U(1) to Z_N. Each string
+  then bounds N walls; the network of strings plus walls collapses for N = 1 and is
+  stable for N > 1. This is the axion domain-wall problem, built from steps 6 and 10.
+- **Measure the axions.** The power spectrum of the phase field's radiation from the 3D
+  network in step 10.
+
+## Reading
+
+The background reviews and the per-step reading for steps 1–6 are in
+[Semester_Overview.md](Semester_Overview.md) and [Kibble_Zurek_Plan.md](Kibble_Zurek_Plan.md).
+For the new steps:
+- **Step 4 (conserved dynamics):** Huse, "Corrections to late-stage behavior in spinodal
+  decomposition: Lifshitz–Slyozov scaling and Monte Carlo simulations," PRB **34**, 7845
+  (1986). [doi:10.1103/PhysRevB.34.7845](https://doi.org/10.1103/PhysRevB.34.7845)
+- **Step 7:** Jelić & Cugliandolo, J. Stat. Mech. (2011) P02032. See the overview.
+- **Step 8:** Yurke, Pargellis, Kovacs & Huse, PRE **47**, 1525 (1993); Bray (1994).
+  See the overview.
+- **Step 10:** Gorghetto, Hardy & Villadoro, JHEP **07** (2018) 151. See the overview.

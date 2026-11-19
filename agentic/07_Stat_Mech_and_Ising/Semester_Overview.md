@@ -14,10 +14,11 @@ cosmic strings in 3D).
 | 1 | [Kibble_Zurek_Plan.md](Kibble_Zurek_Plan.md), steps 1–3 | Ising engine, dynamic exponent z, Kibble–Zurek exponent | ~2.5–3 h |
 | 2 | Kibble_Zurek_Plan.md, steps 4–5 | Coarsening; slow quench into the ordered phase | ~1.5–2 h |
 | 3 | Kibble_Zurek_Plan.md, step 6 | Relativistic φ⁴ walls; the Zel'dovich problem | ~1–1.25 h |
-| 4 | *to be written* | XY Kibble–Zurek with log corrections; vortex coarsening at (t/ln t)^½ | ~3–4 h |
-| 5 | *optional, to be written* | Complex φ in 3D: global or axion strings and their log scaling violation | open-ended |
+| 4 | [Defects_Final_Arc.md](Defects_Final_Arc.md), steps 7–8 | XY Kibble–Zurek with log corrections; vortex coarsening at (t/ln t)^½ | ~3–4 h |
+| 5 | [Defects_Final_Arc.md](Defects_Final_Arc.md), steps 9–10 | Complex φ in 3D: global or axion strings and their log scaling violation | open-ended |
 
-Phases 0–3 make a complete project. Phases 4–5 extend it to a semester.
+Phases 0–3 make a complete project. Phases 4–5 extend it to a semester. The final arc,
+with the defect atlas, signature figures and website, is [Defects_Final_Arc.md](Defects_Final_Arc.md).
 
 **Order of ideas:** equilibrium first (what the phases are). Then dynamics through the
 transition on the model with clean power laws (Ising). Then the same dynamics where the

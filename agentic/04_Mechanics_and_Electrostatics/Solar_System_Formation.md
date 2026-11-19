@@ -1,5 +1,8 @@
 # Solar System Formation: From Nebula to N-Body
 
+*The remaining work (Rung 6b step 2 through Rung 7, and the website) is planned in
+[Solar_System_Final_Arc.md](Solar_System_Final_Arc.md).*
+
 ## The Problem
 
 Start with a cold, rotating cloud of gas. Let it collapse into a protostar and a disk,
