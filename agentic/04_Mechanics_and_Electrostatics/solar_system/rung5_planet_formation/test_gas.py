@@ -133,7 +133,7 @@ def test_pebble_flux_is_the_solids_swept_up_by_the_growth_front():
     r_g = lambda t: (3 / 16) ** (1 / 3) * (G * M_STAR) ** (1 / 3) * (EPS_D * Z_PEBBLES) ** (2 / 3) * t ** (2 / 3)
     R = np.linspace(1e-3, 1000, 2000001)
     sig = np.array([disk_state(r, t, DISK)[0] for r in R[::1000]])
-    solids = lambda rg: np.trapz(np.where(R[::1000] < rg, 2 * np.pi * R[::1000] * Z_PEBBLES * sig, 0), R[::1000])
+    solids = lambda rg: np.trapezoid(np.where(R[::1000] < rg, 2 * np.pi * R[::1000] * Z_PEBBLES * sig, 0), R[::1000])
     finite_diff = (solids(r_g(t + dt)) - solids(r_g(t - dt))) / (2 * dt)
     assert np.isclose(pebble_flux(t, PEBBLE_DISK), finite_diff, rtol=0.02)
 

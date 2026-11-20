@@ -18,7 +18,7 @@ def test_kernel_is_normalized():
     h = 0.7
     r = np.linspace(0, 2 * h, 200001)
     integrand = 4 * np.pi * r**2 * np.array([kernel(x, h) for x in r])
-    assert np.isclose(np.trapz(integrand, r), 1.0, rtol=1e-8)
+    assert np.isclose(np.trapezoid(integrand, r), 1.0, rtol=1e-8)
 
 
 def test_kernel_derivative_matches_finite_difference():

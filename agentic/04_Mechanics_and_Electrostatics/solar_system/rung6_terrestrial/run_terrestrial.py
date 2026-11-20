@@ -67,7 +67,7 @@ vp = np.sqrt(mu * (1 + e) / r)
 x = np.stack([r * np.cos(phase), r * np.sin(phase), np.zeros(n_emb)], 1)
 u = np.stack([-vp * np.sin(phase), vp * np.cos(phase) * np.cos(inc), vp * np.cos(phase) * np.sin(inc)], 1)
 # Planetesimals: the rest of the solid mass between R_IN and R_OUT, placed following Sigma_s, slightly stirred.
-M_solid = np.trapz(2 * np.pi * grid * sigma_s, grid)
+M_solid = np.trapezoid(2 * np.pi * grid * sigma_s, grid)
 m_pl = (M_solid - m_emb.sum()) / N_PL if N_PL else 0.0
 cdf = np.cumsum(2 * np.pi * grid * sigma_s)
 a_pl = np.interp(rng.uniform(0, cdf[-1], N_PL), cdf, grid)

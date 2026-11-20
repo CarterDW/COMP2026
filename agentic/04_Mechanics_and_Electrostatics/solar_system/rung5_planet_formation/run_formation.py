@@ -51,7 +51,7 @@ disk = planet_forming_disk()
 M_star, mu = disk.M_star, G * disk.M_star
 grid = np.linspace(R_IN, R_OUT, 4000)
 sigma_s = solid_surface_density(grid, disk.sigma(grid, T_START))
-M_solid = np.trapz(2 * np.pi * grid * sigma_s, grid)
+M_solid = np.trapezoid(2 * np.pi * grid * sigma_s, grid)
 
 # Embryos: half the local isolation mass, 10 mutual Hill radii apart.
 a_emb, m_emb = [], []

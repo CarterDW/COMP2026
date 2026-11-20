@@ -68,12 +68,13 @@ def far_accelerations(Q, m, alive, big, rc):
     n = len(m)
     acc = np.zeros((n, 3))
     big_idx = np.flatnonzero(big & alive)
+    alive_idx = np.flatnonzero(alive)                 # skipping dead slots in order keeps every sum bit-identical
     for i in prange(n):
         if not alive[i]:
             continue
-        n_j = n if big[i] else len(big_idx)
+        n_j = len(alive_idx) if big[i] else len(big_idx)
         for jj in range(n_j):
-            j = jj if big[i] else big_idx[jj]
+            j = alive_idx[jj] if big[i] else big_idx[jj]
             if not interacts(i, j, alive, big):
                 continue
             d0, d1, d2 = Q[j, 0] - Q[i, 0], Q[j, 1] - Q[i, 1], Q[j, 2] - Q[i, 2]
@@ -487,8 +488,9 @@ def _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n
     in_enc = np.zeros(n, dtype=np.bool_)
     group = np.arange(n)                              # union-find: bodies linked by a close pair share a group
     big_idx = np.flatnonzero(big & alive)
+    alive_idx = np.flatnonzero(alive)                 # dead slots (e.g. spares for fragments) cost nothing
     for i in big_idx:
-        for j in range(n):
+        for j in alive_idx:
             if not interacts(i, j, alive, big) or (big[j] and j < i):      # each big-big pair once
                 continue
             # closest approach along the straight line between the start and end separations (scalar math: no

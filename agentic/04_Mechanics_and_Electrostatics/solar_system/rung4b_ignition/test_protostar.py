@@ -48,7 +48,7 @@ def test_energy_budget_closes():
     # Radiated energy minus fusion energy equals the gravitational energy released: int (L - L_H) dt = E0 - E_end.
     M, R0 = 1.0, 3.1 * R_SUN
     pm = ps.pre_main_sequence(M, R0, 1.0, 2e8)
-    radiated = np.trapz(pm["L_phot"] - pm["L_H"], pm["t"])
+    radiated = np.trapezoid(pm["L_phot"] - pm["L_H"], pm["t"])
     released = ps.energy(M, R0) - ps.energy(M, pm["R"][-1])
     assert np.isclose(radiated, released, rtol=1e-3)
 

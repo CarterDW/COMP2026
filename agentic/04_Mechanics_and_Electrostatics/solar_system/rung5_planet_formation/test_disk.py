@@ -26,9 +26,9 @@ def test_similarity_solution_solves_the_viscous_diffusion_equation():
 
 def test_mass_drains_onto_the_star_while_angular_momentum_is_conserved():
     R = np.geomspace(1e-3, 2e4, 200001)
-    J = lambda t: np.trapz(2 * np.pi * R * DISK.sigma(R, t) * np.sqrt(G * DISK.M_star * R), R)
+    J = lambda t: np.trapezoid(2 * np.pi * R * DISK.sigma(R, t) * np.sqrt(G * DISK.M_star * R), R)
     for t in (0.0, 1e6, 1e7):
-        assert np.isclose(np.trapz(2 * np.pi * R * DISK.sigma(R, t), R), DISK.mass(t), rtol=1e-4)
+        assert np.isclose(np.trapezoid(2 * np.pi * R * DISK.sigma(R, t), R), DISK.mass(t), rtol=1e-4)
     assert np.isclose(J(1e7), J(0.0), rtol=1e-4) and DISK.mass(1e7) < 0.8 * DISK.mass(0.0)
     dMdt = (DISK.mass(1e6 + 1e3) - DISK.mass(1e6 - 1e3)) / 2e3
     assert np.isclose(DISK.accretion_rate(1e6), -dMdt, rtol=1e-6)
@@ -38,7 +38,7 @@ def test_scale_radius_reproduces_mass_and_angular_momentum():
     M, J, M_star = rung4_disk()
     disk = planet_forming_disk()
     R = np.geomspace(1e-3, 3e4, 200001)
-    J_fit = np.trapz(2 * np.pi * R * disk.sigma(R, 0.0) * np.sqrt(G * M_star * R), R)
+    J_fit = np.trapezoid(2 * np.pi * R * disk.sigma(R, 0.0) * np.sqrt(G * M_star * R), R)
     assert np.isclose(disk.mass(0.0), M, rtol=1e-12) and np.isclose(J_fit, J, rtol=1e-4)
 
 
