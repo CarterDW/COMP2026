@@ -1,0 +1,71 @@
+# Overnight log, 2026-11-20 (final arc step 5 launch, steps 1–2 build)
+
+## Summary (written 09:05 after the machine rebooted for a Windows update at 03:47)
+- **Done and committed:** step 4b (c381037); step 5 run setup + hybrid speed fix (4660282); step 1, hot disk
+  (6bf73b7); step 6, GR + Mercury figure (4768cec, c707a2b).
+- **Runs:** arm C (8 seeds) and arm B (seeds 1–4) reached 0.2 Myr of 20; checkpoints at 0.2 Myr are intact, so
+  only ~0–40 min of compute per run was lost. Resume with the same launch commands plus `--resume`.
+- **Open:** energy budget −5e-5 to −1e-4 at 0.2 Myr in both arms, vs −5e-6 for Rung 6 at the same time. The
+  check run (Rung 6 seed 1 ICs with the new code) died before reaching 0.1 Myr; rerun it.
+- **Deferred:** step 2 (needs vapor transport that doesn't exist yet; step 1 puts the silicate line at 0.2–0.3 AU).
+
+
+Running notes; the morning summary goes at the top when the loop stops (~08:45).
+
+## Decisions
+- Arm B control: **1.87 Mearth** of solids inside 1.5 AU (Mercury–Earth), user's call. The Rung 6 disk is
+  multiplied by 3.62 inside 1.5 AU (a step at 1.5 AU; Rung 6's disk outside). Embryos are recomputed from the new
+  Σ_s: 34 embryos instead of 47, planetesimals 0.0152 instead of 0.0119 Mearth. Bodies inside 1.5 AU at t = 0 total
+  2.00 Mearth, not 1.87: embryos just inside 1.5 AU are sized from feeding zones that reach past it (Rung 6: 0.61
+  in bodies vs 0.52 in the disk).
+- Fragment mass = the run's planetesimal mass.
+
+## Log
+- 01:19 Committed step 4b (c381037).
+- 01:20 `final_arc/run_rung6c.py` (Rung 6 ICs, bit-identical per seed; options --fragment, --no-giant,
+  --inner-mass, --ecc-scale) and `launch_rung6c.sh`. NumPy 2 fix: np.trapz → np.trapezoid.
+- 01:28 10 kyr smoke run (seed 1, Rung 6 disk, fragmenting): clean, ICs match Rung 6 seed 1 exactly, but 2.4× slower
+  than without spare slots (2.06 vs 0.87 ms/step): the 1000 dead slots sat in the pair loops.
+- 01:40 Fix in `nbody/hybrid.py`: far_accelerations and the encounter search loop over live bodies only (same order,
+  so bit-identical: checked against the pre-fix code over 3000 steps with and without spares). Spares now cost 3%.
+- 01:45 Launched arm C (seeds 1–8, `--planetesimals 200 --inner-mass 1.87 --fragment`).
+- Pre-existing: `rung5_planet_formation/test_disk.py` fails under NumPy 2 (np.trapz), unrelated to tonight.
+- 01:52 Memory is the binding constraint, not cores: 0.55 GB per run (numba/LLVM), ~4 GB free with VS Code
+  holding ~6 GB. Launched arm B seeds 1–4 (`--planetesimals 200 --inner-mass 1.87`). Seeds 5–8 and the removal runs
+  wait for memory. Bodies inside 1.5 AU at t = 0 vary by seed (1.70–2.09 Mearth): planetesimal sampling noise.
+- 01:55 **Step 1 done (uncommitted)**: `nbody/disk_thermal.py`, `test_disk_thermal.py` (9 pass), `disk_thermal_map.py`
+  → `plots/disk_thermal.png`. Choices: steady-disk Σ = Ṁ/3πν solved with T (ν ∝ T), capped at Toomre Q = 1
+  (without the cap the infall-era steady Σ put tens of Msun inside 10 AU and the silicate line at >10 AU);
+  κ_dust = 3 cm²/g, dust destroyed above 1500 K (thermostat); Ṁ = Rung 4b infall (tail continued analytically) + Rung 5
+  disk rate, continuous. Bug caught by a test: I first used M★ = 1; our star is 0.816 Msun.
+  **Result:** silicate line beyond 1 AU only from 10 to ~80 kyr (κ = 1–10: 73–87 kyr), peak 6–10 AU at 15 kyr (an
+  upper bound: Q = 1 is the densest allowed disk); at 1 Myr 0.19–0.32 AU (passive law: 0.08 AU). Snow line at 1 Myr:
+  2.9 AU (passive 2.7). The hot phase is ~5× shorter than Morbidelli et al.'s 0.4 Myr, as the plan expected.
+- 01:58 **Step 2 deferred to the user.** The plan assumed `pebble_disk.py` already transports ice vapor ("the
+  snow-line analogue already passes"); it does not (ice inside the snow line is deleted and tallied). Rock vapor needs
+  a new vapor-transport scheme (design decisions), and step 1 says the silicate line sits at 0.2–0.3 AU during the
+  whole pebble era, so steps 2–3 could at most make a rock ring inside Mercury's orbit. Worth deciding together
+  whether to do 2–3 at all (arm A would then be skipped per the plan's own rule, with the ledger entry "our collapse
+  ends too fast for a hot phase").
+- 02:00 **Step 6 started instead** (independent of 1–5; talk-ready): `nbody/solar_system.py` (Standish J2000
+  elements, DH Wisdom–Holman, GR potential −3(GM)²/(c²r²) of Nobili & Roxburgh 1986 — NOT yet checked against
+  Saha & Tremaine 1994 as the plan asks; the precession test is the physical check), `C_LIGHT` in units.py,
+  `test_gr.py` (5 pass). Bug caught by the energy check: the second DH jump reused the pre-drift momentum (2% energy
+  error → 3e-8 after the fix).
+  **Results:** isolated Mercury + GR: 42.981″/cy (analytic 42.98). Full Solar System, 1800–2050 window: 529.1″/cy
+  Newtonian (Clemence: 531.6; 0.5% low, likely because Standish's mean elements are used as osculating ICs),
+  572.1″/cy with GR (Standish's fitted rate: 577.7). GR's share over 1000 yr: 42.94″/cy.
+  1 Myr / 1e8-step energy run (`gr_long.py`) running; figure script `gr_mercury.py` waits for it.
+- 02:35 Slowdown found: the background pytest (a numba-parallel Rung 5 test) took 21 cores, load 45 on 32 cores, so
+  the 12 runs got ~60% of a core each for the first 55 min. Killed it; rerunning only the hybrid-relevant tests
+  (rung5 test_integrator/test_gas, rung6, final_arc) with NUMBA_NUM_THREADS=2.
+- 03:09 Tests: hybrid-relevant suites pass (91; plus Rung 5 test_gas/test_disk 23 after np.trapz → np.trapezoid in 6
+  files). Committed 4660282 (run setup + hybrid loop fix + NumPy 2), 6bf73b7 (step 1), 4768cec (step 6 code).
+- 03:15 **Step 6 figure** `plots/gr_mercury.png`: 1 Myr / 1e8 steps with GR in 47 min (under load), |dE/E| ≤ 4e-8,
+  first/last-10% means −9.65e-9 / −9.58e-9 (no secular drift). Step 7 (Lyapunov, ~100 runs of this) costs ~1 h per
+  Myr per core: feasible. Rosette inset: Mercury alone with GR × 3e5.
+- 03:09 First run progress (0.1 Myr, after ~65 min incl. the contention): all 12 healthy. Collisions so far mostly
+  mergers; arm C has 2 partial-accretion and 3 hit-and-run outcomes, debris all below one fragment mass (0 slots
+  used). **Energy budget −2e-5 to −6e-5 at 0.1 Myr in both arms**, vs −3e-6 for Rung 6 seed 1 at 0.1 Myr. Check
+  running: Rung 6 seed 1 ICs with tonight's code for 0.1 Myr (`_check_run.py` → `data/check/`), to separate a code
+  change from the denser disk.
