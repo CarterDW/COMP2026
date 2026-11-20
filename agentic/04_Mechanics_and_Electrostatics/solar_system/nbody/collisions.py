@@ -19,6 +19,7 @@ bodies' bulk density (3 g/cm^3, as in Rungs 5-6); R_C1 uses LS12's reference den
 In the gravity regime Q*_RD ~ R_C1^2 ~ v_esc^2, so every boundary in units of v_esc is independent of body size.
 """
 import numpy as np
+from numba import njit
 from nbody.units import G, AU_M, MSUN_KG
 
 RHO1 = 1000 * AU_M**3 / MSUN_KG          # LS12 reference density, kg/m^3 -> Msun/AU^3
@@ -28,45 +29,47 @@ MERGE, PARTIAL, HIT_AND_RUN, EROSION, SUPERCAT = range(5)
 NAMES = ["perfect merger", "partial accretion", "hit-and-run", "erosion", "super-catastrophic"]
 
 
+@njit(cache=True)
 def radius(m, rho=RHO_BULK):
     return (3 * m / (4 * np.pi * rho)) ** (1 / 3)
 
 
+@njit(cache=True)
 def interacting_fraction(r_self, l):
     """Fraction of a sphere of radius r_self inside a slab of depth l from its leading edge (eq 11), at most 1."""
-    l = np.minimum(l, 2 * r_self)
+    l = min(l, 2 * r_self)
     return (3 * r_self * l**2 - l**3) / (4 * r_self**3)
 
 
+@njit(cache=True)
 def q_star_equal(M_tot):
     """Q*_RD for equal masses, head-on (eq 28)."""
     return C_STAR * 0.8 * np.pi * RHO1 * G * radius(M_tot, RHO1) ** 2
 
 
+@njit(cache=True)
 def mass_ratio_factor(gamma):
     """Q*_RD(gamma) / Q*_RD(gamma = 1) (eq 23)."""
     return (0.25 * (gamma + 1) ** 2 / gamma) ** (2 / (3 * MU_BAR) - 1)
 
 
+@njit(cache=True)
 def largest_remnant(Q_R, Q_star, M_tot):
     """Universal law (eq 5) below Q_R = 1.8 Q*, super-catastrophic power law (eq 44) above; continuous at 1.8."""
     x = Q_R / Q_star
-    return M_tot * np.where(x < 1.8, 1 - 0.5 * x, 0.1 / 1.8**ETA * np.maximum(x, 1.8) ** ETA)
+    return M_tot * (1 - 0.5 * x) if x < 1.8 else M_tot * 0.1 / 1.8**ETA * x**ETA
 
 
+@njit(cache=True)
 def escape_speed(M_t, M_p):
     """Mutual surface escape speed sqrt(2 G M_tot / (R_t + R_p)), the unit for impact speeds."""
     return np.sqrt(2 * G * (M_t + M_p) / (radius(M_t) + radius(M_p)))
 
 
-def outcome(M_t, M_p, v, b):
-    """Regime and remnant masses for target M_t >= projectile M_p (arrays broadcast).
-
-    Returns dict: regime, M_lr (largest remnant), M_proj (projectile remnant in hit-and-run, else 0),
-    debris = M_tot - M_lr - M_proj, and the thresholds v_merge, v_erosion, v_supercat, b_crit.
-    """
-    M_t, M_p, v, b = np.broadcast_arrays(*(np.asarray(z, float) for z in (M_t, M_p, v, b)))
-    assert np.all(M_t >= M_p), "target must be the heavier body"
+@njit(cache=True)
+def outcome_scalar(M_t, M_p, v, b):
+    """One collision, target M_t >= projectile M_p: (regime, M_lr, M_proj, v_merge, v_erosion, v_supercat, b_crit,
+    alpha). M_proj is the projectile's remnant in hit-and-run (else 0); debris = M_t + M_p - M_lr - M_proj."""
     M_tot, gamma = M_t + M_p, M_p / M_t
     mu = M_t * M_p / M_tot
     R, r = radius(M_t), radius(M_p)
@@ -80,23 +83,43 @@ def outcome(M_t, M_p, v, b):
     v_erosion = np.sqrt(2 * gamma / (gamma + 1)) * v_star                            # M_lr = M_t in eq 5
     v_supercat = np.sqrt(1.8) * v_star                                               # M_lr = 0.1 M_tot
     b_crit = R / (R + r)                                                             # eq 6
-    Q_R = 0.5 * mu * v**2 / M_tot                                                    # eq 1
-    M_lr = largest_remnant(Q_R, Q_star, M_tot)
+    if v < v_merge:
+        return MERGE, M_tot, 0.0, v_merge, v_erosion, v_supercat, b_crit, alpha
+    M_lr = largest_remnant(0.5 * mu * v**2 / M_tot, Q_star, M_tot)                   # eq 1, eq 5 / 44
+    if v >= v_supercat:
+        return SUPERCAT, M_lr, 0.0, v_merge, v_erosion, v_supercat, b_crit, alpha
+    if v >= v_erosion:
+        return EROSION, M_lr, 0.0, v_merge, v_erosion, v_supercat, b_crit, alpha
+    if b > b_crit:
+        # Hit-and-run: the target's interacting mass hits the projectile (reverse impact, eqs 48-52, head-on).
+        M_int = interacting_fraction(R, l) * M_t
+        M_tot_r = M_int + M_p
+        Q_R_r = 0.5 * (M_int * M_p / M_tot_r) * v**2 / M_tot_r
+        M_proj = min(M_p, largest_remnant(Q_R_r, q_star_equal(M_tot_r) * mass_ratio_factor(M_int / M_p), M_tot_r))
+        return HIT_AND_RUN, M_t, M_proj, v_merge, v_erosion, v_supercat, b_crit, alpha
+    return PARTIAL, M_lr, 0.0, v_merge, v_erosion, v_supercat, b_crit, alpha
 
-    # Hit-and-run: the target's interacting mass hits the projectile (reverse impact, eqs 48-52, head-on).
-    M_int = interacting_fraction(R, l) * M_t
-    M_tot_r = M_int + M_p
-    Q_star_r = q_star_equal(M_tot_r) * mass_ratio_factor(M_int / M_p)
-    Q_R_r = 0.5 * (M_int * M_p / M_tot_r) * v**2 / M_tot_r
-    M_proj_hr = np.minimum(M_p, largest_remnant(Q_R_r, Q_star_r, M_tot_r))
 
-    grazing = b > b_crit
-    regime = np.select([v < v_merge, v >= v_supercat, v >= v_erosion, grazing],
-                       [MERGE, SUPERCAT, EROSION, HIT_AND_RUN], PARTIAL)
-    M_lr = np.where(regime == MERGE, M_tot, np.where(regime == HIT_AND_RUN, M_t, M_lr))
-    M_proj = np.where(regime == HIT_AND_RUN, M_proj_hr, 0.0)
-    return dict(regime=regime, M_lr=M_lr, M_proj=M_proj, debris=M_tot - M_lr - M_proj, v_merge=v_merge,
-                v_erosion=v_erosion, v_supercat=v_supercat, b_crit=b_crit, alpha=alpha, Q_star=Q_star)
+@njit(cache=True)
+def _outcome_many(M_t, M_p, v, b, out):
+    for k in range(len(M_t)):
+        regime, M_lr, M_proj, v_merge, v_erosion, v_supercat, b_crit, alpha = outcome_scalar(M_t[k], M_p[k], v[k], b[k])
+        out[k, 0], out[k, 1], out[k, 2], out[k, 3] = regime, M_lr, M_proj, v_merge
+        out[k, 4], out[k, 5], out[k, 6], out[k, 7] = v_erosion, v_supercat, b_crit, alpha
+
+
+def outcome(M_t, M_p, v, b):
+    """outcome_scalar over broadcast arrays. Returns dict: regime, M_lr, M_proj, debris, v_merge, v_erosion,
+    v_supercat, b_crit, alpha."""
+    M_t, M_p, v, b = np.broadcast_arrays(*(np.asarray(z, float) for z in (M_t, M_p, v, b)))
+    assert np.all(M_t >= M_p), "target must be the heavier body"
+    out = np.empty((M_t.size, 8))
+    _outcome_many(M_t.ravel(), M_p.ravel(), v.ravel(), b.ravel(), out)
+    res = {key: out[:, k].reshape(M_t.shape) for k, key in
+           enumerate(["regime", "M_lr", "M_proj", "v_merge", "v_erosion", "v_supercat", "b_crit", "alpha"])}
+    res["regime"] = res["regime"].astype(int)
+    res["debris"] = M_t + M_p - res["M_lr"] - res["M_proj"]
+    return res
 
 
 def impact_speed_from_energy_loss(m1, m2, dE):

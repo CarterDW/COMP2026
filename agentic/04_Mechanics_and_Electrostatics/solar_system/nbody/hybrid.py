@@ -17,6 +17,7 @@ import numpy as np
 from numba import njit, prange
 from nbody.units import G
 from nbody.kepler import kepler_drift
+from nbody.collisions import outcome_scalar, MERGE, HIT_AND_RUN
 
 N_HILL = 3.0          # changeover radius: this many Hill radii (MERCURY/MERCURIUS standard; 6 made a 2.5 MJ
                       # giant's zone 3.6 AU wide, so nearby bodies sat in slow Runge-Kutta encounters every step) ...
@@ -248,6 +249,172 @@ def _encounter_drift(members, Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, 
     return n_log
 
 
+# ---- Collision outcomes (final arc, step 4b): Leinhardt & Stewart (2012) instead of perfect mergers ----------------
+# Log rows when fragmenting (LOG_COLS_FRAG columns): time, target, projectile, m_target, m_projectile (before),
+# energy lost, regime (nbody.collisions), first fragment index (-1 if none), number of fragments,
+# target mass after, projectile mass after (0 if destroyed), impact speed, impact parameter b = sin(theta).
+LOG_COLS_FRAG = 13
+FRAG_SPEED = 1.05     # fragments leave at this multiple of the escape speed from the remnant at their launch distance
+FRAG_DISTANCE = 2.0   # launch distance from the remnant's center, in units of (R_remnant + R_fragment)
+
+
+@njit
+def _free_slot(m, R, alive, start):
+    """Index of the next preallocated empty slot (never used: R == 0) at or after start."""
+    for f in range(start, len(m)):
+        if R[f] == 0.0 and not alive[f] and m[f] == 0.0:
+            return f
+    raise RuntimeError("no free slot for a collision fragment: preallocate more spare slots")
+
+
+@njit
+def _spawn(c, X, V, M_group, n_f, m_f, R_f, comp_f, n_hat, Q, v, m, R, alive, big, comp, rc):
+    """Put body c and n_f fragments of mass m_f on a ring around it, perpendicular to n_hat, so that the group's
+    center of mass X and velocity V (total mass M_group = m[c] + n_f m_f) are exactly preserved. Fragments leave
+    radially at FRAG_SPEED times the escape speed from c. Returns the first fragment index."""
+    a = np.array([1.0, 0.0, 0.0]) if abs(n_hat[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    e1 = a - (a[0] * n_hat[0] + a[1] * n_hat[1] + a[2] * n_hat[2]) * n_hat
+    e1 /= np.sqrt(e1[0] ** 2 + e1[1] ** 2 + e1[2] ** 2)
+    e2 = np.array([n_hat[1] * e1[2] - n_hat[2] * e1[1], n_hat[2] * e1[0] - n_hat[0] * e1[2],
+                   n_hat[0] * e1[1] - n_hat[1] * e1[0]])
+    s = FRAG_DISTANCE * (R[c] + R_f)
+    w = FRAG_SPEED * np.sqrt(2 * G * (m[c] + m_f) / s)
+    dirs = np.zeros((n_f, 3))
+    for k in range(n_f):
+        phi = 2 * np.pi * k / n_f
+        dirs[k] = np.cos(phi) * e1 + np.sin(phi) * e2
+    dsum = np.zeros(3)
+    for k in range(n_f):
+        dsum += dirs[k]
+    Q[c] = X - m_f * s * dsum / M_group                       # so that the group's center of mass stays at X
+    v[c] = V - m_f * w * dsum / M_group
+    first, f = -1, 0
+    for k in range(n_f):
+        f = _free_slot(m, R, alive, f)
+        if k == 0:
+            first = f
+        Q[f] = Q[c] + s * dirs[k]
+        v[f] = v[c] + w * dirs[k]
+        m[f], R[f], alive[f], big[f], rc[f] = m_f, R_f, True, False, rc[c]
+        comp[f] = comp_f
+    return first
+
+
+@njit
+def _collide(i, j, Q, v, m, R, alive, big, comp, rc, mu, M_star, log, n_log, t_coll, m_frag):
+    """Resolve the contact of i and j with nbody.collisions. Debris below m_frag goes back into the largest
+    remnant (or, in hit-and-run, the projectile), so such a collision is a perfect merger or a clean bounce.
+    Hit-and-run: the bodies are moved apart to touching along their line of centers and the normal part of their
+    relative velocity is removed (a sliding contact); both keep their pair center of mass and momentum.
+    Returns (n_log, first fragment index, number of fragments)."""
+    assert n_log < len(log), "collision log is full"
+    tg, pj = (i, j) if m[i] >= m[j] else (j, i)
+    m_t, m_p = m[tg], m[pj]
+    M_tot = m_t + m_p
+    rv, u = Q[pj] - Q[tg], v[pj] - v[tg]
+    rn = np.sqrt(rv[0] ** 2 + rv[1] ** 2 + rv[2] ** 2)
+    vi = np.sqrt(u[0] ** 2 + u[1] ** 2 + u[2] ** 2)
+    n_hat = rv / rn
+    cr = np.array([rv[1] * u[2] - rv[2] * u[1], rv[2] * u[0] - rv[0] * u[2], rv[0] * u[1] - rv[1] * u[0]])
+    b = min(1.0, np.sqrt(cr[0] ** 2 + cr[1] ** 2 + cr[2] ** 2) / (rn * vi))
+    regime, M_lr, M_proj, _, _, _, _, _ = outcome_scalar(m_t, m_p, vi, b)
+    n_f = int((M_tot - M_lr - M_proj) / m_frag)
+    E_before = total_energy(Q, v, m, alive, big, mu, M_star)
+    X = (m_t * Q[tg] + m_p * Q[pj]) / M_tot
+    V = (m_t * v[tg] + m_p * v[pj]) / M_tot
+    first = -1
+    if regime == HIT_AND_RUN:
+        if n_f == 0:
+            M_proj = m_p
+        comp_p = comp[pj].copy()
+        m_f = (m_p - M_proj) / n_f if n_f > 0 else 0.0
+        R_proj = R[pj] * (M_proj / m_p) ** (1 / 3)
+        R_f = R[pj] * (m_f / m_p) ** (1 / 3)
+        D = (R[tg] + R_proj) * (1 + 1e-6)
+        un = u[0] * n_hat[0] + u[1] * n_hat[1] + u[2] * n_hat[2]
+        ut = u - un * n_hat if un < 0 else u.copy()              # remove the approaching normal velocity
+        Q[tg] = X - (m_p / M_tot) * D * n_hat
+        v[tg] = V - (m_p / M_tot) * ut
+        Xg, Vg = X + (m_t / M_tot) * D * n_hat, V + (m_t / M_tot) * ut
+        m[pj], R[pj] = M_proj, R_proj
+        comp[pj] = comp_p * (M_proj / m_p)
+        if n_f > 0:
+            first = _spawn(pj, Xg, Vg, m_p, n_f, m_f, R_f, comp_p * (m_f / m_p), n_hat, Q, v, m, R, alive, big,
+                           comp, rc)
+        else:
+            Q[pj], v[pj] = Xg, Vg
+    elif regime == MERGE or n_f == 0:
+        merge(tg, pj, Q, v, m, R, alive, big, comp)
+        n_f = 0
+    else:                                                        # partial accretion, erosion, disruption
+        mix = np.array([comp[tg, 0], comp[tg, 1] + comp[pj, 0] + comp[pj, 1], comp[tg, 2] + comp[pj, 2],
+                        comp[tg, 3] + comp[pj, 3]]) / M_tot     # as in merge(): the projectile's solids count as
+        R3 = R[tg] ** 3 + R[pj] ** 3                             # collision mass; mixed density for the products
+        m_f = (M_tot - M_lr) / n_f
+        m[tg], R[tg] = M_lr, (R3 * M_lr / M_tot) ** (1 / 3)
+        comp[tg] = mix * M_lr
+        big[tg] = big[tg] or big[pj]
+        m[pj], alive[pj] = 0.0, False
+        comp[pj, :] = 0.0
+        first = _spawn(tg, X, V, M_tot, n_f, m_f, (R3 * m_f / M_tot) ** (1 / 3), mix * m_f, n_hat, Q, v, m, R, alive,
+                       big, comp, rc)
+    log[n_log, 0], log[n_log, 1], log[n_log, 2], log[n_log, 3], log[n_log, 4] = t_coll, tg, pj, m_t, m_p
+    log[n_log, 5] = E_before - total_energy(Q, v, m, alive, big, mu, M_star)
+    log[n_log, 6], log[n_log, 7], log[n_log, 8] = regime, first, n_f
+    log[n_log, 9], log[n_log, 10], log[n_log, 11], log[n_log, 12] = m[tg], m[pj], vi, b
+    return n_log + 1, first, n_f
+
+
+@njit
+def _encounter_drift_fragmenting(members, Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, w0,
+                                 dw, m_frag):
+    """_encounter_drift with collision outcomes (_collide). After each collision the set is rebuilt, with any new
+    fragments as members, and the Runge-Kutta integration continues from the collision time."""
+    t, h = 0.0, dt / 10
+    while True:
+        k = len(members)
+        y = np.zeros((k, 6))
+        for a in range(k):
+            y[a, 0:3] = Q[members[a]]
+            y[a, 3:6] = v[members[a]]
+        hit = False
+        first, n_f = -1, 0
+        while t < dt and not hit:
+            h = min(h, dt - t)
+            y_new, err = _dopri_step(y, h, members, m, alive, big, rc, mu, t, w0, dw)
+            if err > 1.0:
+                h *= max(0.2, 0.9 * err ** -0.2)
+                continue
+            t += h
+            y = y_new
+            h *= min(5.0, 0.9 * max(err, 1e-10) ** -0.2)
+            for a in range(k):
+                for b in range(a + 1, k):
+                    if hit:
+                        break
+                    i, j = members[a], members[b]
+                    if not interacts(i, j, alive, big):
+                        continue
+                    d = y[b, 0:3] - y[a, 0:3]
+                    if np.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2) < R[i] + R[j]:
+                        for c in range(k):
+                            if alive[members[c]]:
+                                Q[members[c]] = y[c, 0:3]
+                                v[members[c]] = y[c, 3:6]
+                        n_log, first, n_f = _collide(i, j, Q, v, m, R, alive, big, comp, rc, mu, M_star, log, n_log,
+                                                     t_now + t, m_frag)
+                        hit = True
+        if not hit:
+            for a in range(k):
+                if alive[members[a]]:
+                    Q[members[a]] = y[a, 0:3]
+                    v[members[a]] = y[a, 3:6]
+            return n_log
+        new = first + np.arange(n_f)                              # _free_slot hands out consecutive slots
+        live = members[alive[members]]
+        members = np.concatenate((live, new))
+
+
 @njit
 def step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now):
     """One hybrid step. log rows: (time, survivor, absorbed, m_survivor, m_absorbed, energy lost). Returns n_log.
@@ -258,7 +425,7 @@ def step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now):
     """
     acc = far_accelerations(Q, m, alive, big, rc)
     return _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, np.ones(len(m), dtype=np.int64),
-                 acc)
+                 acc, 0.0)
 
 
 @njit
@@ -270,7 +437,19 @@ def step_resolving_pericenters(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt,
     Recompute it whenever Q, m, alive or rc change between steps (removals, a new rc after mergers).
     """
     n_sub = pericenter_substeps(Q, v, alive, mu, dt)
-    return _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n_sub, acc)
+    return _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n_sub, acc, 0.0)
+
+
+@njit
+def step_fragmenting(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, acc, m_frag):
+    """step_resolving_pericenters() with collision outcomes (Leinhardt & Stewart 2012, nbody.collisions) in place of
+    perfect mergers. Debris is split into equal fragments of at least m_frag, which go into preallocated empty slots
+    (alive False, m = 0, R = 0) and behave like planetesimals (big False). log needs LOG_COLS_FRAG columns.
+    After any event, recompute rc and acc as for mergers."""
+    assert m_frag > 0.0, "m_frag must be positive (use step_resolving_pericenters for perfect mergers)"
+    assert log.shape[1] == LOG_COLS_FRAG, "the fragmenting log needs LOG_COLS_FRAG columns"
+    n_sub = pericenter_substeps(Q, v, alive, mu, dt)
+    return _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n_sub, acc, m_frag)
 
 
 @njit
@@ -287,10 +466,11 @@ def _substepped_drift(x, u, mu, dt, k, p0, p1, M_star):
 
 
 @njit
-def _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n_sub, acc):
+def _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n_sub, acc, m_frag):
     """step() in which each body i with n_sub[i] > 1 that is not in an encounter does its jumps and Kepler drift
     in n_sub[i] substeps (_substepped_drift); everything else is the standard hybrid step. acc: far accelerations
-    at the current Q on entry, at the new Q on return."""
+    at the current Q on entry, at the new Q on return. m_frag = 0: perfect mergers; m_frag > 0: collision outcomes
+    with fragments of at least m_frag (_encounter_drift_fragmenting)."""
     n = len(m)
     v += 0.5 * dt * acc
     p = np.zeros(3)
@@ -341,17 +521,26 @@ def _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n
     for a in range(len(flagged)):
         roots[a] = _root(group, flagged[a])
     zero = np.zeros(3)
+    was_alive = alive.copy()
     for root in np.unique(roots):                     # integrate each independent encounter group on its own
         members = flagged[roots == root]
         if (n_sub[members] > 1).any():                # a fast pericenter passage: the group carries its own jumps,
             for i in members:                         # as a velocity p(t) / M_star inside the Runge-Kutta drift
                 Q[i] -= 0.5 * dt * p0 / M_star
                 own_jumps[i] = True
-            n_log = _encounter_drift(members, Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now,
-                                     p0 / M_star, (p1 - p0) / (M_star * dt))
+            w0, dw = p0 / M_star, (p1 - p0) / (M_star * dt)
         else:
+            w0, dw = zero, zero
+        if m_frag == 0.0:
             n_log = _encounter_drift(members, Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now,
-                                     zero, zero)
+                                     w0, dw)
+        else:
+            n_log = _encounter_drift_fragmenting(members, Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log,
+                                                 n_log, t_now, w0, dw, m_frag)
+            for i in range(n):                        # new fragments share their group's frame
+                if alive[i] and not was_alive[i]:
+                    own_jumps[i] = own_jumps[members[0]]
+                    was_alive[i] = True
 
     p[:] = 0.0
     for i in range(n):
