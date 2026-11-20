@@ -63,19 +63,24 @@ def eclipsing(phi, m0=17.0, d1=0.60, d2=0.25, w=0.035):
 P_ECL = 2.734
 
 
-def make(kind, rng, sigma=0.02, m0=17.0):
-    """One synthetic star: dict with t, mag, err, the true period and the noiseless model."""
+def make(kind, rng, sigma=0.02, m0=17.0, P_scale=1.0, phase0=0.0):
+    """One synthetic star: dict with t, mag, err, the true period and the noiseless model.
+
+    P_scale multiplies the template period and phase0 shifts the phase, so a
+    population of stars of one kind need not share a period or an epoch.
+    """
     t = cadence(rng)
     err = np.full(t.size, sigma)
     if kind == "eclipsing":
-        P = P_ECL
-        truth = eclipsing((t - T0) / P % 1, m0)
+        P = P_ECL * P_scale
+        truth = eclipsing(((t - T0) / P + phase0) % 1, m0)
         amps = phases = None
     elif kind == "noise":
         P, truth, amps, phases = np.nan, np.full(t.size, m0), None, None
     else:
         P, amps, phases = template(kind)
-        truth = fourier((t - T0) / P % 1, m0, amps, phases)
+        P = P * P_scale
+        truth = fourier(((t - T0) / P + phase0) % 1, m0, amps, phases)
     mag = truth + rng.normal(0, sigma, t.size)
     return dict(kind=kind, t=t, mag=mag, err=err, P=P, truth=truth,
                 m0=m0, amps=amps, phases=phases)

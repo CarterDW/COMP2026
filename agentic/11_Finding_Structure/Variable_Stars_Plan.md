@@ -1,57 +1,88 @@
-# Loops, Modes and Laws in Pulsating Stars: A First Rung of the Distance Ladder
+# How Good a Distance Without Labels? An Error Budget for the LMC from Raw Light Curves
 
 ## The Problem
 
-Cepheids and RR Lyrae stars pulsate with periods of hours to weeks. In 1912 Henrietta
-Leavitt found that brighter Cepheids in the Small Magellanic Cloud have longer periods.
-That period–luminosity relation (the **Leavitt law**) turned Cepheids into the standard
-candles under every Hubble-constant measurement since.
+Cepheids are the standard candles under every Cepheid-based Hubble-constant measurement. In
+1912 Henrietta Leavitt found that brighter Cepheids have longer periods. With that
+period–luminosity relation (the **Leavitt law**), a period gives a luminosity, and
+luminosity compared with apparent brightness gives a distance.
 
-The OGLE survey has followed thousands of Cepheids and tens of thousands of RR Lyrae
-stars in the Magellanic Clouds, with hundreds of I-band epochs each. This project runs
-all three notebook-11 tools on those light curves:
+Between the telescope and that distance, a person usually makes three decisions:
 
-- **Loops.** A periodic signal traces a **closed loop** in delay-embedding space, and a
-  noisy non-periodic one doesn't. So the H₁ persistence of the embedded light curve,
-  scanned over trial periods, is a period finder (Perea & Harer 2015). How does it
-  compare with Lomb–Scargle, the standard tool, and where does each one fail?
-- **PCA.** Light-curve *shapes*, phase-aligned and normalized, should be
-  low-dimensional. Does PCA, without labels, separate the pulsation modes (fundamental
-  vs first overtone) and the star types? Does it see the **Hertzsprung progression**,
-  the resonance that reshapes Cepheid light curves near P = 10 days?
-- **Symbolic regression.** Given period, mean magnitudes and color, does PySR find the
-  Leavitt law and the reddening-free **Wesenheit** combination, with a color coefficient
-  close to the extinction-law value?
+1. **The period.** Someone picks the right peak out of a periodogram and throws out the
+   daily aliases.
+2. **The class.** Someone decides a star is a fundamental-mode classical Cepheid, not a
+   first overtone, a Type II Cepheid or an anomalous Cepheid. Each class has its own
+   Leavitt law, so a star in the wrong class gets the wrong luminosity.
+3. **The law.** Someone chooses its form: linear in log P, and a Wesenheit color term
+   with a coefficient that cancels dust.
 
-Then two payoffs:
-- **PCA on 3D positions.** Leavitt-law distances to thousands of Cepheids give the 3D
-  shape of the Magellanic Clouds. PCA of the positions gives the LMC's disk tilt and
-  the SMC's elongation along the line of sight.
-- **An absolute distance to the LMC** from Gaia parallaxes of Milky Way Cepheids,
-  compared with the 1% eclipsing-binary distance (Pietrzyński et al. 2019). That is the
-  first rung of the H₀ ladder.
+The OGLE catalogs encode all three decisions for thousands of Magellanic Cloud stars.
+**This project hands all three to the notebook-11 tools and lets nobody label
+anything.**
+- The **loop** (persistent homology) finds the period.
+- **PCA** on light-curve shapes finds the class.
+- **Symbolic regression** finds the law.
+
+Then **PCA** on 3D positions corrects for the LMC's tilt, and **Gaia parallaxes** of Milky
+Way Cepheids set the absolute zero point.
+
+**The question:** how close to the LMC's 1% geometric distance, μ = 18.477 ± 0.026 mag
+(Pietrzyński et al. 2019), does a fully label-free pipeline get, and **which step limits
+it?**
+
+### The error budget
+
+Every step contributes one or more entries to a budget for μ_LMC. Each entry is measured
+the same way. Run the pipeline with that step done label-free and every other step done
+by the **oracle**, then run it with the oracle everywhere. The difference in μ is the
+entry's **bias**. Its scatter over bootstrap resamples of the stars is the entry's
+**added uncertainty**. The oracle is the OGLE catalog's periods and classes, plus
+literature values for the Wesenheit coefficient and the LMC geometry.
+
+Most entries are *relative* shifts in μ, so they don't need the absolute calibration of
+step 6. A shift in the LMC's Leavitt-law intercept, at a fixed slope and pivot period,
+*is* a shift in μ. Steps 1–5 can each report their entries as they finish.
+
+| Entry | Step | What goes wrong | Rough size if ignored |
+|---|---|---|---|
+| Wrong periods | 1–2 | A daily alias moves a 5-day Cepheid to ~1.25 d, about 2 mag off the law | Outliers; small after clipping, if clipping catches them all |
+| Misclassification (a) shape only; (b) shape + brightness | 3 | A first overtone treated as fundamental is ~0.5 mag too faint for its period (period ratio 0.72, slope ≈ −3.3). In (b), selecting on magnitude also trims the law's scatter | (a) contamination × 0.5 mag; (b) smaller contamination plus a selection bias |
+| The law | 4 | A wrong Wesenheit coefficient or slope, applied to Milky Way and LMC stars with different mean colors and periods | ΔR × Δ(color) + Δslope × Δlog P |
+| Geometry | 5 | The LMC is a tilted disk, so the sample's mean distance isn't the center's | a few hundredths of a mag |
+| Zero point | 6 | The Gaia parallax offset, the metallicity difference (~0.4 dex), the Lutz–Kelker bias | likely the largest, ~0.05–0.15 mag |
+| Statistics | all | A finite number of stars and the intrinsic width of the law | ~0.01 mag |
+
+The prediction to test: the label-free steps (1–4) cost less than the zero point (6). If
+so, the answer is that the human decisions aren't what limits a Cepheid distance; the
+calibration is. If a label-free step costs more, its entry says which step and why.
+
+The headline figure (step 7) is one bar chart. It shows each entry's bias and uncertainty
+in mag and in percent of distance (δd/d = 0.46 δμ), next to the 1% geometric
+measurement.
 
 **Connections to notebook 11.** Problem 3's ring of points becomes a light curve's loop,
-and its "most persistent H₁ class" becomes a periodogram. Problem 1's PCA works on
-light-curve shapes and then on star positions. Problem 2's PySR gets a target where a
-planted answer (step 0) comes before a real one (step 4). Week 6's Metropolis sampler
-returns for the parallax fit (step 6).
+and its "most persistent H₁ class" becomes a period finder. Problem 1's PCA works on
+light-curve shapes, then on star positions. Problem 2's PySR gets a planted answer
+(step 0) before the real one (step 4). Week 6's Metropolis sampler returns for the
+parallax fit (step 6).
 
 ## Steps at a Glance
 
-| Step | Content | Time | Plot / result to show |
-|---|---|---|---|
-| 0 | Environment and synthetic light curves | ~20 min | Gallery: sinusoid, Cepheid sawtooth, eclipsing binary, pure noise, with OGLE-like sampling |
-| 1 | The loop as a period finder (synthetic) | ~45 min | Embedding at the right and wrong period with persistence diagrams; TDA "periodogram" vs Lomb–Scargle |
-| 2 | Real OGLE light curves *(needs approval for the data pull)* | ~50 min | Recovered vs catalog period with the alias lines, by class; failure gallery |
-| 3 | PCA of light-curve shapes | ~50 min | Scree plot; PC1–PC2 colored by OGLE class; PC score vs log P with the 10-day feature |
-| 4 | The Leavitt law by symbolic regression | ~50 min | PL and Wesenheit diagrams; hall of fame; overtones collapsing onto the fundamental sequence |
-| 5 | The shape of the Magellanic Clouds | ~45 min | Sky map of distance residuals; 3D point clouds; LMC tilt and SMC depth from PCA |
-| 6 | An absolute distance from Gaia *(needs approval)* | ~60 min | Posterior on μ_LMC and the parallax offset, against 18.477 |
+| Step | Content | Time | Plot / result to show | Budget entry |
+|---|---|---|---|---|
+| 0 | Environment and synthetic light curves | ~20 min | Gallery: Cepheid, RRab, RRc, eclipsing binary, noise, raw and folded | — |
+| 1 | The loop as a period finder (synthetic) | ~45 min | Loop at the true period, blob at a wrong one; periodograms; recovery vs noise | Predicted wrong-period rate, and the Δμ a wrong period causes |
+| 2 | Real OGLE light curves *(needs approval for the data pull)* | ~50 min | Recovered vs catalog period with alias lines, by class | **Wrong periods** |
+| 3 | PCA of light-curve shapes | ~60 min | PC1–PC2 colored by OGLE class; the 10-day Hertzsprung feature; confusion matrices, shape-only and with brightness | **Misclassification**, two entries |
+| 4 | The Leavitt law by symbolic regression | ~50 min | PL and Wesenheit diagrams; hall of fame; overtones fundamentalized | **The law** |
+| 5 | The shape of the Magellanic Clouds | ~45 min | Sky map of residuals; 3D clouds; LMC tilt and SMC depth from PCA | **Geometry** |
+| 6 | An absolute distance from Gaia *(needs approval)* | ~60 min | Posterior on μ_LMC and the parallax offset | **Zero point** (offset, metallicity, method) |
+| 7 | The budget | ~40 min | The bar chart; end-to-end label-free μ against 18.477 | Total, and the interactions |
 
-**First-hour milestone:** steps 0–1. They are synthetic only, so they don't wait on any
-data approval, and they give the central picture: a loop at the right period, a blob at
-the wrong one, and the TDA periodogram beside Lomb–Scargle.
+**First-hour milestone:** steps 0–1. They are synthetic only and don't wait on any data
+approval. They give the loop at the right period, the blob at the wrong one, and the
+loop periodogram beside Lomb–Scargle.
 
 ## Conventions
 
@@ -59,206 +90,273 @@ the wrong one, and the TDA periodogram beside Lomb–Scargle.
   `ftp.astrouw.edu.pl/ogle/ogle3/OIII-CVS/`; confirm the paths and file sizes before
   downloading).
   - Classical Cepheids, LMC (Soszyński et al. 2008) and SMC (Soszyński et al. 2010):
-    the full sample, a few thousand stars each.
+    the full samples, a few thousand stars each.
+  - **Type II and anomalous Cepheids** in the LMC (Soszyński et al. 2008, a separate
+    catalog, a few hundred stars). They are what the classifier must keep out of the
+    classical sample, so they belong in the unlabeled input.
   - RR Lyrae (Soszyński et al. 2009): a random subsample of about 3000. The full set is
     about 25,000 stars.
-  - Eclipsing binaries: about 500, as a non-pulsating test class for step 1–2.
-  - Each star has I-band photometry (hundreds of epochs) and V (tens), plus catalog
-    period, mode, and mean magnitudes.
+  - Eclipsing binaries: about 500, as a non-pulsating class in the input.
+  - Each star has I-band photometry (hundreds of epochs) and V (tens), plus the catalog
+    period, class, mode and mean magnitudes. The catalog values are the oracle.
 
   Raw files go in `data/` (git-ignored). Light curves are (HJD, mag, err).
-- **Period searches** run in frequency, over 0.02 to 5 d⁻¹, with a grid step ≤ 0.1/T,
-  where T is the time baseline. The 1-day alias of frequency f is |f ± 1| d⁻¹. Plot
-  those lines on every recovered-vs-true figure.
-- **The embedding.** For a trial period P:
-  1. Fold the light curve to phase φ = (t/P) mod 1, and take the median in 50 phase bins.
-  2. Embed each bin b as (m_b, m_{b+k}, m_{b+2k}), indices mod 50, with k ≈ 50/3.
-  3. Run ripser on the 50 points and score the period by the most persistent H₁ bar,
-     divided by the bin-median noise (σ/√n per bin).
+- **The unlabeled input.** The label-free pipeline sees every star from every catalog
+  above, mixed together, with no period and no class. The catalog columns are read only
+  by the oracle and by the scoring code.
+- **Period searches** run in frequency, over 0.02 to 5 d⁻¹, with a grid step of
+  0.2/T (5× oversampling), where T is the time baseline. The 1-day alias of frequency f
+  is |f ± 1| d⁻¹. Plot those lines on every recovered-vs-true figure.
+- **The embedding** (in `loops.py`). For a trial period P:
+  1. Fold the light curve to phase and take the mean in 48 phase bins.
+  2. Embed bin b as (m_b, m_{b+16}, m_{b+32}), indices mod 48: the curve sampled a third
+     of a cycle apart.
+  3. Run ripser on the 48 points and score P by the most persistent H₁ bar, divided by
+     the bin-mean noise σ_b = median(err)/√(N/48).
 
-  At the right period the bins trace the light curve and the embedding is a loop. At a
-  wrong one the bins all sit near the mean plus noise, and the embedding is a blob.
-- **Light-curve shape:** fit an order-8 Fourier series at the catalog period, align so
-  the first harmonic has phase 0, divide by its amplitude, and evaluate on 100 phase
-  points. Also keep the standard Fourier parameters R₂₁ = A₂/A₁, φ₂₁ = φ₂ − 2φ₁ and
-  φ₃₁ = φ₃ − 3φ₁ (Simon & Lee 1981).
+  At the right period the bin means trace the light curve and the embedding is a loop.
+  At a wrong one they all sit near the mean plus noise, and the embedding is a blob.
+  Empty bins, which occur near periods commensurate with a day, are filled by circular
+  interpolation, and their count is recorded.
+- **Light-curve shape:** fit an order-8 Fourier series at the period, align so the first
+  harmonic has phase 0, divide by its amplitude, and evaluate on 100 phase points. Also
+  keep R₂₁ = A₂/A₁, φ₂₁ = φ₂ − 2φ₁ and φ₃₁ = φ₃ − 3φ₁ (Simon & Lee 1981).
+  **The Rice bias (found in step 0):** a harmonic's fitted amplitude, √(a² + b²), is
+  biased high when its S/N is low, by 0.3–0.7σ for S/N < 5. So R₂₁ and R₃₁ are biased
+  high for faint, low-amplitude stars. Use the (a_k, b_k) coefficients, which are
+  unbiased, where possible.
 - **Wesenheit:** W_I = I − R(V − I), with R ≈ 1.55 for the OGLE bands (Udalski et al.
-  1999). It cancels reddening if R = A_I/E(V − I).
-- **Code:** short modules (`lightcurves.py`, `loops.py`, `shapes.py`, `geometry.py`),
-  checks in `checks/`, figures in `results/`. No `try/except`, no silent defaults. Seed
-  every synthetic set and every PySR run, and save the halls of fame. Run in
-  `HaloPipeline`. Install `ripser`, `pysr` (Julia download on first import) and
-  `astroquery` (step 6). astropy 7.2, which has `LombScargle`, is already there.
+  1999), and W_G = G − 1.90(BP − RP) for Gaia (Ripepi et al. 2019). The budget's μ is
+  computed in W_G, because step 6's Milky Way calibrators have Gaia photometry. Steps
+  4–5 are done in both systems.
+- **Budget bookkeeping:** every entry is written to `results/budget.json` as
+  {bias, uncertainty, step, how measured}, with uncertainties from 200 bootstrap
+  resamples of the stars. Pivot period for the intercept: log P = 1.0 (P = 10 d).
+- **Code:** short modules (`lightcurves.py`, `loops.py`, `shapes.py`, `geometry.py`,
+  `budget.py`), checks in `checks/`, figures in `results/`. No `try/except`, no silent
+  defaults. Seed every synthetic set and every PySR run, and save the halls of fame. Run
+  in `HaloPipeline`. `ripser` and `pysr` are installed (step 0). Install `astroquery`
+  in step 6.
 - **References** are from memory. Check each by DOI before quoting a number from it.
 
 ## Natural Steps
 
 Stop for sign-off after each step.
 
-### 0. Environment and synthetic light curves
-Install `ripser` and `pysr`, starting the Julia download first. Write a generator for
-synthetic light curves:
-- Fourier series with Cepheid-like and RR-Lyrae-like coefficients;
-- a detached eclipsing binary with two eclipses of unequal depth;
-- pure noise.
-
-Sample them with OGLE-like cadence: one point per night or so, seasonal gaps, eight
-years. Use 0.01–0.05 mag errors.
-*Plot:* a gallery of each kind, raw and folded at the true period.
+### 0. Environment and synthetic light curves *(done, 5dbe0d8)*
+Install `ripser` and `pysr`. Write a generator for synthetic light curves (Fourier
+Cepheid, RRab and RRc templates; a detached eclipsing binary with unequal eclipses; pure
+noise) sampled with OGLE-like cadence: one point per clear night or so, seasonal gaps,
+eight years, ±2.5 h timing scatter.
+*Plots:* a gallery of each kind, raw and folded; the spectral window of the cadence.
 *Checks:*
-- Each synthetic light curve, refit with a Fourier series at the true period, returns
-  its input coefficients to within the noise.
-- PySR recovers a planted formula, y = 2.5 log₁₀ x + 1, with the operator set used in
-  step 4.
-
-*About 20 min.*
+- **Fourier pulls.** Refit at the true period for 300 realizations per kind. Amplitude
+  and phase pulls (S/N > 5) have mean ≈ 0 and width ≈ 1; χ²/dof = 1.00.
+- **Planted PySR.** y = 2.5 log₁₀ x + 1 comes back as 1.001 + 2.499 log₁₀ x.
+- **The window** peaks at 0.59 at 1 d⁻¹, so daily aliases will be strong.
 
 ### 1. The loop as a period finder (synthetic)
-Implement the embedding score and scan it over trial periods. Run Lomb–Scargle, single-
-and multi-term, on the same curves.
+Scan the loop score over the frequency grid, and run Lomb–Scargle with one and three
+harmonics on the same curves. Recovery study: 4 kinds × 5 noise levels × 20 stars, with
+periods drawn within ±20% of each template, plus 100 pure-noise stars for false-alarm
+thresholds.
 *Plots:*
-1. For one Cepheid-like curve: the folded curve and its 3D embedding at the true period
-   and at a wrong one, with both persistence diagrams.
-2. The TDA score vs frequency, above the Lomb–Scargle periodogram.
-3. Recovery fraction vs noise level for both methods, by light-curve kind.
+1. For one Cepheid: the folded curve, its 3D embedding and its persistence diagram, at
+   the true period and at a wrong one.
+2. The loop score and the Lomb–Scargle power vs frequency, for each kind.
+3. Recovery fraction vs noise, by kind and method.
 
 *Checks:*
-- **The analytic loop.** A pure sinusoid of amplitude A embedded with lags of a third
-  of a cycle lies on a circle of radius √(3/2) A, in the plane x + y + z = 0. Its Rips
-  H₁ class dies when the edges reach the side of the inscribed equilateral triangle,
-  √3 × √(3/2) A ≈ 2.12 A. The measured death must match to within the bin noise.
-- **Noise gives no loop.** For pure-noise curves the maximum score over all trial
-  periods sets a false-alarm threshold. Report it, as Lomb–Scargle's false-alarm
-  probability is reported.
-- **Where each method should fail.** For the eclipsing binary, Lomb–Scargle tends to
-  peak at P/2, because there are two dips per cycle. At P the embedding shows the two
-  unequal dips. At P/2 it shows the two folded on top of each other. Does the TDA score
-  choose the true P? This is a hypothesis to test, not a known result.
+- **The analytic loop.** A sinusoid of amplitude A embeds on a circle of radius
+  √(3/2) A, and its Rips H₁ class dies at √3 × √(3/2) A = 2.121 A. Bin-centre sampling
+  must match to float precision. With bin averaging, multiply by sinc(1/48).
+- **Noise gives no loop.** The 99th-percentile peak over pure-noise stars is each
+  method's 1% false-alarm threshold.
+- **Where each method should fail.** For the eclipsing binary, one-term Lomb–Scargle
+  should peak at P/2, because there are two dips per cycle. Does the loop score pick the
+  true P? This is a hypothesis, not a known result.
+
+*Budget:* the wrong-period rate for each method as a function of noise, and the Δμ a
+wrong period causes once a star goes through the step-4 law with 3σ clipping. That
+predicts the step-2 entry before any real data arrives.
 
 *About 45 min.*
 
 ### 2. Real OGLE light curves
-Download the catalog (ask first). Run both period finders on about 500 stars per class:
-F and 1O Cepheids, RRab and RRc, and eclipsing binaries.
+Download the catalogs (ask first). Run both period finders on every classical Cepheid,
+and on about 500 stars from each other class.
 *Plots:* recovered vs catalog period, log–log, with the 1:1, 1:2, 2:1 and 1-day alias
-lines drawn; a gallery of the stars where the two methods disagree.
+lines; a gallery of the stars where the two methods disagree.
 *Checks:*
-- **Agreement.** On F-mode Cepheids, which have large amplitudes and many epochs, both
-  methods recover the catalog period for nearly all stars (> 98%).
-- **Aliases are aliases.** Every failure that isn't a harmonic lies on a 1-day alias line,
-  to within the frequency grid.
-- **Honest scoring.** Compare against the catalog period, not against each other. Report
-  the recovery fraction by class with binomial errors.
+- **Agreement.** On fundamental-mode Cepheids both methods recover the catalog period
+  for nearly all stars (> 98%).
+- **Aliases are aliases.** Every failure that isn't a harmonic lies on a 1-day alias
+  line, to within the frequency grid.
+- **The prediction.** The real wrong-period rate is within the range step 1 predicted
+  at the stars' measured noise levels. If it's worse, find the light-curve feature that
+  the synthetic stars lacked.
+
+*Budget — wrong periods:* Δμ from fitting the LMC Leavitt law with label-free periods
+in place of catalog periods (classes still from the oracle), with the same clipping.
 
 *About 50 min.*
 
 ### 3. PCA of light-curve shapes
-Build the 100-point shape vector for every Cepheid and RR Lyrae star, at the catalog
-period. Run PCA as in notebook 11.
-*Plots:* the scree plot; the top three modes as curves; PC1 vs PC2 colored by OGLE class
-(F and 1O Cepheids, RRab, RRc); PC1 and PC2 vs log P for Cepheids, next to φ₂₁ vs log P.
+Build the shape vector for every star in the unlabeled input, at its label-free period.
+Run PCA as in notebook 11, then cluster. Classify **two ways**:
+- **(a) Shape only:** log P, the top PCs, the I amplitude, and the V/I amplitude ratio.
+  The ratio is ≈ 1.5–1.7 for pulsators, which are hottest near maximum, and ≈ 1 for most
+  eclipsing binaries. No magnitudes, so no circularity with step 4, but expect some
+  BL Her stars among the short-period fundamental-mode Cepheids, and some anomalous
+  Cepheids among the RRab stars.
+- **(b) Shape plus brightness:** add the mean Wesenheit magnitude. Each class has its
+  own PL sequence, so the classes come out cleaner. But stars are then selected on the
+  same magnitude step 4 fits, which trims the scatter and can bias the intercept.
+
+Both versions go through steps 4–7, and each carries its own budget entries.
+*Plots:* the scree plot; the top three modes as curves; PC1 vs PC2 colored by OGLE
+class; PC scores and φ₂₁ vs log P for fundamental-mode Cepheids; the confusion matrix of
+label-free classes against OGLE's.
 *Checks:*
 - **Modes without labels.** Fundamental and first-overtone stars separate in PC1–PC2,
-  for Cepheids and for RR Lyrae. Report the accuracy of a single cut against the OGLE
-  labels. (It should be high, but it is not 100%, so look at the overlap stars.)
-- **The Hertzsprung progression.** The bump on F-mode Cepheid light curves moves across
-  maximum light near P ≈ 10 d. That is the 2:1 resonance between the fundamental and
-  the second overtone (Simon & Schmidt 1976). Some PC score must change sharply there,
-  and φ₂₁ must too.
-- **PCs and Fourier parameters.** The top PCs are smooth functions of (R₂₁, φ₂₁, φ₃₁).
-  Check it with a regression from the Fourier parameters to the PC scores.
+  for Cepheids and for RR Lyrae. Look at the stars in the overlap.
+- **The Hertzsprung progression.** The bump on fundamental-mode Cepheid light curves
+  crosses maximum light near P ≈ 10 d, the 2:1 resonance between the fundamental and the
+  second overtone (Simon & Schmidt 1976). A PC score must change sharply there, and φ₂₁
+  must too.
 - **Clusters as topology.** H₀ persistence on the standardized (log P, PC1, PC2)
   points. The number of long-lived H₀ bars should match the number of OGLE classes.
-  H₀ persistence is single-linkage clustering, so each bar's death is the linking
-  length at which two classes merge.
+  H₀ persistence is single-linkage clustering, so each bar's death is the linking length
+  at which two classes merge.
+
+*Budget — misclassification, two entries:* for (a) and (b) separately, Δμ from
+selecting "fundamental-mode classical Cepheids" with the label-free classes instead of
+OGLE's (periods from the oracle). For each, report how many first overtones, Type II
+and anomalous Cepheids got in, and each one's share of the bias. For (b), also split
+the bias into its two sources:
+- **contamination:** recompute with (b)'s wrong-class stars removed;
+- **selection:** recompute with OGLE's classes, but drop the true fundamental-mode
+  stars that (b) rejected.
+
+The two parts must add up to (b)'s total, within the bootstrap error.
 
 *About 50 min.*
 
 ### 4. The Leavitt law by symbolic regression
-F-mode LMC Cepheids, catalog periods, mean I and V. PySR on inputs (log P, V − I) with
-target I. The LMC is far enough away that every star is at nearly the same distance, so
-the scatter about the law is intrinsic width plus reddening.
-*Plots:* the PL diagram in I and in V; the hall of fame; the Wesenheit PL with the
-fitted R; the 1O stars before and after fundamentalizing.
+The stars step 3 called fundamental-mode classical Cepheids in the LMC. PySR on
+(log P, V − I) with target I, then on (log P, BP − RP) with target G. The LMC is far
+enough away that every star is at nearly the same distance, so the scatter about the law
+is its intrinsic width, plus reddening, plus the LMC's depth.
+*Plots:* the PL diagram in I and in V; the hall of fame; the Wesenheit PL with the fitted
+coefficient; first-overtone stars before and after fundamentalizing.
 *Checks:*
 - **The linear law.** PySR's simplest good formula is linear in log P. In I, the slope
-  is near −2.9 (Soszyński et al. 2008 give the fitted values).
-- **The color term.** With V − I available, the best formula should include it, with a
-  coefficient near −R ≈ −1.55, and the scatter should drop from about 0.2 to about
-  0.08 mag. The color term is a blend of reddening and the instability strip's
-  intrinsic period–luminosity–color relation. Explain why both point the same way.
-- **Overtones.** The 1O sequence sits above the F one. Double-mode F/1O Cepheids measure
-  the period ratio P₁/P₀ directly, about 0.72. Dividing each 1O period by that ratio must
-  put the 1O stars on the F relation.
-- **Theory check (optional).** Stefan–Boltzmann, Ritter's period–density relation
-  P√ρ = Q, and a mass–luminosity relation together predict the PLC relation's slopes.
-  Derive them on paper and compare with PySR's coefficients.
+  is near −2.9 (Soszyński et al. 2008).
+- **The color term.** With color available, the best formula should include it, with a
+  coefficient near −R ≈ −1.55 in OGLE bands and −1.90 in Gaia bands, and the scatter
+  should drop from about 0.2 to about 0.08 mag. The color term blends reddening with the
+  instability strip's intrinsic period–luminosity–color relation. Explain why both
+  point the same way.
+- **Overtones.** Double-mode F/1O Cepheids give the period ratio P₁/P₀ ≈ 0.72
+  directly. Dividing each first-overtone period by it must put those stars on the
+  fundamental-mode law.
+
+*Budget — the law:* Δμ from using PySR's law (its form, slope and color coefficient)
+in place of the literature linear Wesenheit law, propagated to the Milky Way calibrators'
+mean color and period. A slope or color error matters only through the difference
+between the two samples, so report that difference too.
 
 *About 50 min.*
 
 ### 5. The shape of the Magellanic Clouds
-Convert each Cepheid's Wesenheit residual about the step-4 law into a distance relative to
-the mean, and put the stars in 3D with the standard projection of van der Marel & Cioni
-(2001). Run PCA on the 3D positions, for the LMC and the SMC separately.
+Convert each Cepheid's Wesenheit residual about the step-4 law to a distance relative to
+the mean, and place the stars in 3D with the projection of van der Marel & Cioni (2001).
+Run PCA on the 3D positions, for the LMC and the SMC separately.
 *Plots:* a sky map of the residuals, which should show a gradient across the LMC; 3D
-point clouds for both Clouds; the PCA axes drawn on them.
+point clouds of both Clouds; the PCA axes drawn on them.
 *Checks:*
 - **The LMC is a tilted disk.** Its smallest principal axis is the disk normal. The
   angle between that normal and the line of sight is the inclination, roughly 25°, and
-  the position angle of the line of nodes is roughly 150° (Jacyszyn-Dobrzeniecka et al.
+  the line of nodes has a position angle of roughly 150° (Jacyszyn-Dobrzeniecka et al.
   2016; check the numbers).
 - **The SMC is not.** Its largest axis points nearly along the line of sight, with a
   depth of over 10 kpc.
-- **Errors.** The PL scatter of about 0.08 mag is a 4% distance error, about 2 kpc. Show
-  that the measured tilt is far above what a flat, face-on mock disk with that error
-  produces. Run the mock.
-- **A second population.** RR Lyrae are older than Cepheids. Repeat the geometry with
-  the RR Lyrae Wesenheit relation: the RR Lyrae distribution should be thicker and
-  rounder.
+- **Errors.** The PL scatter of about 0.08 mag is a 4% distance error per star, about
+  2 kpc. A flat, face-on mock disk with that error must give a tilt consistent with 0°.
+- **A second population.** RR Lyrae are older than Cepheids. Repeat with the RR Lyrae
+  Wesenheit relation: the RR Lyrae distribution should be thicker and rounder.
+
+*Budget — geometry:* Δμ between the LMC center and the sample's mean, using the
+PCA-fitted plane, compared with the same correction from the literature geometry. Their
+difference is the label-free cost. The correction itself is reported too.
 
 *About 45 min.*
 
 ### 6. An absolute distance from Gaia
 Ask first: this pulls a Gaia DR3 query. Take Milky Way classical Cepheids from the Gaia
-DR3 variability tables, with parallaxes and mean G, BP, RP photometry. Take the LMC
-Cepheids from the same tables, so both samples share one photometric system. Use the
-Gaia Wesenheit W_G = G − 1.90(BP − RP) (Ripepi et al. 2019). Fit the PL zero point in
-**parallax space**, predicting each star's parallax and comparing with the measured
-one. Make Gaia's parallax zero-point offset a nuisance parameter. Use week 6's
+DR3 variability tables, with parallaxes and mean G, BP and RP. Cross-match the LMC sample
+from steps 3–5 to Gaia, so both samples share one photometric system. Fit the Leavitt-law
+zero point in **parallax space**: predict each star's parallax and compare it with the
+measured one. Make the Gaia parallax offset a nuisance parameter. Use week 6's
 Metropolis code.
-*Plots:* the Milky Way PL relation with the LMC's shifted onto it; the posterior on
-(μ_LMC, parallax offset), with Pietrzyński et al.'s 18.477 ± 0.026 marked.
+*Plots:* the Milky Way PL with the LMC shifted onto it; the posterior on
+(μ_LMC, parallax offset), with 18.477 ± 0.026 marked.
 *Checks:*
-- **Lutz–Kelker, by mock.** Make a mock Milky Way sample with 20% parallax errors.
-  Inverting the parallaxes to distances and fitting in magnitudes gives a biased zero
-  point. The parallax-space fit doesn't. Show both.
+- **Lutz–Kelker, by mock.** A mock Milky Way sample with 20% parallax errors. Inverting
+  the parallaxes and fitting in magnitudes gives a biased zero point; the parallax-space
+  fit doesn't. Show both.
 - **The parallax offset** comes out at a few tens of μas, the size reported after the
   Lindegren et al. (2021) correction (Riess et al. 2021).
-- **The answer.** μ_LMC within about 2σ of 18.477. If not, try the metallicity term
-  first: the LMC is about 0.4 dex poorer in metals than the Milky Way sample, and the PL
-  zero point depends on metallicity (Breuval et al. 2022).
+
+*Budget — zero point, three entries:*
+- the parallax offset: μ with the offset free, minus μ with it fixed at the Lindegren
+  value;
+- metallicity: μ with and without a metallicity term γ Δ[Fe/H], with γ from Breuval et
+  al. (2022) and Δ[Fe/H] ≈ −0.4 dex;
+- method: μ from the magnitude-space fit minus μ from the parallax-space fit.
 
 *About 60 min.*
 
+### 7. The budget
+Collect `budget.json`. Then run the pipeline **end to end** with every step label-free,
+including periods, classes and the law, and compare its μ with the oracle μ and with
+18.477. Do it twice, once with step 3's shape-only classes and once with shape plus
+brightness, and show both budgets side by side.
+*Plots:*
+1. **The headline:** a horizontal bar chart, one bar per entry, bias with its
+   uncertainty, in mag and in percent of distance, with the 1% geometric uncertainty as
+   a band.
+2. The end-to-end μ posterior over the oracle one and the geometric value.
+
+*Checks:*
+- **Additivity.** The end-to-end bias equals the sum of the one-at-a-time biases, to
+  within their uncertainties. If not, two steps interact (for example, a wrong period
+  that also causes a wrong class), and that interaction is its own entry.
+- **The verdict.** Rank the entries. Is the largest one a label-free step or a
+  calibration step? That answers the project's question.
+
+*About 40 min.*
+
 ## Push Harder
 
-- **The rest of the ladder.** The SH0ES and Pantheon+ public release gives the
-  Cepheid photometry in supernova host galaxies, and the supernova magnitudes, as one
-  linear system (Riess et al. 2022). Put the step-6 LMC anchor into it and solve for H₀.
+- **The rest of the ladder.** The SH0ES and Pantheon+ release gives the Cepheid
+  photometry in supernova host galaxies and the supernova magnitudes as one linear system
+  (Riess et al. 2022). Put the step-6 LMC anchor into it, solve for H₀, and carry the
+  budget through. How much of the H₀ error is the first rung?
 - **Two loops: double-mode pulsators.** A signal with two incommensurate periods lives
-  on a **torus**, not a loop. Its embedding has two H₁ classes and one H₂ class. Find
-  the double-mode Cepheids and RRd stars by their persistent homology, and compare with
-  the OGLE double-mode catalog. Irregular sampling makes this hard: start on synthetic
-  curves.
+  on a **torus**. Its embedding has two H₁ classes and one H₂ class. Find the double-mode
+  Cepheids and RRd stars by their persistent homology, and compare with the OGLE
+  double-mode catalog. Irregular sampling makes this hard, so start on synthetic curves.
 - **The Blazhko effect.** Many RRab stars have slowly modulated amplitudes. Does the
-  TDA score at the main period see the modulation as a thickened loop?
+  loop score at the main period see the modulation as a thickened loop?
 
 ## References (from memory, verify by DOI)
 
 - Leavitt & Pickering 1912, Harvard College Observatory Circular 173.
 - Perea & Harer 2015, Found. Comput. Math. 15, 799 (sliding windows and persistence).
-- Soszyński et al. 2008, Acta Astron. 58, 163 (OGLE-III LMC Cepheids); 2009, 59, 1
-  (LMC RR Lyrae); 2010, 60, 17 (SMC Cepheids).
+- Soszyński et al. 2008, Acta Astron. 58, 163 (OGLE-III LMC classical Cepheids); 2008,
+  58, 293 (LMC Type II and anomalous Cepheids); 2009, 59, 1 (LMC RR Lyrae); 2010, 60, 17
+  (SMC Cepheids).
 - Simon & Lee 1981, ApJ 248, 291 (Fourier parameters); Simon & Schmidt 1976, ApJ 205,
   162 (Hertzsprung progression resonance).
 - Udalski et al. 1999, Acta Astron. 49, 201 (OGLE Wesenheit).

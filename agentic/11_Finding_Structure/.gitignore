@@ -1,0 +1,6 @@
+data/
+results/pysr/*/checkpoint.pkl
+results/pysr/*/*.bak
+results/*.npz
+results/*.out
+__pycache__/

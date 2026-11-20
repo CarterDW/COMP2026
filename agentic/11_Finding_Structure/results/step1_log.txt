@@ -1,0 +1,48 @@
+sinusoid at bin centres: H1 death 0.4242641, predicted 3/sqrt(2) A = 0.4242641, bars 1
+noisy sinusoid stars, 100 each; noiseless prediction 0.4240 (with sinc):
+  sigma 0.005: death 0.4178 +- 0.0002   shortfall = 4.13 sigma_b
+  sigma 0.010: death 0.4135 +- 0.0004   shortfall = 3.52 sigma_b
+  sigma 0.020: death 0.4039 +- 0.0007   shortfall = 3.35 sigma_b
+  sigma 0.040: death 0.3847 +- 0.0013   shortfall = 3.29 sigma_b
+cepheid: 0.1% of trial periods had an empty phase bin
+rrab: 0.1% of trial periods had an empty phase bin
+rrc: 0.1% of trial periods had an empty phase bin
+eclipsing: 0.1% of trial periods had an empty phase bin
+
+99th-percentile peak over 100 pure-noise stars (the 1% false-alarm threshold):
+  loop (H₁ persistence)    1.827
+  Lomb–Scargle, 1 term     0.052
+  Lomb–Scargle, 3 terms    0.076
+
+harmonic check: 99th-percentile chi^2 improvement on noise stars = 18.5
+
+Outcomes (all noise levels pooled; 'missed' = peak below the 1% threshold):
+  cepheid   tda raw    : missed 57, correct 19, other 13, double period 11
+  cepheid   tda checked: missed 57, correct 31, double period 7, other 5
+  cepheid   ls1 raw    : correct 69, missed 29, other 2
+  cepheid   ls1 checked: correct 67, missed 29, other 4
+  cepheid   ls3 raw    : correct 60, missed 38, double period 1, other 1
+  cepheid   ls3 checked: correct 59, missed 38, other 2, double period 1
+  rrab      tda raw    : missed 53, other 22, correct 18, double period 7
+  rrab      tda checked: missed 53, correct 30, other 13, double period 4
+  rrab      ls1 raw    : correct 67, missed 33
+  rrab      ls1 checked: correct 67, missed 33
+  rrab      ls3 raw    : correct 60, missed 36, double period 3, other 1
+  rrab      ls3 checked: correct 60, missed 36, double period 3, other 1
+  rrc       tda raw    : missed 59, correct 22, other 11, double period 8
+  rrc       tda checked: missed 59, correct 29, double period 6, other 6
+  rrc       ls1 raw    : correct 62, missed 36, other 2
+  rrc       ls1 checked: correct 61, missed 36, other 2, double period 1
+  rrc       ls3 raw    : missed 40, correct 37, double period 13, other 10
+  rrc       ls3 checked: correct 41, missed 40, double period 13, other 6
+  eclipsing tda raw    : missed 70, other 28, half period 2
+  eclipsing tda checked: missed 70, other 25, correct 5
+  eclipsing ls1 raw    : missed 53, half period 42, other 5
+  eclipsing ls1 checked: missed 53, correct 36, double period 4, other 4, half period 3
+  eclipsing ls3 raw    : missed 51, half period 46, other 2, correct 1
+  eclipsing ls3 checked: missed 51, correct 39, half period 5, double period 3, other 2
+
+Budget preview: 1806 of 1849 LMC F Cepheids have I and V
+  oracle: W_I = 12.5788 -3.3136 (log P - 1), scatter 0.077, kept 1727
+  raw loop failures (mostly subharmonics), from the scan: p=0.00: +0.0000+-0.0000, p=0.02: +0.0001+-0.0007, p=0.05: -0.0001+-0.0013, p=0.08: +0.0002+-0.0017, p=0.10: +0.0003+-0.0019, p=0.12: +0.0005+-0.0023, p=0.14: +0.0004+-0.0024, p=0.16: +0.0003+-0.0024, p=0.18: +0.0625+-0.1704, p=0.20: +0.4183+-0.3020, p=0.25: +0.8747+-0.0411, p=0.30: +0.9500+-0.0195
+  daily aliases, f → f + 1/day: p=0.00: +0.0000+-0.0000, p=0.02: +0.0001+-0.0008, p=0.05: +0.0000+-0.0014, p=0.08: +0.0002+-0.0019, p=0.10: +0.0002+-0.0019, p=0.12: +0.0273+-0.1129, p=0.14: +0.3558+-0.2455, p=0.16: +0.5740+-0.0483, p=0.18: +0.6294+-0.0223, p=0.20: +0.6664+-0.0247, p=0.25: +0.7377+-0.0227, p=0.30: +0.7811+-0.0263
