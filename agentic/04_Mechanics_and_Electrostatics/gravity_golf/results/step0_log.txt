@@ -1,0 +1,26 @@
+=== 1. Energy conservation (float64, KDK leapfrog) ===
+grazing flyby: b = 0.1256, target pericenter 0.0630, measured 0.0630 (on the dt record grid)
+circular orbit dt=2e-03: one period = 3.2648, closure |x(P)-x0|/r = 3.10e-05 (check < 1e-4: PASS)
+circular orbit dt=1e-03: one period = 3.2648, closure |x(P)-x0|/r = 7.76e-06 (check < 1e-4: PASS)
+4-planet shot: picked shot 25 (theta=-0.3030, v0=0.4516), outcome timeout at t=4.000
+4-planet shot: closest approach to a planet = 3.98 R
+grazing flyby, pericenter 1.05 R: max |dE/E| = 1.06e-03 (dt), 2.65e-04 (dt/2), ratio 4.00; final 6.95e-08 / 1.74e-08; check max < 1e-4: FAIL
+circular orbit, r = 0.3: max |dE/E| = 5.49e-11 (dt), 3.42e-12 (dt/2), ratio 16.06; final 3.16e-15 / 6.99e-15; check max < 1e-4: PASS
+4-planet shot (longest-lived non-crash): max |dE/E| = 4.64e-06 (dt), 1.16e-06 (dt/2), ratio 4.00; final 4.64e-06 / 1.16e-06; check max < 1e-4: PASS
+
+=== 2. Flyby deflection vs impact parameter (float64) ===
+24 impact parameters b in [0.161, 1.0] (pericenter 1.5 R and up), start at x = -20; 27.4 s; crashes: 0
+deflection range 11.46 to 63.85 deg; max |measured - analytic| = 0.0141 deg (check < 0.5 deg: PASS)
+
+=== 3. Batched torch vs single-shot numba reference ===
+numba float64 reference: 1000 shots in 0.05 s
+torch float64 vs numba: 0/1000 outcomes differ (0.00%); of those, 0 flip under a 1e-6 nudge of theta in float64; median rel. d_min difference where outcomes agree 0.0e+00
+torch float32 vs numba: 0/1000 outcomes differ (0.00%); of those, 0 flip under a 1e-6 nudge of theta in float64; median rel. d_min difference where outcomes agree 3.8e-07
+reference outcome counts: {'timeout': 48, 'sunk': 14, 'crash': 143, 'out': 795}
+random-shot sink rate (%) by N = 0..4: [2.0, 0.5, 2.0, 0.5, 2.0]
+
+=== 4. Outcomes at dt vs dt/2 (torch float32, 10^4 shots) ===
+0/10000 outcomes differ (0.00%); 0 of them flip under a 1e-4 nudge of theta (boundary/chaotic shots); 0 do not
+possible hole tunneling (sunk at dt/2, miss at dt, d_min within 0.01 of the rim, not boundary): 0
+
+throughput: 65536 shots on 4-planet courses (float32, GPU, full T_max): 4.21 s = 15,565 shots/s

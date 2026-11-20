@@ -1,0 +1,313 @@
+# Can an Agent Learn to Slingshot? Gravity Golf with Reinforcement Learning
+
+## The Problem
+
+**The game.** A ball sits on a tee on one side of a 2D course and a hole sits on the
+other. Between them are a few fixed planets. You choose one launch, an angle θ and a
+speed v₀, and gravity does the rest. The ball **sinks** if it enters the hole. It
+**crashes** if it hits a planet. It is **out** if it leaves the course or runs out of
+time. Most courses can't be solved with a straight shot. The ball has to curve around
+one planet, or swing past another and come back.
+
+**Why this isn't just optimization.** On one fixed course the game has two knobs, and a
+grid search solves it. RL starts to matter in two places:
+
+1. **New courses every episode.** A policy network sees the course (planet positions,
+   masses, the hole) and picks a shot in one forward pass, on courses it has never
+   seen. To do that it has to learn something like intuition for gravity, and
+   memorizing won't work.
+2. **Steering in flight.** With a small fuel budget the agent fires thrusters during the
+   flight. Now it makes a sequence of decisions, and the dynamics are chaotic.
+
+**The question:** how much per-course search can a learned policy replace? A careful
+optimizer (CMA-ES) might need ~1000 simulated shots per course to find a hole-in-one.
+The policy gets one. Where does it land on the curve of success rate against
+simulations per course, and how much does a small fuel budget for steering in flight
+add?
+
+**A second, physics question.** The set of launches that sink is bounded by a
+**fractal** wherever the ball can scatter chaotically between planets (chaotic
+scattering; Bleher, Grebogi & Ott 1990). A stochastic policy is penalized for aiming at
+a thin fractal sliver, because its own noise knocks it off. **Prediction:** the trained
+policy prefers wide, robust basins over the thin slivers an optimizer is happy with.
+Step 3 tests this by plotting the policy's shots on the step-1 landscape.
+
+The headline figure (step 6) has success rate on the y-axis and simulations per course
+on the x-axis (log scale). It shows random shots, CMA-ES at several budgets, the
+one-shot policy (one simulation), the policy plus a short CMA-ES refinement, and the
+in-flight controller.
+
+## Steps at a Glance
+
+| Step | Content | Time | Plot / result to show |
+|---|---|---|---|
+| 0 | Environment, course generator, batched integrator | ~30 min | Energy error vs time; flyby deflection angle vs b against the analytic formula |
+| 1 | The reward landscape | ~40 min | (θ, v₀) maps for 1-, 2- and 4-planet courses with sink and crash regions, a ×100 zoom on a boundary, the uncertainty exponent |
+| 2 | Baselines on held-out courses | ~40 min | Success vs number of planets for each baseline; CMA-ES success vs its budget |
+| 3 | One-shot policy (REINFORCE) | ~60 min | Learning curve with baseline lines; trajectories on 4 fixed courses at 4 checkpoints; the policy's shots plotted on the step-1 landscapes |
+| 4 | Deep Sets and a curriculum | ~50 min | Success vs number of planets, beyond the training range; MLP vs Deep Sets; permutation check |
+| 5 | Steering in flight (PPO) | ~75 min | Success vs fuel budget; trajectories with thrust arrows; histogram of when the agent fires |
+| 6 | Headline figures | ~45 min | Success vs simulations per course for every method; a GIF of the agent's shot on a 4-planet course |
+
+**First-hour milestone:** steps 0–1. The (θ, v₀) landscape image arrives about 45 min
+in and shows the whole problem in one picture: wide easy basins, thin fractal
+slivers, and crash zones.
+
+Every run here takes minutes, so nothing needs an overnight slot. The longest is the
+step-5 PPO run, about 30 min.
+
+## Conventions
+
+- **Units:** G = 1. Course box [−1.2, 1.2]². Tee at (−0.8, 0). The hole is at x = 0.8
+  with y drawn uniformly from [−0.4, 0.4], radius r_h = 0.04. Seen from the tee the
+  hole is about 1.4° wide.
+- **Planets:** fixed in place (moving moons are under Push Harder). Masses
+  M ∈ [0.02, 0.15], radius R = 0.06 (M/0.1)^{1/3}, so every planet has the same density
+  and the same surface dynamical time √(R³/GM) ≈ 0.046. For scale: a ball at v = 1
+  passing M = 0.1 at impact parameter b = 0.2 is deflected by 2 arctan(GM/bv²) ≈ 53°.
+- **Integrator:** kick–drift–kick leapfrog with a fixed step dt = 2×10⁻³ (about 23 steps
+  per surface dynamical time) and T_max = 4, so 2000 steps per shot. The ball is a test
+  particle in a static potential, so the leapfrog is symplectic and the energy
+  E = v²/2 − Σ GM_i/|x − X_i| is conserved up to O(dt²). There is no softening: the
+  crash radius R keeps the ball away from the singularity. The Wisdom–Holman code from
+  the final arc is the wrong tool here, because it assumes well-separated orbits and
+  this game is all close encounters.
+- **Outcomes:** sunk, crashed, out (left the box), or timed out. Each step moves the
+  ball ~0.004 at v = 2, much less than r_h, so the ball can't jump over the hole
+  between steps. Check this anyway in step 0 by comparing sink calls at dt and dt/2.
+- **Precision:** batched simulation in torch on the GPU (RTX 4090 laptop) in float32.
+  Float64 is about 64× slower on that card. Step 0 measures how often float32 and
+  float64 disagree on the outcome. Disagreements should sit on the fractal boundaries.
+- **Course generator:** N planets placed uniformly in the box. Each is kept at least
+  0.25 from the tee and the hole, and planets don't overlap. **Hard** courses also
+  require at least one planet within 0.15 of the straight tee–hole line, so the
+  straight shot is blocked. Training courses use fresh seeds. The **test set** is fixed:
+  500 hard courses for each N = 0…6, seed 2026.
+- **One-shot actions:** θ ∈ (−π, π] (shooting backwards can be useful) and
+  v₀ ∈ [0.3, 3]. The minimum speed to reach the hole within T_max is about 0.39 with no
+  planets.
+- **One-shot reward:** +1 if sunk, otherwise −d_min / D, where d_min is the closest
+  approach to the hole over the flight and D = 1.6 is the tee–hole distance. A crash
+  gets an extra −0.25. Using the closest approach rewards near misses without teaching
+  the agent to park in orbit next to the hole, which is what "final distance" would
+  reward.
+- **Code:** `04_Mechanics_and_Electrostatics/gravity_golf/`. `golf.py` holds the course
+  generator, the batched integrator, outcomes and rewards. There is one `stepN.py` per
+  step, and outputs go in `results/`.
+- **Environment:** the HaloPipeline env. Torch 2.14 with CUDA is already installed. Step
+  0 adds `gymnasium`, `stable-baselines3` and `cma`.
+- **Python 3.14 note:** multiprocessing defaults to forkserver. Don't use SB3's
+  `SubprocVecEnv`. Write the step-5 environment as one batched `VecEnv` that steps every
+  copy of the course at once.
+
+## Natural Steps
+
+Stop for sign-off after each step.
+
+### 0. Environment, course generator, batched integrator
+Install `pip install gymnasium stable-baselines3 cma`. Write `golf.py`:
+`make_courses(n, N, hard, seed)` and `simulate(courses, theta, v0)`, which takes a batch
+and returns outcomes, d_min, the time of each event and (optionally) trajectories.
+
+*Plots:*
+1. Relative energy error vs time for a grazing flyby (b = 1.05 R), a circular orbit and
+   a 4-planet shot.
+2. Deflection angle vs impact parameter for one planet, measured against
+   tan(δ/2) = GM / (b v∞²).
+
+*Checks:*
+- **Energy.** |ΔE/E| < 10⁻⁴ over T_max on the grazing flyby. It should scale as dt², so
+  halving dt cuts it by 4.
+- **Kepler.** A circular orbit at r = 0.3 returns to its start after one period
+  2π√(r³/GM) to within 10⁻⁴.
+- **Flyby.** The measured δ(b) matches the formula to < 0.5° for b from 1.5R to 10R.
+  Run this in an unbounded test with the ball starting far away, and use v∞ from the
+  energy.
+- **Batch vs single.** The batched GPU float32 outcomes match a float64 NumPy loop on
+  1000 random shots. Report the disagreement rate. Expect < 1%, on near-boundary shots.
+- **Timestep.** Sink, crash and out calls agree between dt and dt/2 on 10⁴ shots,
+  apart from boundary cases.
+
+*About 30 min.*
+
+### 1. The reward landscape
+Hand-build three courses: one planet blocking the straight shot, two planets, and four
+planets. For each, simulate a 512 × 512 grid in (θ, v₀). That's 262k shots, a few
+seconds on the GPU.
+*Plots:*
+1. For each course, an image of log d_min over (θ, v₀). Sunk shots are drawn in one
+   color and crashes in gray, with the trajectories of three sinking shots from
+   different basins drawn on the course beside it.
+2. A ×100 zoom on a sink/miss boundary of the 4-planet course, re-simulated at full
+   resolution, next to the same zoom on the 1-planet course. The 1-planet boundary
+   should be smooth and the 4-planet one should keep its structure at every zoom.
+
+*Checks:*
+- **The straight-shot limit.** On a course with no planets the sunk set is the band
+  |θ − θ_hole| < arcsin(r_h/D) for v₀ above the minimum speed. On the 1-planet course at
+  high v₀ the band shifts by the small-angle deflection.
+- **The uncertainty exponent** (Grebogi et al. 1983). Draw random shot pairs a distance
+  ε apart in (θ, v₀). The fraction f(ε) whose outcomes differ scales as ε^α, and the
+  boundary has dimension 2 − α. Expect α = 1 for one planet (a smooth boundary) and
+  α < 1 for four planets (a fractal boundary). Fit ε from 10⁻⁶ to 10⁻², and check the
+  bottom of that range against float32 rounding (θ ~ 1 has a float32 spacing of
+  ~10⁻⁷).
+- **Difficulty.** The fraction of the (θ, v₀) grid that sinks, per course. This number
+  sets what the step-2 random baseline should score.
+
+*About 40 min.*
+
+### 2. Baselines on held-out courses
+Run every baseline on the test set (N = 0…4 here).
+- **Straight shot:** θ aimed at the hole, v₀ = 1.5.
+- **Random:** a uniform (θ, v₀).
+- **CMA-ES** (`cma`) from a random start, with budgets of 30, 100, 300, 1000 and 3000
+  simulations per course.
+- **Exhaustive:** the 512² grid plus a Nelder–Mead polish of the 10 best points. This
+  is the ceiling: the fraction of courses that can be solved at all.
+
+*Plots:*
+1. Success rate vs N for each baseline.
+2. CMA-ES success vs budget (log x) for each N, with the exhaustive ceiling as a dashed
+   line. This curve becomes the backbone of the headline figure.
+
+*Checks:*
+- At N = 0 the straight shot, CMA-ES and the exhaustive search are all ~100%.
+- The random baseline's success averages the step-1 "difficulty" fraction over
+  courses, within the error.
+- Report any courses the exhaustive search can't solve. Keep them in the test set, so
+  every method is measured against the same ceiling.
+
+*About 40 min.*
+
+### 3. One-shot policy (REINFORCE)
+Here the agent sees the course and picks one shot. That makes it a single-step RL
+problem (a contextual bandit), and plain REINFORCE (Williams 1992) is enough to train
+it, about 50 lines.
+- **Observation:** the hole position relative to the tee, then up to 4 planets
+  (Δx, Δy, M, R), sorted by distance to the tee–hole line, zero-padded with a mask bit.
+- **Policy:** an MLP (2 × 256) that outputs the mean and log σ of a Gaussian over
+  (θ, log v₀), with θ wrapped.
+- **Training:** each update draws 4096 fresh courses (N from {0, 1, 2}, half of them
+  hard), simulates one sampled shot per course in a single batch, and steps on the
+  REINFORCE gradient with a learned value baseline. About 2000 updates, 10–20 min.
+
+*Plots:*
+1. Learning curve: test-set success vs update, for the mean action and for a sampled
+   action. The step-2 baselines are horizontal lines.
+2. A strip of trajectories on 4 fixed test courses at updates 0, 100, 500 and 2000,
+   showing random flailing, then roughly aimed shots, then curved shots and slingshots.
+3. **Robust or sliver?** The policy's mean shot and its 1σ ellipse drawn on the step-1
+   landscape images, next to the CMA-ES optimum.
+
+*Checks:*
+- At N = 0 the mean θ matches the direction to the hole to within the hole's angular
+  half-width.
+- The mean action does at least as well as a sampled one.
+- **The prediction.** Measure the width of the sunk basin around each method's shot
+  (the largest ε for which f(ε) < 10%). The policy's shots should sit in wider basins
+  than the CMA-ES shots. If they don't, say so and look at σ: a policy that has
+  collapsed σ to ~0 no longer pays a cost for slivers.
+
+*About 60 min.*
+
+### 4. Deep Sets and a curriculum
+The step-3 MLP sees a fixed number of planet slots in a fixed order. Replace its
+encoder with a **Deep Sets** encoder (Zaheer et al. 2017): ρ(Σ_i φ(planet_i), hole).
+It works for any number of planets and ignores their order by construction. Train with
+a curriculum (Bengio et al. 2009): start at N ≤ 1 and add a planet each time test
+success at the current maximum N passes 60%, up to N = 4.
+
+*Plots:*
+1. Success vs N = 0…6 for the MLP (step 3) and the Deep Sets policy, with N ≤ 4 shaded
+   as the training range and the exhaustive ceiling for comparison.
+2. Success over training, with the curriculum's level changes marked.
+
+*Checks:*
+- **Permutation.** Shuffling the planet order changes the Deep Sets shot by 0 (to
+  float precision). Measure how far the same shuffle moves the MLP's shot.
+- **Ghost planets.** Adding a planet with M → 0 far from the course leaves the shot
+  unchanged.
+- **Policy + refine.** Start CMA-ES at the policy's shot with a budget of 30 and 100
+  simulations. This adds two points to the headline figure. The question is whether a
+  good starting guess beats 1000 simulations from a cold start.
+
+*About 50 min.*
+
+### 5. Steering in flight (PPO)
+Now the launch is imperfect and the agent steers. Each episode launches the step-4
+policy's shot with a "mishit" (θ off by 1–3°, v₀ off by 2%). Then the agent fires
+thrust every 10 integrator steps (Δt = 0.02, so 200 decisions per flight) with
+|a| ≤ a_max, from a total Δv budget B.
+- **Observation (in the ball's frame):** the ball's velocity, the hole's relative
+  position, the 4 nearest planets (Δx, Δy, M, R), the fuel left, and the time left.
+- **Reward:** +1 for sinking plus 0.5 × (fuel left / B), and −0.5 for a crash. Add a
+  potential-based shaping term γΦ(s′) − Φ(s) with Φ = −(distance to hole)/D. Ng, Harada
+  & Russell (1999) showed that shaping of this form leaves the best policy unchanged.
+- **Training:** SB3 PPO on a batched `VecEnv` of 256 courses, about 10⁷ decisions,
+  about 30 min. Train once per B ∈ {0.05, 0.1, 0.2, 0.5}, or once with B as an
+  observation drawn at random each episode.
+
+*Plots:*
+1. Success vs B. At B = 0 it equals the mishit one-shot success, and a greedy "thrust
+   toward the hole" controller is drawn as a comparison line.
+2. Two or three trajectories with thrust arrows, showing the mishit path (dashed) and
+   the corrected one.
+3. **When does it fire?** A histogram of thrust against time in flight, with the times
+   of close approaches to planets marked.
+
+*Checks:*
+- At B = 0 the agent can't do anything, so its success matches the mishit baseline
+  exactly.
+- At large B it at least matches the greedy controller.
+- **The physics prediction.** In a chaotic flight a small push grows as e^{λt}, so a
+  correction is cheapest early and just before a close approach. Expect the thrust
+  histogram to be front-loaded and to peak ahead of close approaches. Measure λ from
+  the separation of neighboring trajectories and compare.
+
+*About 75 min.*
+
+### 6. Headline figures
+1. **Success vs simulations per course** (log x) on the hard test courses with
+   N = 2–4. Plot random, CMA-ES at each budget, the exhaustive ceiling, the one-shot
+   Deep Sets policy (1 simulation), policy + refine (31 and 101), and the in-flight
+   controller (1 simulation plus fuel, labeled with its B).
+2. **A GIF** of the agent's shot on a 4-planet course, with the CMA-ES shot alongside
+   it.
+3. One paragraph that answers the question: how many simulations of per-course search
+   the trained policy is worth, and whether it learned robust basins.
+
+*About 45 min.*
+
+## Push Harder
+
+- **Why not backpropagate through the physics?** The torch integrator is
+  differentiable, so ∂(d_min)/∂θ exists. Show that its norm grows like e^{λ T} with
+  flight time, which makes gradient training unstable in exactly the chaotic courses
+  (Metz et al. 2021, "Gradients are not all you need"). Then compare gradient training
+  against REINFORCE on N = 1 courses, where gradients are fine, and N = 4, where they
+  aren't.
+- **Moving moons.** Put planets on circular orbits, so timing matters and the
+  observation includes their phases.
+- **A soft landing.** Require the ball to arrive below a speed cap. With thrust this
+  becomes a rendezvous problem.
+- **Human vs agent in the browser.** Export the Deep Sets weights to JSON, run the
+  integrator and the policy in JavaScript, and let a person play the same course
+  against the agent. This could become a portfolio piece.
+- **Real mission design.** Use the restricted three-body problem for low-energy
+  Earth–Moon transfers (ballistic capture), or launch-date selection for a grand tour
+  using the final-arc ephemeris.
+
+## References (from memory, verify by DOI before relying on them)
+
+- Williams 1992, Machine Learning 8, 229 (REINFORCE).
+- Schulman et al. 2017, arXiv:1707.06347 (PPO).
+- Raffin et al. 2021, JMLR 22, 268 (Stable-Baselines3).
+- Ng, Harada & Russell 1999, ICML (potential-based reward shaping).
+- Zaheer et al. 2017, NeurIPS (Deep Sets).
+- Bengio, Louradour, Collobert & Weston 2009, ICML (curriculum learning).
+- Hansen & Ostermeier 2001, Evolutionary Computation 9, 159 (CMA-ES).
+- Grebogi, McDonald, Ott & Yorke 1983, Phys. Lett. A 99, 415 (final-state sensitivity,
+  the uncertainty exponent).
+- Bleher, Grebogi & Ott 1990, Physica D 46, 87 (chaotic scattering).
+- Metz, Freeman, Schoenholz & Kachman 2021, arXiv:2111.05803.
