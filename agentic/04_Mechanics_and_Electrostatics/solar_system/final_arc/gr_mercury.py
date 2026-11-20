@@ -3,7 +3,7 @@
 Run from anywhere, after gr_long.py:  python path/to/gr_mercury.py   -> final_arc/plots/gr_mercury.png
 
 Left: Mercury's longitude of perihelion over 1000 yr in the full Solar System (J2000 start), with and without the
-GR term; the gap grows at 43 arcsec/century. Inset: a rosette, Mercury alone with GR made 5e4 times stronger so the
+GR term; the gap grows at 43 arcsec/century. Inset: a rosette, Mercury alone with GR made 3e5 times stronger so the
 advance shows within 30 orbits. Right: the energy error over 1 Myr (1e8 steps), from gr_long.py.
 """
 from pathlib import Path
@@ -38,17 +38,17 @@ ax1.set_title("Mercury's perihelion: the other planets, plus general relativity"
 ax1.legend(frameon=False, fontsize=8, loc="upper left")
 style(ax1)
 
-ins = ax1.inset_axes([0.62, 0.08, 0.36, 0.5])
+ins = ax1.inset_axes([0.6, 0.12, 0.38, 0.48])
 xm, um, mm = ss.initial_state([0])
 Qm, vm = hy.from_heliocentric(xm, um, mm * 0.0, 1.0)
 P = 2 * np.pi * np.sqrt(ss.ELEMENTS[0, 0] ** 3 / G)
-Qr, _ = ss.integrate(Qm, vm, mm * 0.0, 1.0, P / 200, 200 * 30, 1, 5e4 * ss.gr_coefficient())
+Qr, _ = ss.integrate(Qm, vm, mm * 0.0, 1.0, P / 200, 200 * 30, 1, 3e5 * ss.gr_coefficient())
 ins.plot(Qr[:, 0, 0], Qr[:, 0, 1], color=ORANGE, lw=0.5)
 ins.plot(0, 0, "o", color=INK, ms=4)
 ins.set_aspect("equal")
 ins.set_xticks([])
 ins.set_yticks([])
-ins.set_title("GR x 50,000: 30 orbits", fontsize=7, color=MUTED)
+ins.set_title("Mercury alone, GR x 300,000: 30 orbits", fontsize=7, color=MUTED)
 
 d = np.load(HERE / "data" / "gr_long.npz")
 ax2.plot(d["t"] / 1e6, d["dE"], color=INK, lw=0.6)
