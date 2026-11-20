@@ -1,0 +1,22 @@
+cadence: 555 epochs over 7.73 yr
+  window peak near 1 / day: 0.59
+  window peak near 1 / year: 0.10
+  window peak near 2 / day: 0.12
+  window max between 0.3 and 0.7 / day: 0.013
+
+Fourier refit at the true period, 300 realizations per kind, sigma = 0.02:
+  cepheid   amp pulls +0.078 +- 0.994   phase pulls -0.024 +- 1.014   chi2/dof 1.002   PASS   weak-harmonic amp pulls +0.30 (n=600)
+  rrab      amp pulls +0.043 +- 0.996   phase pulls +0.037 +- 1.002   chi2/dof 1.003   PASS   weak-harmonic amp pulls +0.39 (n=900)
+  rrc       amp pulls +0.001 +- 1.018   phase pulls +0.009 +- 0.987   chi2/dof 1.002   PASS   weak-harmonic amp pulls +0.67 (n=300)
+  sinusoid  amp pulls +0.005 +- 1.068   phase pulls -0.006 +- 1.054   chi2/dof 1.002   PASS   
+Fourier check: PASS
+
+PySR hall of fame (planted y = 2.5 log10 x + 1):
+ complexity     loss                                                                   equation
+          1 1.805193                                                                  3.5365157
+          4 0.219783                                                      log10(x0) * 3.2696817
+          6 0.000096                                        1.0010192 - (log10(x0) * -2.499271)
+          8 0.000096                        0.9974328 - (log10(x0 - -0.0058522862) * -2.501601)
+         10 0.000096               (0.9974683 - (-0.006295482 / x0)) - (log10(x0) * -2.5015776)
+         12 0.000094 1.0009487 - (log10(x0 - (0.00042814272 / (x0 + -2.5541177))) * -2.4993792)
+chosen: 1.0010192 - (-2.499271)*log10(x0)   max |error| on the grid: 0.0010   PASS
