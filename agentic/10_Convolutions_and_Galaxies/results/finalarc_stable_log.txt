@@ -1,0 +1,32 @@
+[stable] mean +/- seed std over 10 seeds; ens = the 10-seed ensemble (mean P) as one model
+[stable] rung, training                         real acc %        real log-loss         real P(star)            gal acc %         gal log-loss          gal P(star)
+[stable]  6 step 0 (train, 15 ep)          74.3 +/-      11      1.62 +/-     0.9     0.741 +/-    0.11      99.3 +/-    0.52    0.0203 +/-   0.016   0.00988 +/-  0.0064
+[stable]  6 step 0 (train, 15 ep), ens        76                 0.739                 0.741                  99.5                0.0126               0.00988            
+[stable]  6 cosine                         72.6 +/-       6      1.42 +/-    0.48     0.717 +/-   0.058      99.6 +/-    0.22     0.011 +/-  0.0052   0.00735 +/-   0.003
+[stable]  6 cosine, ens                    72.5                  1.02                 0.717                  99.6               0.00944               0.00735            
+[stable]    best epochs: [17  9  8  2 15  9 10 13 11  9]; real acc per seed: 73.7 73.7 72.0 73.0 65.3 80.3 73.7 79.7 60.0 74.5
+[stable]  6 cosine_d4                      74.1 +/-     3.5      1.48 +/-    0.27     0.736 +/-   0.032      99.3 +/-    0.16    0.0177 +/-  0.0045   0.00993 +/-  0.0017
+[stable]  6 cosine_d4, ens                 74.3                  1.18                 0.736                  99.4                 0.015               0.00993            
+[stable]    best epochs: [20 19 24 16 17 20 16 22 20 24]; real acc per seed: 76.2 70.5 74.3 70.7 72.3 77.3 75.0 76.3 68.7 79.5
+[stable]  6 cosine_d4_40                   72.5 +/-     3.6      1.81 +/-    0.25     0.722 +/-   0.036      99.3 +/-    0.17    0.0166 +/-  0.0056   0.00836 +/-  0.0015
+[stable]  6 cosine_d4_40, ens              71.7                  1.47                 0.722                  99.5                0.0127               0.00836            
+[stable]    best epochs: [38 28 22 15 34 26 32 25 26 32]; real acc per seed: 71.2 76.7 75.5 70.7 66.5 73.8 71.8 76.2 67.3 75.3
+[stable]  6 cosine_d4_40_tta               72.9 +/-     3.5      1.77 +/-    0.26     0.728 +/-   0.034      99.4 +/-    0.12    0.0143 +/-  0.0035   0.00788 +/-  0.0011
+[stable]  6 cosine_d4_40_tta, ens          72.3                  1.53                 0.728                  99.5                0.0128               0.00788            
+[stable] 11 step 0 (train, 15 ep)          72.5 +/-     7.6      1.59 +/-    0.64     0.721 +/-   0.076      98.9 +/-    0.79    0.0281 +/-   0.021    0.0138 +/-    0.01
+[stable] 11 step 0 (train, 15 ep), ens      73.7                 0.883                 0.721                  99.5                0.0175                0.0138            
+[stable] 11 cosine                         75.2 +/-     4.7      1.21 +/-    0.44     0.748 +/-   0.047      99.1 +/-    0.45    0.0228 +/-   0.012     0.013 +/-  0.0074
+[stable] 11 cosine, ens                    75.3                 0.721                 0.748                  99.6                0.0177                 0.013            
+[stable]    best epochs: [13 11  7 15 12 17 12 10 12  5]; real acc per seed: 76.7 74.5 73.7 71.5 73.5 77.7 74.3 79.0 66.7 84.3
+[stable] 11 cosine_d4                      77.8 +/-     3.4      1.24 +/-     0.3     0.772 +/-   0.033      99.1 +/-    0.14    0.0269 +/-  0.0023    0.0127 +/- 0.00092
+[stable] 11 cosine_d4, ens                 78.7                 0.876                 0.772                  99.3                0.0227                0.0127            
+[stable]    best epochs: [21 19 24 21 22 16 18 16 19 22]; real acc per seed: 83.5 77.7 78.0 75.8 75.5 78.2 77.8 79.5 71.2 81.3
+[stable] 11 cosine_d4_40                   75.1 +/-     3.3       1.6 +/-    0.34     0.745 +/-   0.033      99.2 +/-    0.16     0.023 +/-  0.0068    0.0103 +/-  0.0014
+[stable] 11 cosine_d4_40, ens                76                  1.15                 0.745                  99.4                 0.018                0.0103            
+[stable]    best epochs: [20 11 36 34 21 26 25 28 35 28]; real acc per seed: 79.7 76.2 74.0 71.3 73.8 76.7 77.0 73.2 69.8 79.5
+[stable] 11 cosine_d4_40_tta               75.8 +/-     3.3      1.55 +/-    0.34     0.751 +/-   0.033      99.3 +/-    0.14    0.0216 +/-  0.0051   0.00978 +/-  0.0015
+[stable] 11 cosine_d4_40_tta, ens          76.3                  1.21                 0.751                  99.4                0.0186               0.00978            
+[bar] cosine: 2 x seed std of the full model's real-star accuracy = 9.4 points (step 0: 15.2)
+[bar] cosine_d4: 2 x seed std of the full model's real-star accuracy = 6.7 points (step 0: 15.2)
+[bar] cosine_d4_40: 2 x seed std of the full model's real-star accuracy = 6.5 points (step 0: 15.2)
+[bar] cosine_d4_40_tta: 2 x seed std of the full model's real-star accuracy = 6.5 points (step 0: 15.2)

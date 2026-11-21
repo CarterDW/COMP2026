@@ -105,7 +105,7 @@ def n_done(res, key):
 
 if __name__ == "__main__":
     CACHE.mkdir(parents=True, exist_ok=True)
-    rng0, d = fw.splits()
+    rng0, d = fw.splits(star_images=True)
     state0 = rng0.bit_generator.state
     res = dict(np.load(RUNS)) if RUNS.exists() else from_5_seed_run()
     print("[reuse] rungs with seeds 0-4 already done:",

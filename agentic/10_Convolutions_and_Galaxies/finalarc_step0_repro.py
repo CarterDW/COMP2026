@@ -25,7 +25,7 @@ def say(s):
     log.append(s)
 
 
-rng, d = fw.splits()
+rng, d = fw.splits(star_images=True)
 Xs, ys, _, _ = fw.sim_train_set(fw.FULL, d, rng)
 del d                                       # host RAM: keep only what the training needs
 t = np.load(cache / "test_step3.npz")

@@ -1,0 +1,80 @@
+[training] stable training 'cosine_d4' (finalarc_stable.py: 10% sim validation split, cosine LR, best epoch, D4 aug)
+[test] step 3's test set: 600 real stars, median ln F 8.00 splits bright/faint (300/300), 988 galaxies; 10 seeds per rung (0-9); log-loss clips P to [1e-06, 1 - 1e-06]
+[order] brightness matching moved to rung 1 (user's decision); rungs 6 and 11 are the configs of the recorded 73.5% (ff5790a) and 82.3% (7d8af91)
+[ceiling] CNN trained on real stars, accuracy: all 97.6 +/- 0.8%, bright 98.1 +/- 1.2%, faint 97.1 +/- 0.55%, galaxies 99.2 +/- 0.32%
+[ceiling] CNN trained on real stars, log-loss: all 0.0647 +/- 0.02 nats, bright 0.0505 +/- 0.021 nats, faint 0.0789 +/- 0.02 nats, galaxies 0.025 +/- 0.0076 nats
+[ceiling] CNN trained on real stars, mean P(star): all 0.969 +/- 0.0083, bright 0.976 +/- 0.0097, faint 0.962 +/- 0.0076, galaxies 0.0141 +/- 0.004
+[floor] size cut r_rms < 4.62 px: all 79.5%, bright 79.7%, faint 79.3%, galaxies 94.9%  (step 3: 79.5%)
+[ladder] accuracy, mean +/- seed std (10 seeds); real stars all / bright / faint, then test galaxies
+[ladder] accuracy      0 bare Moffat, Gaussian sky       0 +/-     0       0 +/-     0       0 +/-     0     100 +/-     0
+[ladder] accuracy      1 + brightness matching           0 +/-     0       0 +/-     0       0 +/-     0     100 +/-     0
+[ladder] accuracy      2 + real sky                   71.7 +/-   2.1    55.4 +/-   2.9    88.1 +/-   2.1    98.3 +/-  0.65
+[ladder] accuracy      3 + pupil diffraction          74.8 +/-   2.7    61.5 +/-   4.9    88.1 +/-   1.6    98.3 +/-  0.59
+[ladder] accuracy      4 + Kolmogorov seeing          86.4 +/-   2.6    82.8 +/-     4      90 +/-   1.4    97.4 +/-  0.85
+[ladder] accuracy      5 + blackbody colors           92.6 +/-     2    91.9 +/-     3    93.4 +/-   1.3    96.6 +/-   1.6
+[ladder] accuracy      6 + DR16 galaxies              74.1 +/-   3.5    63.9 +/-   4.6    84.3 +/-   2.5    99.3 +/-  0.16
+[ladder] accuracy      7 + recalibrated FWHM          77.8 +/-   3.8    70.2 +/-   5.1    85.4 +/-   2.6      99 +/-  0.17
+[ladder] accuracy      8 + color-kept saturation      77.9 +/-   4.1    70.2 +/-   5.4    85.7 +/-   2.9      99 +/-  0.16
+[ladder] accuracy      9 + fitted JPG colors          78.6 +/-   2.9      72 +/-   3.8    85.1 +/-   2.6    99.3 +/-  0.16
+[ladder] accuracy     10 + PSF halo                   77.6 +/-     3    71.7 +/-   4.7    83.5 +/-     2      99 +/-  0.24
+[ladder] accuracy     11 + fitted vane width          77.8 +/-   3.4    71.7 +/-   4.7      84 +/-   2.7    99.1 +/-  0.14
+[ladder] log-loss, mean +/- seed std (10 seeds); real stars all / bright / faint, then test galaxies
+[ladder] log-loss      0 bare Moffat, Gaussian sky    13.3 +/-   1.6    13.6 +/-  0.71      13 +/-   2.5  0.00177 +/- 0.0056
+[ladder] log-loss      1 + brightness matching        13.8 +/- 0.013    13.8 +/- 0.011    13.8 +/- 0.018  1.38e-06 +/- 8.1e-07
+[ladder] log-loss      2 + real sky                   1.24 +/-  0.17    2.09 +/-  0.32   0.389 +/- 0.058  0.0499 +/- 0.015
+[ladder] log-loss      3 + pupil diffraction          1.01 +/-  0.17    1.61 +/-  0.33   0.415 +/- 0.042  0.0532 +/- 0.013
+[ladder] log-loss      4 + Kolmogorov seeing         0.526 +/-  0.16   0.693 +/-  0.26   0.359 +/- 0.069  0.0798 +/- 0.016
+[ladder] log-loss      5 + blackbody colors          0.213 +/- 0.072   0.249 +/-  0.11   0.177 +/- 0.041   0.101 +/-  0.04
+[ladder] log-loss      6 + DR16 galaxies              1.48 +/-  0.27    2.34 +/-  0.38   0.605 +/-  0.17  0.0177 +/- 0.0045
+[ladder] log-loss      7 + recalibrated FWHM          1.14 +/-  0.31    1.78 +/-  0.49     0.5 +/-  0.14  0.0258 +/- 0.0082
+[ladder] log-loss      8 + color-kept saturation      1.17 +/-  0.29    1.85 +/-  0.45   0.491 +/-  0.13  0.0275 +/- 0.0077
+[ladder] log-loss      9 + fitted JPG colors         0.962 +/-  0.21     1.4 +/-  0.34   0.527 +/-  0.13  0.0192 +/- 0.0045
+[ladder] log-loss     10 + PSF halo                   1.21 +/-  0.26    1.77 +/-  0.43   0.642 +/-  0.12  0.0296 +/- 0.0033
+[ladder] log-loss     11 + fitted vane width          1.24 +/-   0.3    1.83 +/-  0.46   0.658 +/-  0.16  0.0269 +/- 0.0023
+[ladder] mean P(star), mean +/- seed std (10 seeds); real stars all / bright / faint, then test galaxies
+[ladder] mean P(star)  0 bare Moffat, Gaussian sky  0.000585 +/- 0.0018  5.7e-06 +/- 1.8e-05  0.00116 +/- 0.0037  0.00169 +/- 0.0054
+[ladder] mean P(star)  1 + brightness matching      3.78e-07 +/- 8.3e-07  3.28e-07 +/- 9.5e-07  4.28e-07 +/- 7.9e-07  3.72e-07 +/- 8.1e-07
+[ladder] mean P(star)  2 + real sky                  0.717 +/- 0.018   0.561 +/- 0.029   0.874 +/- 0.016  0.0249 +/- 0.0055
+[ladder] mean P(star)  3 + pupil diffraction          0.75 +/- 0.024   0.623 +/- 0.044   0.878 +/- 0.013  0.0257 +/- 0.0041
+[ladder] mean P(star)  4 + Kolmogorov seeing         0.861 +/- 0.027   0.826 +/- 0.041   0.897 +/- 0.014  0.0377 +/- 0.0083
+[ladder] mean P(star)  5 + blackbody colors          0.922 +/- 0.022   0.912 +/- 0.032   0.932 +/- 0.014  0.0522 +/- 0.018
+[ladder] mean P(star)  6 + DR16 galaxies             0.736 +/- 0.032   0.636 +/- 0.039   0.837 +/- 0.027  0.00993 +/- 0.0017
+[ladder] mean P(star)  7 + recalibrated FWHM         0.771 +/- 0.036   0.694 +/-  0.05   0.847 +/- 0.024  0.0133 +/- 0.0021
+[ladder] mean P(star)  8 + color-kept saturation     0.772 +/- 0.039   0.693 +/- 0.051    0.85 +/- 0.029  0.0133 +/- 0.0022
+[ladder] mean P(star)  9 + fitted JPG colors         0.779 +/- 0.029   0.717 +/- 0.038   0.841 +/- 0.028  0.0109 +/- 0.0021
+[ladder] mean P(star) 10 + PSF halo                  0.771 +/- 0.032   0.713 +/- 0.047    0.83 +/- 0.022  0.0143 +/- 0.0018
+[ladder] mean P(star) 11 + fitted vane width         0.772 +/- 0.033   0.713 +/- 0.045    0.83 +/- 0.028  0.0127 +/- 0.00092
+[ladder] accuracy per seed, all real stars:
+[ladder]   rung  0: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+[ladder]   rung  1: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+[ladder]   rung  2: 73.0 72.3 70.5 70.2 72.7 75.3 71.8 68.0 69.8 73.5
+[ladder]   rung  3: 74.7 72.7 79.3 72.7 73.8 76.2 76.2 73.2 71.0 78.3
+[ladder]   rung  4: 87.2 86.3 87.0 83.5 82.2 91.2 89.0 87.0 84.3 86.0
+[ladder]   rung  5: 91.2 94.8 91.5 92.3 89.5 93.7 95.2 92.7 90.5 95.2
+[ladder]   rung  6: 76.2 70.5 74.3 70.7 72.3 77.3 75.0 76.3 68.7 79.5
+[ladder]   rung  7: 81.7 77.3 79.8 72.8 73.0 79.7 78.5 77.7 73.5 84.0
+[ladder]   rung  8: 77.0 77.3 79.5 76.2 73.7 76.3 82.7 79.2 71.8 85.7
+[ladder]   rung  9: 81.3 78.8 78.0 76.5 80.2 75.2 77.2 77.5 76.2 84.8
+[ladder]   rung 10: 81.8 76.5 78.2 79.2 74.5 78.5 78.2 76.3 71.7 81.2
+[ladder]   rung 11: 83.5 77.7 78.0 75.8 75.5 78.2 77.8 79.5 71.2 81.3
+[bar] 2 x seed std of the full model's real-star accuracy: 6.7 points
+[strip] real star star_1237652616742830102 (r = 16.00, F9), ln F = 12.19; sim stars at the same F, FWHM 3.50 px, 5800 K, one sky frame, same phase seed
+[strip] rung  0: ln(sim/real) of the ring flux, core r < 3 px +0.29, wings 4-15 px -0.70
+[strip] rung  1: ln(sim/real) of the ring flux, core r < 3 px +0.29, wings 4-15 px -0.70
+[strip] rung  2: ln(sim/real) of the ring flux, core r < 3 px +0.29, wings 4-15 px -0.71
+[strip] rung  3: ln(sim/real) of the ring flux, core r < 3 px +0.31, wings 4-15 px -0.67
+[strip] rung  4: ln(sim/real) of the ring flux, core r < 3 px +0.28, wings 4-15 px -0.74
+[strip] rung  5: ln(sim/real) of the ring flux, core r < 3 px +0.58, wings 4-15 px -0.73
+[strip] rung  6: ln(sim/real) of the ring flux, core r < 3 px +0.58, wings 4-15 px -0.73
+[strip] rung  7: ln(sim/real) of the ring flux, core r < 3 px +0.58, wings 4-15 px -0.73
+[strip] rung  8: ln(sim/real) of the ring flux, core r < 3 px +0.31, wings 4-15 px -0.72
+[strip] rung  9: ln(sim/real) of the ring flux, core r < 3 px -0.12, wings 4-15 px -0.72
+[strip] rung 10: ln(sim/real) of the ring flux, core r < 3 px -0.10, wings 4-15 px -0.51
+[strip] rung 11: ln(sim/real) of the ring flux, core r < 3 px -0.14, wings 4-15 px -0.53
+[strip] col 12 is the real star
+[repro] [norm] mean CPU 0.034380440 GPU 0.034380451; std CPU 0.064762890 GPU 0.064762890
+[repro] [seed 0] CPU norm (step 3), run 1  : galaxies 99.3%, sim stars 99.2%, real stars 75.7%
+[repro] [seed 0] CPU norm (step 3), run 2  : galaxies 99.3%, sim stars 99.2%, real stars 75.7%
+[repro] [seed 0] GPU norm (ladder)         : galaxies 99.3%, sim stars 98.8%, real stars 76.7%
+[repro] [step 3 log] CNN trained on sim stars: galaxies 99.0%, sim stars 99.3%, real stars 82.3%
+[memory] peak RSS of the ladder run 1.99 GB

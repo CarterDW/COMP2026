@@ -17,7 +17,7 @@ import step3 as s3
 
 @pytest.fixture(scope="module")
 def setup():
-    return fw.splits()
+    return fw.splits(star_images=True)
 
 
 def same_build(a, b):

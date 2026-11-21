@@ -32,6 +32,7 @@ here (moffat_pupil_bank); the Kolmogorov banks are the saved step-2b bank (20 mm
 halo), the saved step-3 v2 bank (0 mm, halo), and step-2b + halo (20 mm, halo), which
 uses the same halo formula as step3_psffix (checked in test_forward.py).
 """
+import csv
 from dataclasses import dataclass, fields
 from pathlib import Path
 
@@ -184,16 +185,20 @@ def star_light(cfg, rng, fwhm, flux, col):
     return sims.star_from_bank(rng, bank, fwhm, flux, col)
 
 
-def build(cfg, gal_images, gal_idx, sky, real_stars, n_sim, rng):
+def build(cfg, gal_images, gal_idx, sky, real_stars, n_sim, rng, out=None):
     """step3.build with the switches. Returns images (uint8), labels (0 galaxy, 1 star),
     kind (0 galaxy, 1 sim star, 2 real star), ln F. The rng is consumed exactly as in
-    step3.build when every switch is on."""
-    X, kind, logF = [], [], []
+    step3.build when every switch is on. out: a preallocated (n, N, N, 3) uint8 array to
+    fill (e.g. a .npy memmap, to keep host RAM free); None allocates one in RAM."""
+    n = len(gal_idx) + n_sim + len(real_stars)
+    X = np.empty((n, sims.N, sims.N, 3), np.uint8) if out is None else out
+    assert X.shape == (n, sims.N, sims.N, 3) and X.dtype == np.uint8
+    kind, logF = [], []
     fwhm_pool = s3.FWHM_REAL if cfg.stretch_recal else FWHM_OLD
     gflux = np.array([s3.total_flux(s3.linear(gal_images[i])) for i in gal_idx])
     for i, F0 in zip(gal_idx, gflux):
         f = np.exp(rng.uniform(np.log(s3.F_MIN), 0)) if cfg.brightness_matching else 1.0
-        X.append(finish(s3.fade(gal_images[i], f, sky[rng.integers(len(sky))]), cfg))
+        X[len(kind)] = finish(s3.fade(gal_images[i], f, sky[rng.integers(len(sky))]), cfg)
         kind.append(0)
         logF.append(np.log(f * F0))
     target = lambda: gflux[rng.integers(len(gflux))] * np.exp(rng.uniform(np.log(s3.F_MIN), 0))
@@ -206,7 +211,7 @@ def build(cfg, gal_images, gal_idx, sky, real_stars, n_sim, rng):
         bg = (s3.linear(sky[rng.integers(len(sky))]) if cfg.real_sky
               else sky_mu + sky_sd * rng.standard_normal((sims.N, sims.N, 3)))
         u = bg + star_light(cfg, rng, fwhm_pool[rng.integers(len(fwhm_pool))], F, col)
-        X.append(finish(u, cfg))
+        X[len(kind)] = finish(u, cfg)
         kind.append(1)
         logF.append(np.log(F))
     if len(real_stars):
@@ -216,27 +221,47 @@ def build(cfg, gal_images, gal_idx, sky, real_stars, n_sim, rng):
             brighter = np.flatnonzero(sflux >= F)
             j = rng.choice(brighter) if len(brighter) else int(np.argmax(sflux))
             f = min(1.0, F / sflux[j])
-            X.append(finish(s3.fade(real_stars[j], f, sky[rng.integers(len(sky))]), cfg))
+            X[len(kind)] = finish(s3.fade(real_stars[j], f, sky[rng.integers(len(sky))]), cfg)
             kind.append(2)
             logF.append(np.log(f * sflux[j]))
     kind = np.array(kind)
-    return np.stack(X), (kind > 0).astype(int), kind, np.array(logF)
+    return X, (kind > 0).astype(int), kind, np.array(logF)
 
 
-def splits():
-    """step3.__main__'s data and splits, with the rng in the state step3 builds from."""
+def splits(star_images, galaxies="both"):
+    """step3.__main__'s data and splits, with the rng in the state step3 builds from.
+    star_images=False skips loading the real-star JPGs (the sim-star sets only need their
+    number): rs_tr and rs_te are then index arrays into the star list, not images.
+    galaxies: "both" keeps the DR7 and DR16 cutouts; for host RAM, "dr16" writes the DR16
+    cutouts over s3.images in place (d["dr7"] is None) and "dr7" skips loading DR16
+    (d["dr16"] is None), so only those rungs can be built."""
     rng = np.random.default_rng(0)
     sky_names = np.load(OUT / "step3_sky_usable.npy")
     _, sky = s3.load_dir("sky", sky_names)
-    _, rstars = s3.load_dir("stars")
+    if star_images:
+        rstars = s3.load_dir("stars")[1]
+    else:
+        rstars = np.arange(len(list(csv.DictReader(open(s3.SD / "stars" / "index.csv")))))
     sky_perm, star_perm = rng.permutation(len(sky)), rng.permutation(len(rstars))
     d = dict(sky_tr=sky[sky_perm[len(sky) // 5:]], sky_te=sky[sky_perm[:len(sky) // 5]],
              rs_tr=rstars[star_perm[len(rstars) // 5:]], rs_te=rstars[star_perm[:len(rstars) // 5]])
     train_c, test_c = s3.data.split(s3.labels)
     unc = rng.permutation(np.flatnonzero(s3.labels == 2))
     gal_tr, gal_te = np.r_[train_c, unc[len(unc) // 5:]], np.r_[test_c, unc[:len(unc) // 5]]
-    dr16, have = s3.load_dr16_galaxies()
-    d.update(gal_tr=gal_tr[have[gal_tr]], gal_te=gal_te[have[gal_te]], dr16=dr16, dr7=s3.images)
+    rows = list(csv.DictReader(open(s3.SD / "galaxies" / "index.csv")))
+    by_id = {r["dr7objid"]: r["name"] for r in rows}
+    have = np.array([i in by_id for i in s3.ids])                   # as in s3.load_dr16_galaxies
+    if galaxies == "both":
+        dr16, dr7 = s3.load_dr16_galaxies()[0], s3.images
+    elif galaxies == "dr16":
+        for k in np.flatnonzero(have):
+            s3.images[k] = np.asarray(s3.Image.open(s3.SD / "galaxies" / f"{by_id[s3.ids[k]]}.jpg"))
+        dr16, dr7 = s3.images, None
+    elif galaxies == "dr7":
+        dr16, dr7 = None, s3.images
+    else:
+        raise ValueError(f"galaxies must be 'both', 'dr16' or 'dr7', not {galaxies!r}")
+    d.update(gal_tr=gal_tr[have[gal_tr]], gal_te=gal_te[have[gal_te]], dr16=dr16, dr7=dr7)
     return rng, d
 
 
@@ -244,9 +269,13 @@ def galaxies_for(cfg, d):
     return d["dr16"] if cfg.dr16_galaxies else d["dr7"]
 
 
-def sim_train_set(cfg, d, rng):
-    """The sim-star training set of step 3 for this config."""
-    return build(cfg, galaxies_for(cfg, d), d["gal_tr"], d["sky_tr"], [], len(d["rs_tr"]), rng)
+def sim_train_set(cfg, d, rng, out=None):
+    """The sim-star training set of step 3 for this config (out: see build)."""
+    return build(cfg, galaxies_for(cfg, d), d["gal_tr"], d["sky_tr"], [], len(d["rs_tr"]), rng, out)
+
+
+def n_sim_train(d):
+    return len(d["gal_tr"]) + len(d["rs_tr"])
 
 
 def render_star(cfg, flux, fwhm, temp, bg, phase_seed=0):

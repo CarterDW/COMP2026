@@ -1,12 +1,16 @@
 """Final arc, step 0 figures and log: the star strip and the ladder.
 
-Reads results/finalarc_step0_runs.npz (finalarc_step0.py). Writes
-results/finalarc_step0_strip.png, results/finalarc_step0_ladder.png and
-results/finalarc_step0_log.txt.
+Usage: python finalarc_step0_figs.py SOURCE
+  SOURCE = unstable: step-0 training (models.train, 15 epochs), results/finalarc_step0_runs10.npz;
+           writes finalarc_step0_ladder_unstable.png and finalarc_step0_log.txt
+  SOURCE = a finalarc_stable.py recipe (e.g. cosine_d4): results/finalarc_stable_runs.npz;
+           writes finalarc_step0_ladder.png and finalarc_step0_stable_log.txt
+Both also write results/finalarc_step0_strip.png (independent of training).
 Caveat: JPEG pixels are stretched, not linear, and chroma subsampling writes color into
 shape; the radial profiles below are unstretched (linear) channel means.
 """
 import csv
+import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,7 +20,17 @@ import forward as fw
 import step3 as s3
 
 BLUE, ORANGE, INK, MUTED = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e"
-res = dict(np.load(fw.OUT / "finalarc_step0_runs10.npz"))
+SRC = sys.argv[1]
+res = dict(np.load(fw.OUT / "finalarc_step0_runs10.npz"))          # test labels, size cut, unstable runs
+if SRC == "unstable":
+    P = {k: res[f"p{k}_step3"] for k in range(12)} | {"real": res["p_real_trained"]}
+    TRAINING = "step-0 training (models.train, 15 epochs)"
+    LADDER, LOG = "finalarc_step0_ladder_unstable.png", "finalarc_step0_log.txt"
+else:
+    st = np.load(fw.OUT / "finalarc_stable_runs.npz")
+    P = {k: st[f"p{k}_{SRC}"] for k in range(12)} | {"real": st[f"preal_{SRC}"]}
+    TRAINING = f"stable training '{SRC}' (finalarc_stable.py: 10% sim validation split, cosine LR, best epoch, D4 aug)"
+    LADDER, LOG = "finalarc_step0_ladder.png", "finalarc_step0_stable_log.txt"
 log = []
 
 
@@ -64,14 +78,15 @@ real = kt == 2
 med = np.median(Ft[real])
 subsets = {"all": real, "bright": real & (Ft >= med), "faint": real & (Ft < med), "galaxies": kt == 0}
 truth = (kt > 0).astype(int)
-n_seeds = len(res["p11_step3"])
+n_seeds = len(P[11])
+say(f"[training] {TRAINING}")
 say(f"[test] step 3's test set: {real.sum()} real stars, median ln F {med:.2f} splits bright/faint "
     f"({subsets['bright'].sum()}/{subsets['faint'].sum()}), {subsets['galaxies'].sum()} galaxies; "
     f"{n_seeds} seeds per rung (0-{n_seeds - 1}); log-loss clips P to [{EPS:g}, 1 - {EPS:g}]")
 say("[order] brightness matching moved to rung 1 (user's decision); rungs 6 and 11 are the configs of "
     "the recorded 73.5% (ff5790a) and 82.3% (7d8af91)")
 p_cut = (res["r2_test"] < res["t_cut"]).astype(float)
-ceil = {m: {k: f(res["p_real_trained"], s, truth) for k, s in subsets.items()} for m, (f, _, _) in METRICS.items()}
+ceil = {m: {k: f(P["real"], s, truth) for k, s in subsets.items()} for m, (f, _, _) in METRICS.items()}
 floor = {k: acc(p_cut, s, truth)[0] for k, s in subsets.items()}
 for m, (f, sc, unit) in METRICS.items():
     say(f"[ceiling] CNN trained on real stars, {m}: " + ", ".join(
@@ -82,14 +97,14 @@ table = {m: {} for m in METRICS}
 for m, (f, sc, unit) in METRICS.items():
     say(f"[ladder] {m}, mean +/- seed std ({n_seeds} seeds); real stars all / bright / faint, then test galaxies")
     for k in range(12):
-        table[m][k] = {name: f(res[f"p{k}_step3"], sel, truth) for name, sel in subsets.items()}
+        table[m][k] = {name: f(P[k], sel, truth) for name, sel in subsets.items()}
         say(f"[ladder] {m:12s} {k:2d} {fw.RUNG_NAMES[k]:26s} " + "  ".join(
             f"{sc * v.mean():6.3g} +/- {sc * v.std(ddof=1):5.2g}" for v in table[m][k].values()))
 say("[ladder] accuracy per seed, all real stars:")
 for k in range(12):
     say(f"[ladder]   rung {k:2d}: " + " ".join(f"{100 * a:.1f}" for a in table["accuracy"][k]["all"]))
 clip_real = res["kt_clip"] == 2
-for k in (6, 8, 11):
+for k in (6, 8, 11) if SRC == "unstable" else ():
     a = acc(res[f"p{k}_ff5790a"], clip_real, (res["kt_clip"] > 0).astype(int))
     say(f"[ff5790a test set, per-channel clip] rung {k:2d}: {100 * a.mean():.1f} +/- {100 * a.std(ddof=1):.1f}%")
 bar = 2 * table["accuracy"][11]["all"].std(ddof=1)
@@ -130,9 +145,9 @@ axes[1, 0].set_ylim(1e-3, 40)                 # rungs 0-1 galaxies sit below: P(
 for ax in axes[-1]:
     ax.set_xticks(x)
     ax.set_xticklabels([f"{k} {n}" for k, n in enumerate(fw.RUNG_NAMES)], rotation=60, ha="right", fontsize=8)
-fig.suptitle("The sim-to-real ladder: each rung adds one ingredient to the simulated stars "
-             "(bright/faint split at the median flux of the test stars)")
-fig.savefig(fw.OUT / "finalarc_step0_ladder.png", dpi=130)
+fig.suptitle(f"The sim-to-real ladder, {TRAINING}: each rung adds one ingredient to the simulated "
+             "stars (bright/faint split at the median flux of the test stars)", fontsize=10)
+fig.savefig(fw.OUT / LADDER, dpi=130)
 
 # ---- the star strip -----------------------------------------------------------------------
 rows = list(csv.DictReader(open(s3.SD / "stars" / "index.csv")))
@@ -177,5 +192,5 @@ fig.savefig(fw.OUT / "finalarc_step0_strip.png", dpi=140)
 
 for line in (fw.OUT / "finalarc_step0_repro_log.txt").read_text().splitlines():   # finalarc_step0_repro.py
     say("[repro] " + line)
-say(f"[memory] peak RSS of the ladder run {res['peak_rss_gb']:.2f} GB")
-(fw.OUT / "finalarc_step0_log.txt").write_text("\n".join(log) + "\n")
+say(f"[memory] peak RSS of the ladder run {(res if SRC == 'unstable' else st)['peak_rss_gb']:.2f} GB")
+(fw.OUT / LOG).write_text("\n".join(log) + "\n")

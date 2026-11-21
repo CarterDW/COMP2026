@@ -105,3 +105,48 @@ def train(model, x_train, y_train, x_test, y_test, n_epochs=15, batch_size=64, l
         history.append(accuracy(model, x_test, y_test))
         print(f"epoch {epoch + 1:2d}: test accuracy {100 * history[-1]:.1f}%")
     return history
+
+
+def d4(x, k, flip):
+    """One of the 8 rotations/reflections of the square, on (B, C, H, W). The 120 px frame
+    is 15 JPEG blocks across, so the 8x8 block grid maps onto itself."""
+    x = torch.rot90(x, k, dims=(2, 3))
+    return x.flip(3) if flip else x
+
+
+def train_stable(model, x_train, y_train, x_val, y_val, n_epochs, batch_size, lr, seed, augment):
+    """Adam with a cosine learning-rate decay to 0 over n_epochs; after every epoch the
+    validation loss is measured and the weights of the best epoch are restored at the end.
+    augment=True applies a random D4 transform to each minibatch. x_val must come from the
+    training distribution (never from the test set). Returns (best epoch, val-loss history)."""
+    torch.manual_seed(seed)
+    model.to(DEVICE)
+    xt, yt = x_train.to(DEVICE), y_train.to(DEVICE)
+    xv, yv = x_val.to(DEVICE), y_val.to(DEVICE)
+    criterion = torch.nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    steps = n_epochs * ((len(xt) + batch_size - 1) // batch_size)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=steps)
+    best, best_state, history = None, None, []
+    for epoch in range(n_epochs):
+        order = torch.randperm(len(xt), device=DEVICE)
+        for start in range(0, len(xt), batch_size):
+            b = order[start:start + batch_size]
+            xb = xt[b]
+            if augment:
+                k, f = torch.randint(0, 4, (1,)).item(), torch.randint(0, 2, (1,)).item()
+                xb = d4(xb, k, f)
+            optimizer.zero_grad()
+            criterion(model(xb), yt[b]).backward()
+            optimizer.step()
+            sched.step()
+        model.eval()
+        with torch.no_grad():
+            vl = sum(criterion(model(xv[i:i + 500]), yv[i:i + 500]).item() * len(yv[i:i + 500])
+                     for i in range(0, len(xv), 500)) / len(xv)
+        model.train()
+        history.append(vl)
+        if best is None or vl < history[best]:
+            best, best_state = epoch, {k: v.clone() for k, v in model.state_dict().items()}
+    model.load_state_dict(best_state)
+    return best, history

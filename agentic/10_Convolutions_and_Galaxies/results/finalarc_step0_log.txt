@@ -1,3 +1,4 @@
+[training] step-0 training (models.train, 15 epochs)
 [test] step 3's test set: 600 real stars, median ln F 8.00 splits bright/faint (300/300), 988 galaxies; 10 seeds per rung (0-9); log-loss clips P to [1e-06, 1 - 1e-06]
 [order] brightness matching moved to rung 1 (user's decision); rungs 6 and 11 are the configs of the recorded 73.5% (ff5790a) and 82.3% (7d8af91)
 [ceiling] CNN trained on real stars, accuracy: all 96.7 +/- 1.4%, bright 97.3 +/- 1.8%, faint 96.2 +/- 1.3%, galaxies 98.9 +/- 1.1%
