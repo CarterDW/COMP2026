@@ -1,0 +1,40 @@
+[align] DR7 vs DR16 cutout of the same galaxy: cross-correlation peak offset median 2.0 px
+[E1] 988 test galaxies, both versions faded by f onto the same DR16 sky frame; mean over 10 seeds
+[E1] f = 1.00 DR16-trained (full)  on DR7  cutouts: P(star) 0.004 +/- 0.001, galaxy acc  99.8%
+[E1] f = 1.00 DR16-trained (full)  on DR16 cutouts: P(star) 0.003 +/- 0.001, galaxy acc  99.7%
+[E1] f = 1.00 DR7-trained          on DR7  cutouts: P(star) 0.002 +/- 0.001, galaxy acc  99.9%
+[E1] f = 1.00 DR7-trained          on DR16 cutouts: P(star) 0.030 +/- 0.012, galaxy acc  97.9%
+[E1] f = 0.30 DR16-trained (full)  on DR7  cutouts: P(star) 0.012 +/- 0.003, galaxy acc  99.2%
+[E1] f = 0.30 DR16-trained (full)  on DR16 cutouts: P(star) 0.007 +/- 0.001, galaxy acc  99.5%
+[E1] f = 0.30 DR7-trained          on DR7  cutouts: P(star) 0.004 +/- 0.001, galaxy acc  99.8%
+[E1] f = 0.30 DR7-trained          on DR16 cutouts: P(star) 0.096 +/- 0.026, galaxy acc  92.7%
+[E1] f = 0.10 DR16-trained (full)  on DR7  cutouts: P(star) 0.030 +/- 0.006, galaxy acc  97.8%
+[E1] f = 0.10 DR16-trained (full)  on DR16 cutouts: P(star) 0.011 +/- 0.001, galaxy acc  99.2%
+[E1] f = 0.10 DR7-trained          on DR7  cutouts: P(star) 0.008 +/- 0.001, galaxy acc  99.7%
+[E1] f = 0.10 DR7-trained          on DR16 cutouts: P(star) 0.140 +/- 0.030, galaxy acc  88.6%
+[E1] f = 0.03 DR16-trained (full)  on DR7  cutouts: P(star) 0.038 +/- 0.006, galaxy acc  97.4%
+[E1] f = 0.03 DR16-trained (full)  on DR16 cutouts: P(star) 0.019 +/- 0.002, galaxy acc  98.8%
+[E1] f = 0.03 DR7-trained          on DR7  cutouts: P(star) 0.012 +/- 0.002, galaxy acc  99.5%
+[E1] f = 0.03 DR7-trained          on DR16 cutouts: P(star) 0.152 +/- 0.025, galaxy acc  87.3%
+[E2] 400 test galaxies, own pixels inside the object mask, empty sky from another cutout outside (f = 1); mean over 10 seeds
+[E2] DR16-trained (full)  galaxy DR7  + background DR7 : P(star) 0.017 +/- 0.005, galaxy acc  98.3%
+[E2] DR16-trained (full)  galaxy DR7  + background DR16: P(star) 0.017 +/- 0.005, galaxy acc  98.3%
+[E2] DR16-trained (full)  galaxy DR16 + background DR7 : P(star) 0.005 +/- 0.003, galaxy acc  99.6%
+[E2] DR16-trained (full)  galaxy DR16 + background DR16: P(star) 0.005 +/- 0.003, galaxy acc  99.6%
+[E2] DR7-trained          galaxy DR7  + background DR7 : P(star) 0.001 +/- 0.002, galaxy acc  99.9%
+[E2] DR7-trained          galaxy DR7  + background DR16: P(star) 0.002 +/- 0.003, galaxy acc  99.9%
+[E2] DR7-trained          galaxy DR16 + background DR7 : P(star) 0.008 +/- 0.003, galaxy acc  99.6%
+[E2] DR7-trained          galaxy DR16 + background DR16: P(star) 0.010 +/- 0.004, galaxy acc  99.4%
+[E3] probe CNN, DR7 vs DR16 cutouts of the same galaxies: test accuracy 100.0% (988 pairs)
+[E3] probe on real test stars: P(DR16-like) mean 1.000
+[E3] probe on sim test stars: P(DR16-like) mean 1.000
+[E3] probe occlusion (drop in P(true version)), share in core r<4 / 4-15 / 15-25 / >25 px: DR7 [0.211 0.382 0.038 0.368]; DR16 [0.    0.038 0.614 0.348]; area [0.003 0.045 0.086 0.865]
+[E4] occlusion, galaxy evidence (drop in P(galaxy)), share in core / 4-15 / 15-25 / >25 px; 40 test galaxies, f = 1, seeds 0-2
+[E4] DR16-trained (full)  on DR7  cutouts: [0.095 0.75  0.135 0.02 ]
+[E4] DR16-trained (full)  on DR16 cutouts: [0.144 0.733 0.102 0.021]
+[E4] DR7-trained          on DR7  cutouts: [0.202 0.785 0.014 0.   ]
+[E4] DR7-trained          on DR16 cutouts: [0.157 0.818 0.025 0.001]
+[E5] the same test galaxies (f = 1, shared stretch/JPEG round trip), medians: second-moment radius (px, r < 12), flux within r < 20 px, central peak (linear, channel mean), sky rms beyond r > 50 px
+[E5] DR7 : r_rms 6.65, flux 34128, peak 289.1, sky rms 0.329
+[E5] DR16: r_rms 6.19, flux 21136, peak 274.1, sky rms 0.251
+[E5] DR7-trained net, f = 0.1: per galaxy, rise in P(star) from the DR7 to the DR16 cutout vs the drop in r_rms (DR7 - DR16): Spearman +0.80 (p 1e-224, n = 988)

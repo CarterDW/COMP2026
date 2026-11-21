@@ -1,0 +1,18 @@
+[radial] share of attribution in rings about the star (core r<4, wings 4-15, outer 15-25, background >25 px) vs area share; 100 stars x seeds 0-2 of the full model; occlusion uses the positive drop in P(star), IG uses |attribution| summed over channels
+[radial] real stars       occlusion [0.31  0.342 0.043 0.305]  IG [0.3   0.503 0.068 0.129]  area [0.0031 0.0453 0.0864 0.8652]
+[radial] simulated stars  occlusion [0.395 0.42  0.028 0.157]  IG [0.392 0.448 0.052 0.108]  area [0.0031 0.0453 0.0864 0.8652]
+[gray] JPEG grid power (16 and 8 px periods; 1 = none) of the high-passed IG map, and of the image itself, 100 real stars, full model seed 0
+[gray] color    : median 3.67 (16-84%: 2.47-6.05)
+[gray] gray     : median 3.24 (16-84%: 2.11-5.02)
+[gray] img color: median 15.80 (16-84%: 8.77-25.49)
+[gray] img gray : median 15.26 (16-84%: 8.54-24.87)
+[wrong/right] full model, 10-seed mean P(star): 128 of 600 real stars called galaxy; bright (ln F >= 8.00) share of the wrong ones 65%
+[wrong/right] second-moment radius (px; step 3's size statistic, r < 12 px): wrong real 4.18, right real 3.78, sim 3.96, gal 5.88
+[wrong/right] bright only: wrong real r_rms median 4.10 (n = 83); bright sim stars 3.92
+[wrong/right] bright only: right real r_rms median 3.63 (n = 217); bright sim stars 3.92
+[dr7 vs dr16] real stars called galaxy by the DR16-trained net and star by the DR7-trained net: 103; the reverse: 6
+[dr7 vs dr16] attribution on the same real stars (the flipped ones), seeds 0-2: share of the galaxy evidence (occlusion that RAISES P(star)) and of |IG| in core/wings/outer/background
+[dr7 vs dr16] DR16-trained  flipped        (n = 60): galaxy evidence [0.049 0.768 0.123 0.059], |IG| [0.256 0.566 0.062 0.115]
+[dr7 vs dr16] DR16-trained  right in both  (n = 60): galaxy evidence [0.009 0.466 0.188 0.337], |IG| [0.351 0.478 0.051 0.12 ]
+[dr7 vs dr16] DR7-trained   flipped        (n = 60): galaxy evidence [0.032 0.578 0.114 0.276], |IG| [0.3   0.514 0.076 0.109]
+[dr7 vs dr16] DR7-trained   right in both  (n = 60): galaxy evidence [0.015 0.281 0.115 0.589], |IG| [0.381 0.447 0.063 0.108]

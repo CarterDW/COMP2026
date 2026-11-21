@@ -1,0 +1,30 @@
+[ladder] Frechet distance, real test stars (600) vs each rung's simulated test stars (600); mean +/- std over 10 seeds of the observing networks. Step-0 accuracy: stable cosine_d4, 10 seeds.
+[ladder] rung                            acc %            D_full_rung11              D_pc_rung11              D_full_real                D_pc_real
+[ladder]  0 bare Moffat, Gaussian sky      0.0          5134 +/-  4.2e+03          1775 +/-  2.6e+03     2.832e+04 +/-  2.2e+04     1.916e+04 +/-  1.7e+04
+[ladder]  1 + brightness matching          0.0          5022 +/-  4.2e+03          1706 +/-  2.5e+03      2.79e+04 +/-  2.2e+04     1.875e+04 +/-  1.7e+04
+[ladder]  2 + real sky                    71.7         160.5 +/-       51         84.78 +/-       27         96.34 +/-       32         51.84 +/-       18
+[ladder]  3 + pupil diffraction           74.8         137.6 +/-       44         67.25 +/-       22         102.9 +/-       31         63.05 +/-       20
+[ladder]  4 + Kolmogorov seeing           86.4         127.3 +/-       39          59.9 +/-       17         119.6 +/-       34         81.57 +/-       23
+[ladder]  5 + blackbody colors            92.7         141.2 +/-       53         67.42 +/-       29         69.18 +/-       22         29.53 +/-      9.9
+[ladder]  6 + DR16 galaxies               74.1         128.2 +/-       48         56.76 +/-       25         72.63 +/-       23         33.53 +/-       12
+[ladder]  7 + recalibrated FWHM           77.8         130.2 +/-       48         59.23 +/-       25         71.73 +/-       24         32.34 +/-       12
+[ladder]  8 + color-kept saturation       77.9         130.6 +/-       48         59.55 +/-       25         71.75 +/-       24         32.38 +/-       12
+[ladder]  9 + fitted JPG colors           78.6         165.6 +/-       55         93.69 +/-       32         87.08 +/-       33         44.45 +/-       20
+[ladder] 10 + PSF halo                    77.6         138.8 +/-       49         69.13 +/-       26         76.76 +/-       27         34.72 +/-       14
+[ladder] 11 + fitted vane width           77.8         141.4 +/-       49         71.56 +/-       27         77.06 +/-       27         35.04 +/-       14
+[corr] full-model observer, 3872-d                vs accuracy, rungs 0-11                 : Spearman -0.42 (p 0.17), Pearson -0.98 (p 7.8e-09)
+[corr] full-model observer, 3872-d                vs accuracy, rungs 2-11                 : Spearman -0.01 (p 0.99), Pearson -0.20 (p 0.58)
+[corr] full-model observer, 3872-d                vs accuracy, rungs 6-11 (DR16 galaxies) : Spearman +0.71 (p 0.11), Pearson +0.53 (p 0.28)
+[fitted] full-model observer, 3872-d               : rung 11 - rung 6 = +13.14 +/- 6.9 (paired over seeds; t = +6.0)
+[corr] full-model observer, top 10 PCs            vs accuracy, rungs 0-11                 : Spearman -0.37 (p 0.23), Pearson -0.98 (p 7.7e-09)
+[corr] full-model observer, top 10 PCs            vs accuracy, rungs 2-11                 : Spearman +0.08 (p 0.83), Pearson -0.19 (p 0.59)
+[corr] full-model observer, top 10 PCs            vs accuracy, rungs 6-11 (DR16 galaxies) : Spearman +0.71 (p 0.11), Pearson +0.55 (p 0.26)
+[fitted] full-model observer, top 10 PCs           : rung 11 - rung 6 = +14.8 +/- 6.4 (paired over seeds; t = +7.3)
+[corr] real-trained observer, 3872-d              vs accuracy, rungs 0-11                 : Spearman -0.54 (p 0.073), Pearson -0.98 (p 8.2e-09)
+[corr] real-trained observer, 3872-d              vs accuracy, rungs 2-11                 : Spearman -0.20 (p 0.58), Pearson -0.01 (p 0.98)
+[corr] real-trained observer, 3872-d              vs accuracy, rungs 6-11 (DR16 galaxies) : Spearman +0.37 (p 0.47), Pearson +0.44 (p 0.38)
+[fitted] real-trained observer, 3872-d             : rung 11 - rung 6 = +4.431 +/- 7.9 (paired over seeds; t = +1.8)
+[corr] real-trained observer, top 10 PCs          vs accuracy, rungs 0-11                 : Spearman -0.54 (p 0.073), Pearson -0.98 (p 8.4e-09)
+[corr] real-trained observer, top 10 PCs          vs accuracy, rungs 2-11                 : Spearman -0.20 (p 0.58), Pearson +0.05 (p 0.9)
+[corr] real-trained observer, top 10 PCs          vs accuracy, rungs 6-11 (DR16 galaxies) : Spearman +0.37 (p 0.47), Pearson +0.37 (p 0.47)
+[fitted] real-trained observer, top 10 PCs         : rung 11 - rung 6 = +1.504 +/- 7.3 (paired over seeds; t = +0.7)
