@@ -61,14 +61,22 @@ M_inner_rung6 = np.trapezoid(2 * np.pi * grid[inner] * sigma_s[inner], grid[inne
 if M_INNER:
     sigma_s[inner] *= M_INNER * M_EARTH / M_inner_rung6           # a step at R_MATCH; outside it, Rung 6's disk
 EMBRYO_SHARE = 0.5 if N_PL else 1.0                              # fraction of the local solids in embryos
-a_emb, m_emb = [], []
-a = R_IN
-while a < R_OUT:
-    mi = EMBRYO_SHARE * isolation_mass(a, np.interp(a, grid, sigma_s), M_star)
-    a_emb.append(a)
-    m_emb.append(mi)
-    a *= 1 + 10 * (2 * mi / (3 * M_star)) ** (1 / 3)
-a_emb, m_emb = np.array(a_emb), np.array(m_emb)
+N_PL_REF = 200                                                   # the swarm of the full model (arms B/C)
+
+
+def embryo_walk(share):
+    """Embryos at `share` of the local isolation mass, 10 mutual Hill radii apart, from R_IN to R_OUT."""
+    a_list, m_list = [], []
+    a = R_IN
+    while a < R_OUT:
+        mi = share * isolation_mass(a, np.interp(a, grid, sigma_s), M_star)
+        a_list.append(a)
+        m_list.append(mi)
+        a *= 1 + 10 * (2 * mi / (3 * M_star)) ** (1 / 3)
+    return np.array(a_list), np.array(m_list)
+
+
+a_emb, m_emb = embryo_walk(EMBRYO_SHARE)
 n_emb = len(a_emb)
 
 # Nearly circular, nearly coplanar embryos at random phases (the seed changes only these); then the giant.
@@ -124,7 +132,10 @@ def run_steps(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, n_steps, t0, log
 
 
 log, n_log = np.zeros((20000, hy.LOG_COLS_FRAG if FRAGMENT else 6)), 0
-M_FRAG = m_pl if FRAGMENT else 0.0
+# Fragments have the full model's planetesimal mass, also when the swarm is removed (--planetesimals 0): before this
+# fix (2026-11-21) such runs got m_frag = 0, i.e. perfect mergers (the *_inner1.87_frag runs of 2026-11-21 04:25).
+M_FRAG = ((M_solid - embryo_walk(0.5)[1].sum()) / N_PL_REF if N_PL == 0 else m_pl) if FRAGMENT else 0.0
+assert M_FRAG > 0 or not FRAGMENT
 E0 = hy.total_energy(Q, v, m, alive, big, mu, M_star)
 E_removed, M_star_hit, M_ejected = 0.0, 0.0, 0.0
 steps = int(round(1e4 / dt))                                   # one snapshot per 10 kyr
