@@ -22,6 +22,7 @@ done
 for ((k = 0; k < ${#args[@]}; k++)); do
     [[ "${args[k]}" == "--ecc-scale" ]] && suffix="${suffix}_ecc${args[k+1]}"
 done
+for a in "${args[@]}"; do [[ "$a" == "--nested" ]] && suffix="${suffix}_nested"; done
 for s in "${seeds[@]}"; do
     log="data/rung6c_seed$s$suffix.log"
     setsid nohup ~/anaconda3/envs/HaloPipeline/bin/python -u run_rung6c.py --seed "$s" "$@" >> "$log" 2>&1 < /dev/null &

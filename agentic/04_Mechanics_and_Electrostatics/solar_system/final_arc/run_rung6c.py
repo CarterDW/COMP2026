@@ -39,7 +39,8 @@ M_INNER = float(option("--inner-mass", 0))       # Mearth of solids inside R_MAT
 ECC_SCALE = float(option("--ecc-scale", 1))      # embryo e and i scale (gas-era damping proxy)
 TAG = f"rung6c_seed{SEED}" + (f"_pl{N_PL}" if N_PL else "") + (f"_inner{M_INNER:g}" if M_INNER else "") \
     + ("_frag" if "--fragment" in sys.argv else "") + ("_nogiant" if "--no-giant" in sys.argv else "") \
-    + (f"_ecc{ECC_SCALE:g}" if ECC_SCALE != 1 else "")
+    + (f"_ecc{ECC_SCALE:g}" if ECC_SCALE != 1 else "") + ("_nested" if "--nested" in sys.argv else "")
+NESTED = "--nested" in sys.argv                  # hybrid.step_nested instead of the interpolated pericenter substeps
 OUT, CHECKPOINT = HERE / "data" / f"{TAG}.npz", HERE / "data" / f"{TAG}_checkpoint.npz"
 PARTIAL = HERE / "data" / f"{TAG}_checkpoint_partial.npz"
 (HERE / "data").mkdir(exist_ok=True)
@@ -115,11 +116,14 @@ rc = hy.critical_radii(Q, v, m, alive, mu, dt)
 
 
 @njit
-def run_steps(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, n_steps, t0, log, n_log, m_frag):
+def run_steps(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, n_steps, t0, log, n_log, m_frag, nested):
     acc = hy.far_accelerations(Q, m, alive, big, rc)            # the step's force cache (see step_resolving_pericenters)
     for k in range(n_steps):
         n_before = n_log
-        if m_frag > 0.0:
+        if nested:                                              # symplectic pericenter treatment (hybrid.step_nested)
+            n_log = hy.step_nested(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t0 + k * dt, acc,
+                                   m_frag)
+        elif m_frag > 0.0:
             n_log = hy.step_fragmenting(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t0 + k * dt, acc,
                                         m_frag)
         else:
@@ -169,7 +173,7 @@ else:
     m_in = m_emb[a_emb < R_MATCH].sum() + m_pl * (a_pl < R_MATCH).sum()
     print(f"solids inside {R_MATCH} AU: disk {np.trapezoid(2 * np.pi * grid[inner] * sigma_s[inner], grid[inner]) / M_EARTH:.3f}"
           f" Mearth (Rung 6 disk {M_inner_rung6 / M_EARTH:.3f}), bodies {m_in / M_EARTH:.3f} Mearth; "
-          f"fragment={FRAGMENT}, no_giant={NO_GIANT}, ecc_scale={ECC_SCALE:g}", flush=True)
+          f"fragment={FRAGMENT}, no_giant={NO_GIANT}, ecc_scale={ECC_SCALE:g}, nested={NESTED}", flush=True)
     record()
 
 
@@ -196,7 +200,7 @@ def request_stop(signum, frame):
 
 signal.signal(signal.SIGTERM, request_stop)
 while t < T_RUN - 1e-6:
-    n_log = run_steps(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, steps, t, log, n_log, M_FRAG)
+    n_log = run_steps(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, steps, t, log, n_log, M_FRAG, NESTED)
     assert n_log < len(log), "collision log full"
     t += steps * dt
     r_now = np.linalg.norm(Q, axis=1)
@@ -233,6 +237,7 @@ while t < T_RUN - 1e-6:
 np.savez(OUT, **{k: np.array(vals) for k, vals in snap.items()}, log=log[:n_log], comp=comp, n_emb=n_emb, n_pl=N_PL,
          M_star=M_star, E0=E0, E_removed=E_removed, M_star_hit=M_star_hit, M_ejected=M_ejected, a_emb0=a_emb,
          m_emb0=m_emb, seed=SEED, n_spare=N_SPARE, fragment=FRAGMENT, no_giant=NO_GIANT,
-         m_frag=M_FRAG, inner_mass=M_INNER, ecc_scale=ECC_SCALE)
+         m_frag=M_FRAG, inner_mass=M_INNER, ecc_scale=ECC_SCALE,
+         nested=NESTED)
 CHECKPOINT.unlink(missing_ok=True)
 print(f"done in {time.time() - t_wall:.0f} s; saved {OUT}", flush=True)

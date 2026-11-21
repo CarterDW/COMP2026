@@ -21,7 +21,8 @@ HERE = Path(__file__).parent
 CKPT, N_PL, N_SPARE = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 M_FRAG, KYR = float(sys.argv[4]) * M_EARTH, float(sys.argv[5])          # M_FRAG = 0: perfect mergers
 SAMPLE = 20
-PLAIN = os.environ.get("TRACE_STEP") == "plain"       # set TRACE_STEP=plain to switch off pericenter substeps
+STEP = os.environ.get("TRACE_STEP", "default")         # "plain": no pericenter substeps; "nested": hybrid.step_nested
+assert STEP in ("default", "plain", "nested")
 R_STAR_HIT, R_EJECT = 0.2, 100.0
 
 c = np.load(CKPT)
@@ -49,8 +50,10 @@ for k in range(n_steps):
     before = n_log
     args = (Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t0 + k * dt, acc)
     n_sub = hy.pericenter_substeps(Q, v, alive, mu, dt)
-    if PLAIN:                                         # diagnostic: the hybrid step without pericenter substeps
+    if STEP == "plain":                               # diagnostic: the hybrid step without pericenter substeps
         n_log = hy.step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t0 + k * dt)
+    elif STEP == "nested":
+        n_log = hy.step_nested(*args, M_FRAG)
     else:
         n_log = hy.step_fragmenting(*args, M_FRAG) if M_FRAG > 0 else hy.step_resolving_pericenters(*args)
     if n_log > before:
@@ -79,7 +82,7 @@ for k in range(n_steps):
                  others[r[others].argmin()], n_sub.max(), n_log - n_log0, alive.sum()))
 rows = np.array(rows)
 name = CKPT.stem.replace("_checkpoint", "")
-name += "_plain" if PLAIN else ""
+name += "" if STEP == "default" else "_" + STEP
 np.savez(HERE / "data" / "check" / f"trace_{name}.npz", rows=rows, n_emb=n_emb, giant=giant)
 
 dB = np.diff(rows[:, 1])

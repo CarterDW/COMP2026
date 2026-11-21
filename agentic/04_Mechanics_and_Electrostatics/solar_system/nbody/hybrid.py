@@ -624,3 +624,106 @@ def pericenter_substeps(Q, v, alive, mu, dt):
         v_p = np.sqrt(mu * (1 + e) / q)
         n_sub[i] = min(1000, max(1, int(np.ceil(v_p * dt / (q * PERI_THETA)))))
     return n_sub
+
+
+@njit
+def _encounter_labels(Q, Q1, alive, big, rc):
+    """The encounter search of _step as a label per body: -1 free, else the root of its encounter group. Pairs whose
+    straight-line closest approach between Q and Q1 dips below the changeover radius are linked (union-find)."""
+    n = len(Q)
+    group = np.arange(n)
+    in_enc = np.zeros(n, dtype=np.bool_)
+    big_idx = np.flatnonzero(big & alive)
+    alive_idx = np.flatnonzero(alive)
+    for i in big_idx:
+        for j in alive_idx:
+            if not interacts(i, j, alive, big) or (big[j] and j < i):
+                continue
+            ax, ay, az = Q[j, 0] - Q[i, 0], Q[j, 1] - Q[i, 1], Q[j, 2] - Q[i, 2]
+            bx, by, bz = Q1[j, 0] - Q1[i, 0] - ax, Q1[j, 1] - Q1[i, 1] - ay, Q1[j, 2] - Q1[i, 2] - az
+            bb = bx * bx + by * by + bz * bz
+            tau = 0.0 if bb == 0 else min(1.0, max(0.0, -(ax * bx + ay * by + az * bz) / bb))
+            cx, cy, cz = ax + tau * bx, ay + tau * by, az + tau * bz
+            if cx * cx + cy * cy + cz * cz < max(rc[i], rc[j]) ** 2:
+                in_enc[i] = True
+                in_enc[j] = True
+                ri, rj = _root(group, i), _root(group, j)
+                group[max(ri, rj)] = min(ri, rj)
+    labels = np.full(n, -1, dtype=np.int64)
+    for i in range(n):
+        if in_enc[i]:
+            labels[i] = _root(group, i)
+    return labels
+
+
+@njit
+def _jump(Q, v, m, alive, M_star, h):
+    """The star's reflex term for time h: every body moves by h P / M_star, P the current total momentum (exact)."""
+    p = np.zeros(3)
+    for i in range(len(m)):
+        if alive[i]:
+            p += m[i] * v[i]
+    for i in range(len(m)):
+        if alive[i]:
+            Q[i] += h * p / M_star
+
+
+@njit
+def _step_nested(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, k, acc, m_frag):
+    """kick(dt/2) [jump(h/2) drift(h) jump(h/2)]^k kick(dt/2), h = dt/k: Wisdom-Holman whose Kepler + jump part runs
+    at the finer step h for every body (Kepler drifts for free bodies, the Runge-Kutta encounter integrator for each
+    encounter group, both over h). Every piece is an exact (or, for groups, accurately integrated) flow with the
+    current total momentum, so the map stays symplectic: no interpolated reflex momentum, hence no secular drift.
+    Encounter groups are found once per step, over the whole step; fragments join their parent's group."""
+    n = len(m)
+    v += 0.5 * dt * acc
+    Qd = Q.copy()
+    _jump(Qd, v, m, alive, M_star, 0.5 * dt)
+    Q1, _ = _kepler_all(Qd, v, alive, mu, dt)
+    labels = _encounter_labels(Qd, Q1, alive, big, rc)
+    roots = np.unique(labels[labels >= 0])
+    zero = np.zeros(3)
+    h = dt / k
+    for s in range(k):
+        _jump(Q, v, m, alive, M_star, 0.5 * h)
+        for i in range(n):
+            if alive[i] and labels[i] < 0:
+                Q[i], v[i] = kepler_drift(Q[i], v[i], mu, h)
+        for root in roots:
+            members = np.flatnonzero((labels == root) & alive)
+            if len(members) == 0:
+                continue
+            was_alive = alive.copy()
+            if m_frag == 0.0:
+                n_log = _encounter_drift(members, Q, v, m, R, alive, big, comp, rc, mu, M_star, h, log, n_log,
+                                         t_now + s * h, zero, zero)
+            else:
+                n_log = _encounter_drift_fragmenting(members, Q, v, m, R, alive, big, comp, rc, mu, M_star, h, log,
+                                                     n_log, t_now + s * h, zero, zero, m_frag)
+                for i in range(n):
+                    if alive[i] and not was_alive[i]:
+                        labels[i] = root
+        _jump(Q, v, m, alive, M_star, 0.5 * h)
+    acc[:] = far_accelerations(Q, m, alive, big, rc)
+    v += 0.5 * dt * acc
+    return n_log
+
+
+@njit
+def step_nested(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, acc, m_frag):
+    """Replacement for step_resolving_pericenters / step_fragmenting whose pericenter treatment is symplectic
+    (final arc, 2026-11-21): if any body needs k > 1 pericenter substeps (pericenter_substeps), the whole Kepler + jump
+    part of the step is split into k (_step_nested); otherwise it is exactly the standard step. m_frag = 0: perfect
+    mergers (log of 6 or more columns); m_frag > 0: collision outcomes (log of LOG_COLS_FRAG columns).
+    The old scheme interpolated the reflex momentum across the step for the substepped body only, which is not
+    symplectic and drifted the energy by ~5e-4 per Myr in the Rung 6c runs (final_arc/energy_trace.py)."""
+    if m_frag > 0.0:
+        assert log.shape[1] == LOG_COLS_FRAG, "the fragmenting log needs LOG_COLS_FRAG columns"
+    n_sub = pericenter_substeps(Q, v, alive, mu, dt)
+    k = 1
+    for i in range(len(m)):
+        if alive[i] and n_sub[i] > k:
+            k = n_sub[i]
+    if k == 1:
+        return _step(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, n_sub, acc, m_frag)
+    return _step_nested(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, log, n_log, t_now, k, acc, m_frag)
