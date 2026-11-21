@@ -80,3 +80,11 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
   far) comes from the 3.6× denser inner disk, i.e. more and harder embryo encounters. Watch whether the growth
   slows as the encounter rate falls; if it stays linear it reaches ~1e-3 by a few Myr.
 - 03:40 Queued removal runs, batch 1: no giant (seeds 1–4, `--no-giant`, arm C settings).
+- 04:25 All 20 runs healthy, no swapping (4.7 GB available before batch 2). Budget growth in B/C slowing
+  (seed 1 B: −1.4e-4 at 0.3 Myr → −1.7e-4 at 0.4). Queued removal batch 2: no planetesimal swarm (`--planetesimals 0`,
+  seeds 1–4) → 24 runs.
+- **Timing correction:** Rung 6 seed 1 took 14,406 s to 1 Myr and 50,660 s to 5 Myr (the "22,000 s" I quoted earlier
+  was only the last segment after a restart; the log's clock resets on resume). 20 Myr ≈ 3–4 days of wall time per
+  run; arms B/C are at 0.4–0.5 Myr after ~3 h. Running only overnight (~10 h/night), arms B/C need ~7–8 nights,
+  past the 12/8 talk. Options for the user: run during the day too when the laptop can stay put, cut the runs to
+  10 Myr (most growth is done by then in Rung 6), or fewer seeds.
