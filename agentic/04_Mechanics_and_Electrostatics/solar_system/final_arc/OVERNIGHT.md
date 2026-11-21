@@ -88,3 +88,9 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
   run; arms B/C are at 0.4–0.5 Myr after ~3 h. Running only overnight (~10 h/night), arms B/C need ~7–8 nights,
   past the 12/8 talk. Options for the user: run during the day too when the laptop can stay put, cut the runs to
   10 Myr (most growth is done by then in Rung 6), or fewer seeds.
+- 05:16 24 runs healthy, 2.9 GB available: queue on hold (next: ecc ×3). **Energy clue:** the no-giant runs (arm C
+  disk) have budgets −1e-6 to −4e-6 at 0.1 Myr, vs ~−5e-5 for the same disk with the giant, and Rung 6's disk with
+  the giant had −3e-6. So the larger error needs the denser disk *and* the giant. Candidates to check in daytime:
+  (a) the rescaled disk shifts embryo positions beyond 1.5 AU too (the spacing walk starts at 0.7 AU), possibly
+  near a giant resonance; (b) planetesimals the giant flings onto plunging orbits (the Rung 6 seed-4/6 jumps).
+  A per-chunk energy trace from a checkpoint would locate it.
