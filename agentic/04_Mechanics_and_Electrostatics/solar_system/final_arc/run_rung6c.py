@@ -12,6 +12,7 @@ Everything else (20 Myr, 0.0432 yr step, 10 kyr snapshots, star/ejection radii, 
     python path/to/run_rung6c.py --seed N --planetesimals 200 --fragment [--no-giant] [--myr T] [--resume]
 """
 import os
+import signal
 os.environ["NUMBA_NUM_THREADS"] = "1"                 # one core per run: many seeds side by side
 import sys
 import time
@@ -165,6 +166,20 @@ def regimes():
 
 
 t_wall = time.time()
+# Checkpoints: every 100 kyr, every SAVE_EVERY_S of wall time, and on SIGTERM (pkill), which is acted on at the end of
+# the current 10 kyr chunk (numba code runs to completion first), so a requested stop loses nothing. A resume starts
+# a chunk exactly as an uninterrupted run would (run_steps recomputes the force cache), so results don't depend on it.
+SAVE_EVERY_S = 600
+last_save = time.time()
+STOP = False
+
+
+def request_stop(signum, frame):
+    global STOP
+    STOP = True
+
+
+signal.signal(signal.SIGTERM, request_stop)
 while t < T_RUN - 1e-6:
     n_log = run_steps(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, steps, t, log, n_log, M_FRAG)
     assert n_log < len(log), "collision log full"
@@ -182,17 +197,23 @@ while t < T_RUN - 1e-6:
         E_removed += E_before - hy.total_energy(Q, v, m, alive, big, mu, M_star)
         rc = hy.critical_radii(Q, v, m, alive, mu, dt)
     record()
-    if len(snap["t"]) % 10 == 1:
-        dE = (hy.total_energy(Q, v, m, alive, big, mu, M_star) + log[:n_log, 5].sum() + E_removed) / E0 - 1
+    report = len(snap["t"]) % 10 == 1                           # every 100 kyr
+    if report or STOP or time.time() - last_save > SAVE_EVERY_S:
         np.savez(PARTIAL, Q=Q, v=v, m=m, R=R, alive=alive, comp=comp, rc=rc, t=t, n_log=n_log, log=log[:n_log],
                  E_removed=E_removed, M_star_hit=M_star_hit, M_ejected=M_ejected,
                  **{"snap_" + k: np.array(vals) for k, vals in snap.items()})
         os.replace(PARTIAL, CHECKPOINT)                         # atomic: a kill mid-write never corrupts the checkpoint
+        last_save = time.time()
+    if report:
+        dE = (hy.total_energy(Q, v, m, alive, big, mu, M_star) + log[:n_log, 5].sum() + E_removed) / E0 - 1
         top = np.sort(m[:n_emb][alive[:n_emb]])[::-1][:4] / M_EARTH
         print(f"t = {t / 1e6:6.2f} Myr ({time.time() - t_wall:6.0f} s): {int(alive[:n_emb].sum())} embryos, "
               f"{int(alive[n_emb:n_emb + N_PL].sum())} planetesimals, "
               f"{int(alive[n_emb + N_PL:n - 1].sum())} fragments ({int((R[n_emb + N_PL:n - 1] > 0).sum())} slots used), "
               f"{n_log} collisions{regimes()}, largest {np.round(top, 2)} Me, budget dE/E {dE:.1e}", flush=True)
+    if STOP:
+        print(f"stopped on request at {t / 1e6:.2f} Myr; checkpoint saved (continue with --resume)", flush=True)
+        sys.exit(0)
 
 np.savez(OUT, **{k: np.array(vals) for k, vals in snap.items()}, log=log[:n_log], comp=comp, n_emb=n_emb, n_pl=N_PL,
          M_star=M_star, E0=E0, E_removed=E_removed, M_star_hit=M_star_hit, M_ejected=M_ejected, a_emb0=a_emb,
