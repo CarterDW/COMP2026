@@ -97,3 +97,7 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
 - 06:16 24 runs healthy (2.9 GB available, queue still held). **Energy clue 2:** the no-swarm runs (embryos only,
   arm C disk, with giant) have −1.5e-4 to −3.5e-4 at 1.2–1.6 Myr, so planetesimals are not the cause: it is
   embryos + giant in the rescaled disk. Points to candidate (a), the embryo layout beyond 1.5 AU relative to the giant.
+- 12:00 **Summary of the night.** 24 runs healthy all night (no crashes, no swapping; memory kept the queue at two
+  removal batches). Progress: arm B 1.0–1.5 Myr, arm C 1.2–1.6 Myr, no-giant 0.8–0.9 Myr, no-swarm 6.2–7.8 Myr (of 20).
+  Energy budgets: B/C −2e-4 to −4e-4 and still growing ~1e-4/Myr; no-giant ~−2e-5; no-swarm −5e-4 to −8e-4.
+  Runs left running at the user's request; `./pause_rung6c.sh` pauses them losslessly.
