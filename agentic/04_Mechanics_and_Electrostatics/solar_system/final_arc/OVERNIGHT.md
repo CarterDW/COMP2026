@@ -94,3 +94,6 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
   (a) the rescaled disk shifts embryo positions beyond 1.5 AU too (the spacing walk starts at 0.7 AU), possibly
   near a giant resonance; (b) planetesimals the giant flings onto plunging orbits (the Rung 6 seed-4/6 jumps).
   A per-chunk energy trace from a checkpoint would locate it.
+- 06:16 24 runs healthy (2.9 GB available, queue still held). **Energy clue 2:** the no-swarm runs (embryos only,
+  arm C disk, with giant) have −1.5e-4 to −3.5e-4 at 1.2–1.6 Myr, so planetesimals are not the cause: it is
+  embryos + giant in the rescaled disk. Points to candidate (a), the embryo layout beyond 1.5 AU relative to the giant.
