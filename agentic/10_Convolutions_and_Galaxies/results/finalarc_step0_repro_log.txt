@@ -1,0 +1,5 @@
+[norm] mean CPU 0.034380440 GPU 0.034380451; std CPU 0.064762890 GPU 0.064762890
+[seed 0] CPU norm (step 3), run 1  : galaxies 99.3%, sim stars 99.2%, real stars 75.7%
+[seed 0] CPU norm (step 3), run 2  : galaxies 99.3%, sim stars 99.2%, real stars 75.7%
+[seed 0] GPU norm (ladder)         : galaxies 99.3%, sim stars 98.8%, real stars 76.7%
+[step 3 log] CNN trained on sim stars: galaxies 99.0%, sim stars 99.3%, real stars 82.3%
