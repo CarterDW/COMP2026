@@ -115,3 +115,14 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
   momentum linearly across the step and is not symplectic. Disk + giant matter only because they keep more bodies
   on high-e orbits with fast pericenters. Rung 6 carried the same term after its 7–9.6 Myr code switch. Projected
   to 20 Myr: ~1e-3 at most. Fix options for the user (not changed mid-run).
+- **Fix: `hybrid.step_nested`** (user chose "fix for the queued runs"). When any body needs k pericenter substeps,
+  the whole Kepler + jump part of the step runs at dt/k for every body (Kepler for free bodies, the RK integrator
+  for encounter groups), with the exact current total momentum in each jump: plain Wisdom–Holman at a finer inner
+  step, symplectic. k = 1 is bit-for-bit the standard step. Tests (`test_nested_step.py`, 5 pass): Rung 6's
+  fine-timestep and plunging-planetesimal bars; 3-body drift −9.9e-8/kyr vs −2.5e-7 old. **Real checkpoint (arm B
+  seed 1, 5 kyr): −2.3e-8 vs −4.4e-6 old, −7e-8 plain.** Cost about the same as the old step. `run_rung6c.py
+  --nested`; runs tagged `_nested`. Caveat for the removal test: the running arms B/C use the old step, so
+  removal runs launched with `--nested` differ from their reference by the integrator too (energy drift ~1e-3 vs
+  ~1e-5 by 20 Myr).
+- Note to self: diagnostics run outside the production scripts must set NUMBA_NUM_THREADS=1 while runs go (a
+  probe without it ran ~100× slow and stalled 45 min).
