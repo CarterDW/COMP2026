@@ -69,3 +69,14 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
   used). **Energy budget −2e-5 to −6e-5 at 0.1 Myr in both arms**, vs −3e-6 for Rung 6 seed 1 at 0.1 Myr. Check
   running: Rung 6 seed 1 ICs with tonight's code for 0.1 Myr (`_check_run.py` → `data/check/`), to separate a code
   change from the denser disk.
+
+## Night of 2026-11-21
+- 02:00 Resumed all runs from 0.2 Myr; launched arm B seeds 5–8. 02:20 New checkpointing (every 10 min of wall time
+  + on SIGTERM; `pause_rung6c.sh`, commit 23ca8d1), tested on a throwaway run (stop at 0.01 Myr, resume OK). All 16
+  runs handed over to it right after their next checkpoint (02:46–03:20), no work lost.
+- 03:39 **Energy check verdict: the code is fine.** Rung 6 seed 1 ICs with tonight's code: budget −4.7e-6 at 0.1 Myr,
+  vs −3.2e-6 in the original Rung 6 run (not bit-comparable: early Rung 6 ran an older integrator, see memory note).
+  Same order, so the 10–20× larger budget in arms B/C (−1.1e-4 to −1.4e-4 at 0.3–0.4 Myr, growing ~4e-4/Myr so
+  far) comes from the 3.6× denser inner disk, i.e. more and harder embryo encounters. Watch whether the growth
+  slows as the encounter rate falls; if it stays linear it reaches ~1e-3 by a few Myr.
+- 03:40 Queued removal runs, batch 1: no giant (seeds 1–4, `--no-giant`, arm C settings).
