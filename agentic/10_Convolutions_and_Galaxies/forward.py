@@ -27,10 +27,11 @@ What each switch changes, and where the "off" state comes from:
   psf_halo             10% Moffat halo (FWHM 2x seeing, beta 2) in the PSF.      7d8af91
   fitted_vanes         vane width fitted to real stars (0 mm); off: 20 mm.       7d8af91
 
-PSFs: Moffat (analytic) for rungs without kolmogorov; the Moffat x pupil bank is made
-here (moffat_pupil_bank); the Kolmogorov banks are the saved step-2b bank (20 mm, no
-halo), the saved step-3 v2 bank (0 mm, halo), and step-2b + halo (20 mm, halo), which
-uses the same halo formula as step3_psffix (checked in test_forward.py).
+PSFs (bank_for): a core (analytic Moffat, or Kolmogorov) through an aperture (clear disc
+without the pupil switch; obstruction + 20 mm vanes; or 0 mm once fitted), plus the halo.
+Saved banks are used where they exist: step 2b (Kolmogorov, 20 mm), step-3 v2 (Kolmogorov,
+0 mm, halo), the step-0 Moffat x pupil bank; step-2b + halo uses step3_psffix's halo
+formula (checked in test_forward.py); other combinations (step-1 removals) are made here.
 """
 import csv
 from dataclasses import dataclass, fields
@@ -81,28 +82,37 @@ RUNG_NAMES = ["bare Moffat, Gaussian sky", "+ brightness matching", "+ real sky"
 
 
 # --- PSF banks --------------------------------------------------------------------------
-def fine_moffat_pupil():
+APERTURES = {"vanes20": dict(), "vanes0": dict(vane=0.0), "clear": dict(d_sec=0.0, vane=0.0)}
+
+
+def aperture(cfg):
+    """The pupil a config uses: no pupil switch means a clear (unobstructed, vane-free) disc;
+    with it, the secondary obstruction plus 20 mm vanes, or 0 mm once the width is fitted."""
+    return "clear" if not cfg.pupil else "vanes0" if cfg.fitted_vanes else "vanes20"
+
+
+def fine_moffat_pupil(ap="vanes20"):
     """Fine-grid (step 2b) PSFs in (i, r, g): achromatic Moffat seeing (FWHM 1.4", beta 4.5)
-    convolved with each band's pupil diffraction pattern (obstruction + 20 mm vanes)."""
+    convolved with each band's diffraction pattern through aperture ap (APERTURES)."""
     import torch
     m = sims.moffat(SEEING_R / THETA, BETA_2A, N_FINE / 2, N_FINE / 2, 1.0, n=N_FINE, sub=1)
     M = torch.fft.fft2(torch.as_tensor(m / m.sum(), device=o.DEV))
     out = {}
     for band, lam in o.BANDS.items():
         dx = lam / (N_FINE * THETA * o.ARCSEC)
-        D = torch.fft.fft2(torch.fft.ifftshift(o.psf(o.pupil(N_FINE, dx)).double()))
+        D = torch.fft.fft2(torch.fft.ifftshift(o.psf(o.pupil(N_FINE, dx, **APERTURES[ap])).double()))
         out[band] = torch.fft.ifft2(D * M).real.float().cpu().numpy()
     return out
 
 
-def fine_kolmogorov(vane):
-    """step3_psffix.fine_psfs: exact Kolmogorov long exposures at 1.4" (r band)."""
+def fine_kolmogorov(ap):
+    """step3_psffix.fine_psfs: exact Kolmogorov long exposures at 1.4" (r band), aperture ap."""
     lam_r = o.BANDS["r"]
     r0_500 = 0.98 * lam_r / (SEEING_R * o.ARCSEC) * (500e-9 / lam_r) ** 1.2
     out = {}
     for band, lam in o.BANDS.items():
         dx = lam / (N_FINE * THETA * o.ARCSEC)
-        out[band] = o.long_exposure_exact(o.pupil(N_FINE, dx, vane=vane), dx, o.r0_at(lam, r0_500))
+        out[band] = o.long_exposure_exact(o.pupil(N_FINE, dx, **APERTURES[ap]), dx, o.r0_at(lam, r0_500))
     return out
 
 
@@ -133,32 +143,32 @@ def add_halo(bank):
 
 
 _BANKS = {}
+SAVED = {("kolmogorov", "vanes20", False): "step2b_psf_bank.npz",          # step 2b
+         ("kolmogorov", "vanes0", True): "step3_psf_bank_v2.npz",           # step3_psffix
+         ("moffat", "vanes20", False): "finalarc_bank_moffat_pupil.npz"}    # step 0 ladder
 
 
 def bank_for(cfg):
-    """The PSF bank for cfg, or None for the analytic Moffat."""
-    if (cfg.psf_halo or cfg.fitted_vanes) and not (cfg.pupil and cfg.kolmogorov):
-        raise ValueError("halo and vane width are fitted on top of the pupil + Kolmogorov PSF")
-    if cfg.kolmogorov and not cfg.pupil:
-        raise ValueError("Kolmogorov without the pupil is not on the ladder (no bank built)")
-    if not cfg.pupil:
+    """The PSF bank for cfg, or None for the analytic Moffat (no pupil, no Kolmogorov, no
+    halo). Saved banks are used where they exist; the 20 mm + halo bank is step 2b's plus
+    the halo; any other combination is made here once and cached in results/."""
+    core = "kolmogorov" if cfg.kolmogorov else "moffat"
+    key = (core, aperture(cfg), cfg.psf_halo)
+    if key == ("moffat", "clear", False):
         return None
-    key = ("moffat_pupil",) if not cfg.kolmogorov else ("kolmogorov", cfg.psf_halo, cfg.fitted_vanes)
     if key not in _BANKS:
-        if key == ("moffat_pupil",):
-            path = OUT / "finalarc_bank_moffat_pupil.npz"
-            if not path.exists():
-                fw = np.arange(2.0, 10.01, 0.5)
-                np.savez_compressed(path, psf=detector_bank(fine_moffat_pupil(), fw), fwhm=fw)
-            b = np.load(path)
-        elif key == ("kolmogorov", False, False):
-            b = np.load(OUT / "step2b_psf_bank.npz")
-        elif key == ("kolmogorov", True, True):
-            b = np.load(OUT / "step3_psf_bank_v2.npz")
-        elif key == ("kolmogorov", True, False):
-            b = add_halo(dict(np.load(OUT / "step2b_psf_bank.npz")))
+        fw = np.arange(2.0, 10.01, 0.5)
+        if key in SAVED and (OUT / SAVED[key]).exists():
+            b = np.load(OUT / SAVED[key])
+        elif key == ("kolmogorov", "vanes20", True):
+            b = add_halo(dict(np.load(OUT / SAVED[("kolmogorov", "vanes20", False)])))
         else:
-            raise ValueError(f"no bank for {key} (vane 0 mm without the halo was never built)")
+            path = OUT / (SAVED[key] if key in SAVED else f"finalarc_bank_{core}_{key[1]}{'_halo' if key[2] else ''}.npz")
+            if not path.exists():
+                fine = fine_kolmogorov(key[1]) if core == "kolmogorov" else fine_moffat_pupil(key[1])
+                bank = {"psf": detector_bank(fine, fw), "fwhm": fw}
+                np.savez_compressed(path, **(add_halo(bank) if key[2] else bank))
+            b = np.load(path)
         _BANKS[key] = {"psf": b["psf"], "fwhm": b["fwhm"]}
     return _BANKS[key]
 
@@ -169,8 +179,9 @@ def finish(u, cfg):
 
 
 def star_color(cfg, rng):
-    if cfg.fitted_colors and not cfg.blackbody:
-        raise ValueError("the fitted color mapping acts on blackbody fluxes")
+    """Channel fractions of one star. The fitted JPG color mapping acts on blackbody band
+    fluxes; the step-2a field-star colors (blackbody off) were measured in the JPGs already,
+    so fitted_colors has no effect on them."""
     if not cfg.blackbody:
         return FIELD["colors"][rng.integers(len(FIELD["colors"]))]
     f = o.blackbody_fractions(np.exp(rng.uniform(np.log(3000), np.log(12000))))
@@ -283,8 +294,8 @@ def render_star(cfg, flux, fwhm, temp, bg, phase_seed=0):
     (uint8 sky cutout; with real_sky off its mean and rms set the Gaussian noise)."""
     rng = np.random.default_rng(phase_seed)
     f = o.blackbody_fractions(temp)
-    col = (sims.image_colors(f, s3.FIX["color_offset"], s3.FIX["color_slope"]) if cfg.fitted_colors
-           else f if cfg.blackbody else np.median(FIELD["colors"], axis=0))
+    col = (np.median(FIELD["colors"], axis=0) if not cfg.blackbody
+           else sims.image_colors(f, s3.FIX["color_offset"], s3.FIX["color_slope"]) if cfg.fitted_colors else f)
     lin = s3.linear(bg)
     if not cfg.real_sky:
         lin = lin.mean(axis=(0, 1)) + lin.std(axis=(0, 1)) * rng.standard_normal(lin.shape)

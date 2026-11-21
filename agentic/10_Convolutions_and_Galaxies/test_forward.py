@@ -46,12 +46,12 @@ def test_full_config_reproduces_step3_real_star_set(setup):
     assert r_ref.bit_generator.state == r_new.bit_generator.state
 
 
-@pytest.mark.parametrize("vane,saved,halo", [(0.02, "step2b_psf_bank.npz", False),
-                                             (0.0, "step3_psf_bank_v2.npz", True)])
-def test_regenerated_banks_match_saved(vane, saved, halo):
+@pytest.mark.parametrize("ap,saved,halo", [("vanes20", "step2b_psf_bank.npz", False),
+                                           ("vanes0", "step3_psf_bank_v2.npz", True)])
+def test_regenerated_banks_match_saved(ap, saved, halo):
     b = np.load(fw.OUT / saved)
     k = 3                                           # FWHM 3.5 px, the median star
-    core = fw.detector_bank(fw.fine_kolmogorov(vane), b["fwhm"][k:k + 1])[0]
+    core = fw.detector_bank(fw.fine_kolmogorov(ap), b["fwhm"][k:k + 1])[0]
     if halo:
         eps = float(s3.FIX["eps"])
         core = np.stack([(1 - eps) * c + eps * fw.halo_stamp(b["fwhm"][k], off)[None]
@@ -77,3 +77,11 @@ def test_rungs():
         on = [getattr(fw.rung(k), s) for s in fw.SWITCHES]
         assert on == [i < k for i in range(len(fw.SWITCHES))]
         fw.bank_for(fw.rung(k))                     # raises if a rung has no PSF
+
+
+def test_ladder_banks_are_the_saved_ones():
+    """The step-0 ladder rungs keep the banks they were trained with."""
+    assert fw.bank_for(fw.rung(1)) is None
+    for k, saved in [(3, "finalarc_bank_moffat_pupil.npz"), (4, "step2b_psf_bank.npz"),
+                     (11, "step3_psf_bank_v2.npz")]:
+        assert np.array_equal(fw.bank_for(fw.rung(k))["psf"], np.load(fw.OUT / saved)["psf"])
