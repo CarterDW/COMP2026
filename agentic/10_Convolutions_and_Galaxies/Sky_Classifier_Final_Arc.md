@@ -127,7 +127,12 @@ them, with 5 seeds each.
 
 ### Step 1: The removal test (~45 min + 1–2 h GPU)
 
-Start from the full model and switch off one ingredient at a time, with 5 seeds each.
+**Bar, stated 2026-11-21 before any removal run:** an ingredient is necessary only if removing it moves
+real-star accuracy by more than **6.7 points** (2× the full model's seed std, 77.8 ± 3.4% over 10 seeds with
+the stable training of step 0, `models.train_stable`, recipe cosine_d4). Use that training and 10 seeds per
+config.
+
+Start from the full model and switch off one ingredient at a time, with 10 seeds each.
 Evaluate every network on:
 - the real stars, bright and faint;
 - the real quasars from step 6 (point sources, so "star" is correct);
