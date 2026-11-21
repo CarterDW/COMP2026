@@ -101,3 +101,17 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
   removal batches). Progress: arm B 1.0–1.5 Myr, arm C 1.2–1.6 Myr, no-giant 0.8–0.9 Myr, no-swarm 6.2–7.8 Myr (of 20).
   Energy budgets: B/C −2e-4 to −4e-4 and still growing ~1e-4/Myr; no-giant ~−2e-5; no-swarm −5e-4 to −8e-4.
   Runs left running at the user's request; `./pause_rung6c.sh` pauses them losslessly.
+
+## 2026-11-21, day
+- Runs continue in the daytime (user). Bug fixed (9a80f60): `--planetesimals 0 --fragment` had m_frag = 0, i.e.
+  perfect mergers, so the 04:25 "no-swarm" batch (`rung6c_seed*_inner1.87_frag`, despite the name) is **no swarm,
+  perfect mergers**: a removal from arm B, not C. Kept; paused at 6.5–8.3 Myr to free memory for the classifier,
+  to be resumed. Correct no-swarm-with-fragmentation runs (m_frag = 0.01515 Mearth, arm C's) are queued.
+- **Energy trace** (`energy_trace.py`, arm B seed 1 from 1.5 Myr, every 20 steps): over 20 kyr the budget drifts
+  −9.8e-6 (−4.5e-4/Myr), smooth: no discrete events (largest sample-to-sample jumps ±1e-7, both signs), drift
+  uncorrelated with embryo encounters (r = 0.09) or approaches to the giant (r = 0.05). Pericenter substepping was
+  active in 100% of samples. **Same 5 kyr with the plain step (no substeps): −7e-8, vs −4.4e-6 with substeps.**
+  So the secular drift is `step_resolving_pericenters`' substepped drift, which interpolates the star's reflex
+  momentum linearly across the step and is not symplectic. Disk + giant matter only because they keep more bodies
+  on high-e orbits with fast pericenters. Rung 6 carried the same term after its 7–9.6 Myr code switch. Projected
+  to 20 Myr: ~1e-3 at most. Fix options for the user (not changed mid-run).
