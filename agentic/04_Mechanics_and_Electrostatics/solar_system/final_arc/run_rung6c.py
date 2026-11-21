@@ -134,8 +134,12 @@ def run_steps(Q, v, m, R, alive, big, comp, rc, mu, M_star, dt, n_steps, t0, log
 log, n_log = np.zeros((20000, hy.LOG_COLS_FRAG if FRAGMENT else 6)), 0
 # Fragments have the full model's planetesimal mass, also when the swarm is removed (--planetesimals 0): before this
 # fix (2026-11-21) such runs got m_frag = 0, i.e. perfect mergers (the *_inner1.87_frag runs of 2026-11-21 04:25).
-M_FRAG = ((M_solid - embryo_walk(0.5)[1].sum()) / N_PL_REF if N_PL == 0 else m_pl) if FRAGMENT else 0.0
-assert M_FRAG > 0 or not FRAGMENT
+# --m-frag MEARTH sets it explicitly; --m-frag 0 continues those 04:25 runs as they started (perfect mergers).
+if "--m-frag" in sys.argv:
+    M_FRAG = float(option("--m-frag", None)) * M_EARTH
+else:
+    M_FRAG = ((M_solid - embryo_walk(0.5)[1].sum()) / N_PL_REF if N_PL == 0 else m_pl) if FRAGMENT else 0.0
+    assert M_FRAG > 0 or not FRAGMENT
 E0 = hy.total_energy(Q, v, m, alive, big, mu, M_star)
 E_removed, M_star_hit, M_ejected = 0.0, 0.0, 0.0
 steps = int(round(1e4 / dt))                                   # one snapshot per 10 kyr
