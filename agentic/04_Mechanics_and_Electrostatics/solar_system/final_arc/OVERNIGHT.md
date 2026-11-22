@@ -129,3 +129,4 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
 - 15:10 Queued removal batch 3 launched: eccentricities ×3 (`--ecc-scale 3 --nested`, seeds 1–4), on the new step.
 - 20:55 Swap watchdog paused the ecc ×3 batch losslessly (swap free 1 GB, during classifier step-4 work); 21:20
   resumed (9.3 GB RAM available, no swap traffic: the swap holds stale pages), watchdog re-armed at 0.5 GB.
+- 2026-11-22 Removal batch 2 (no swarm, perfect mergers) reached 20 Myr. Queued batch 4: eccentricities x1/3 (`--ecc-scale 0.333 --nested`, seeds 1-4).
