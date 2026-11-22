@@ -1,0 +1,20 @@
+[color] core ln(i/g) (linear, unstretched JPEG pixels): median | 5-95% | max
+[color] sim stars (full-model training set) :  -0.36 |  -0.92 to   0.68 |   2.41
+[color] sim stars (processed, (a)+(b))      :  -0.35 |  -0.90 to   0.60 |   1.50
+[color] field stars, observed               :   0.65 |  -0.19 to   1.58 |   2.09
+[color] field stars, faded                  :   0.58 |  -0.19 to   1.60 |   2.04
+[color] real test stars (spectroscopic)     :   0.04 |  -0.65 to   1.41 |   1.93
+[color] test galaxies                       :   0.78 |   0.20 to   1.21 |   1.72
+[range] field stars (faded) 25-75%: ln(i/g) 0.08 to 1.20; share inside it: sim stars (full-model training set) 25.2%, sim stars (processed, (a)+(b)) 24.1%, field stars, observed 45.5%, field stars, faded 50.0%, real test stars (spectroscopic) 38.0%, test galaxies 92.6%
+[range] the (a)+(b) training stars together: 24.6% inside, 0.1% redder than the field 75th percentile
+[T] full-model star rendered at T on one real sky frame (FWHM 3.50 px); core ln(i/g) at median training flux (ln F 8.00) | bright (ln F 10.10); fitted color map off: blackbody band ratio ln(i/g)
+[T]  2000 K (outside the sim range):  1.92 |  1.94; blackbody ln(i/g)  3.25
+[T]  2500 K (outside the sim range):  1.28 |  1.32; blackbody ln(i/g)  2.35
+[T]  3000 K (sim range):  0.82 |  0.86; blackbody ln(i/g)  1.72
+[T]  3500 K (sim range):  0.51 |  0.50; blackbody ln(i/g)  1.25
+[T]  4000 K (sim range):  0.21 |  0.25; blackbody ln(i/g)  0.89
+[T]  5000 K (sim range): -0.09 | -0.13; blackbody ln(i/g)  0.38
+[T]  6000 K (sim range): -0.35 | -0.39; blackbody ln(i/g)  0.03
+[T]  8000 K (sim range): -0.66 | -0.72; blackbody ln(i/g) -0.40
+[T] 12000 K (sim range): -0.96 | -1.08; blackbody ln(i/g) -0.82
+[T] the training draw (log-uniform 3000-12000 K): 11.1% below 3500 K, 20.7% below 4000 K
