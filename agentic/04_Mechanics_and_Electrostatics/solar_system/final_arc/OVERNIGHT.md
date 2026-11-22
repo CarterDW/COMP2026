@@ -132,3 +132,10 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
 - 2026-11-22 Removal batch 2 (no swarm, perfect mergers) reached 20 Myr. Queued batch 4: eccentricities x1/3 (`--ecc-scale 0.333 --nested`, seeds 1-4).
 - 2026-11-22 03:35 Queued batch 5: no swarm WITH fragmentation (m_frag = 0.01515 Me) on the new step (`--planetesimals 0 --fragment --nested`, seeds 1-4). 32 runs now on 32 cores, 7.2 GB available before launch.
 - 2026-11-22 04:33 All 32 running, 5.2 GB available. Finding: the nested step does NOT fix the no-swarm drift. Batch 5 (nested) tracks the old no-swarm runs: seed 3/4 at 0.5 Myr -1.3e-4/-1.5e-4 vs old -1.4e-4/-1.7e-4 (only the first 0.1 Myr is ~2x better). Pl200 nested runs stay ~1e-7-1e-6. So the no-swarm error is a second source, not pericenter substeps (consistent with the earlier guess: big embryos beyond 1.5 AU vs the giant). Not chased overnight (cores full; needs approval for a diagnostic).
+
+## 2026-11-22 noon summary
+- 32 runs going all night; no crashes, no swap pressure (~5 GB available). Nothing new queued after 03:35 (all planned batches running).
+- Progress (of 20 Myr): arm B 4.5-6.3 Myr, arm C 4.3-6.2, no-giant 3.7-4.1, no-swarm frag nested 4.2-4.8, ecc x3 nested 1.4-1.6, ecc x1/3 nested 0.6-0.7. Old no-swarm (perfect mergers) finished at 20 Myr.
+- Energy: arm B/C (old step) -5e-4 to -1e-3 and still growing; nested pl200 runs (ecc x3, x1/3) 1e-8 to 5e-6; no-giant 7e-6 to 1.3e-4.
+- No-swarm frag nested: seed 1 -2e-6, seeds 2-4 -1.1 to -1.4e-4, flat since ~0.5 Myr: a one-off early event, not drift, and not the pericenter substeps. Proposed diagnostic (needs approval): fine energy trace of seed 3 over 0-0.5 Myr.
+- Classifier: catalog-color point-source rerun done (uncommitted, awaiting approval).
