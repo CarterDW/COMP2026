@@ -1,0 +1,12 @@
+[data] galaxies with a Galaxy Zoo z0: train 1906 of 3961, test 482 of 988; z0 median 0.109, r0 median 17.34
+[bookkeeping] 60 test galaxies at z = 1.5, 3, 6 x z0, no added noise; in bins of the shrunk observed half-light radius s r_h0 / FWHM_PSF: flux / (expected flux factor), r_h / (s r_h0), r_h / PSF r_h (medians)
+[bookkeeping] s r_h0 / FWHM 2.00-10.00 (n =  28): flux 1.030, r_h / (s r_h0) 1.06, r_h / PSF r_h 4.06
+[bookkeeping] s r_h0 / FWHM 1.00-2.00 (n =  66): flux 1.035, r_h / (s r_h0) 1.18, r_h / PSF r_h 2.51
+[bookkeeping] s r_h0 / FWHM 0.50-1.00 (n =  66): flux 1.030, r_h / (s r_h0) 1.49, r_h / PSF r_h 1.83
+[bookkeeping] s r_h0 / FWHM 0.25-0.50 (n =  20): flux 1.031, r_h / (s r_h0) 2.09, r_h / PSF r_h 1.47
+[star] 20 real stars (r = 15.5-16.5), shrink s = 0.5: half-light radius / original 0.94 (16-84%: 0.85-1.03), flux / expected 1.003
+[star] 20 real stars (r = 15.5-16.5), shrink s = 0.25: half-light radius / original 0.91 (16-84%: 0.79-1.01), flux / expected 1.003
+[star] 20 real stars (r = 15.5-16.5), shrink s = 0.1: half-light radius / original 0.85 (16-84%: 0.74-0.98), flux / expected 1.003
+[train] 2400 redshifted galaxies + 2400 flux-matched sim stars; r_target 17.5-21.5; z median 0.28 (5-95%: 0.09-0.71), shrink s median 0.47 (5-95%: 0.23-0.86)
+[test] 964 redshifted test galaxies (2 per test galaxy with z0), z median 0.28
+[strip] Galaxy Zoo spiral 587727180600311856 (z0 = 0.0179, r0 = 15.89, half-light radius 21.9 px)
