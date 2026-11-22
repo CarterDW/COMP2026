@@ -64,9 +64,12 @@ class Forward:
     fitted_colors: bool
     psf_halo: bool
     fitted_vanes: bool
+    star_colors: str = "blackbody"      # "blackbody" (T log-uniform 3000-12000 K, every config
+                                        # before step 4) or "catalog" (SDSS DR16 photometric stars)
 
 
-SWITCHES = [f.name for f in fields(Forward)]
+SWITCHES = [f.name for f in fields(Forward) if f.name != "star_colors"]     # the ladder's on/off ingredients
+STAR_CAT = None                                                    # data/star_colors_dr16.csv, loaded on first use
 FULL = Forward(**{k: True for k in SWITCHES})
 
 
@@ -178,13 +181,31 @@ def finish(u, cfg):
     return sims.jpeg(sims.stretch(u, s3.A, cfg.color_saturation), s3.QT)
 
 
+def catalog_fractions(rng):
+    """Band fluxes (i, r, g), summing to 3, of a random SDSS DR16 photometric star
+    (finalarc_star_colors.py: clean, psfMag_r 17-21, six high-latitude boxes)."""
+    global STAR_CAT
+    if STAR_CAT is None:
+        rows = list(csv.DictReader(open(Path(__file__).parent / "data" / "star_colors_dr16.csv")))
+        STAR_CAT = np.array([[float(r[b]) for b in ("i", "r", "g")] for r in rows])
+    f = 10 ** (-0.4 * STAR_CAT[rng.integers(len(STAR_CAT))])
+    return 3 * f / f.sum()
+
+
 def star_color(cfg, rng):
-    """Channel fractions of one star. The fitted JPG color mapping acts on blackbody band
-    fluxes; the step-2a field-star colors (blackbody off) were measured in the JPGs already,
-    so fitted_colors has no effect on them."""
+    """Channel fractions of one star. With blackbody on, the band fluxes come from a
+    blackbody (star_colors = "blackbody") or from a real star's catalog g, r, i
+    (star_colors = "catalog"); the fitted JPG color mapping then acts on them. The step-2a
+    field-star colors (blackbody off) were measured in the JPGs already, so fitted_colors
+    and star_colors have no effect on them."""
     if not cfg.blackbody:
         return FIELD["colors"][rng.integers(len(FIELD["colors"]))]
-    f = o.blackbody_fractions(np.exp(rng.uniform(np.log(3000), np.log(12000))))
+    if cfg.star_colors == "blackbody":
+        f = o.blackbody_fractions(np.exp(rng.uniform(np.log(3000), np.log(12000))))
+    elif cfg.star_colors == "catalog":
+        f = catalog_fractions(rng)
+    else:
+        raise ValueError(f"star_colors must be 'blackbody' or 'catalog', not {cfg.star_colors!r}")
     return sims.image_colors(f, s3.FIX["color_offset"], s3.FIX["color_slope"]) if cfg.fitted_colors else f
 
 

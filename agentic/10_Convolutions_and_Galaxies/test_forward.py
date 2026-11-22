@@ -85,3 +85,17 @@ def test_ladder_banks_are_the_saved_ones():
     for k, saved in [(3, "finalarc_bank_moffat_pupil.npz"), (4, "step2b_psf_bank.npz"),
                      (11, "step3_psf_bank_v2.npz")]:
         assert np.array_equal(fw.bank_for(fw.rung(k))["psf"], np.load(fw.OUT / saved)["psf"])
+
+
+def test_catalog_star_colors():
+    """Catalog mode: fractions of real catalog stars (sum 3, all positive), mapped by the
+    fitted JPG colors; blackbody mode stays the default of every ladder config."""
+    from dataclasses import replace
+    cat = replace(fw.FULL, star_colors="catalog")
+    assert fw.FULL.star_colors == "blackbody" and all(fw.rung(k).star_colors == "blackbody" for k in range(12))
+    rng = np.random.default_rng(0)
+    cols = np.array([fw.star_color(cat, rng) for _ in range(500)])
+    assert np.allclose(cols.sum(1), 3) and (cols > 0).all()
+    f = fw.catalog_fractions(np.random.default_rng(1))
+    assert np.allclose(fw.star_color(cat, np.random.default_rng(1)), s3.sims.image_colors(
+        f, s3.FIX["color_offset"], s3.FIX["color_slope"]), rtol=0, atol=1e-12)

@@ -3,3 +3,4 @@ results/finalarc_bank_kolmogorov_clear_halo.npz
 results/finalarc_bank_kolmogorov_vanes0.npz
 results/finalarc_bank_moffat_vanes0_halo.npz
 data/star_colors_dr16_boxes/
+results/catcolors_nets/

@@ -1,0 +1,37 @@
+[data] 112 field catalog stars: ln F median 9.14 (5-95%: 6.79-12.03); core peak: clipped 30, near 41, unsaturated 41
+[nets] rung11 = full model, blackbody (old), catB = full model, catalog colors (new), zAB = step-3 (a)+(b), blackbody (old), catA = step-3 (a)+(b), catalog colors (new)
+[data] step-3 real test stars: ln F median 8.00 (5-95%: 6.04-10.10); core peak clipped 1, near 27
+[table] % correct (stars called star, galaxies called galaxy), mean +/- seed std over 10 seeds; 'overall' = step-3 test galaxies and real test stars pooled; field stars n = 112 (clipped 30)
+[table] full model, blackbody (old)  ->  full model, catalog colors (new)
+[table]   test galaxies                     :  99.1 +/-  0.1  ->   98.8 +/-  0.2   ( -0.3)
+[table]   real test stars                   :  77.8 +/-  3.4  ->   92.6 +/-  2.2   (+14.8)  ** beyond the bar
+[table]   overall (galaxies + real stars)   :  91.1 +/-  1.3  ->   96.5 +/-  0.8   ( +5.4)
+[table]   quasars                           :  96.6 +/-  1.1  ->   98.6 +/-  0.3   ( +2.0)
+[table]   7a catalog stars (observed)       :  53.1 +/-  6.5  ->   88.2 +/-  3.2   (+35.1)  ** beyond the bar
+[table]   field stars faded                 :  74.4 +/-  5.4  ->   94.5 +/-  2.3   (+20.1)  ** beyond the bar
+[table]   field stars faded, unclipped      :  76.0 +/-  5.7  ->   96.2 +/-  2.0   (+20.2)  ** beyond the bar
+[table]   field stars faded, clipped        :  70.0 +/-  5.0  ->   89.7 +/-  3.7   (+19.7)  ** beyond the bar
+[table]   7a catalog galaxies, all          :  95.9 +/-  0.7  ->   89.5 +/-  3.3   ( -6.3)
+[table]   7a catalog galaxies r 18-19       :  98.3 +/-  2.2  ->   93.8 +/-  4.9   ( -4.6)
+[table]   7a catalog galaxies r 19-20       :  98.0 +/-  1.7  ->   92.4 +/-  4.9   ( -5.5)
+[table]   7a catalog galaxies r 20-21       :  94.1 +/-  1.1  ->   86.5 +/-  4.2   ( -7.6)  ** beyond the bar
+[table]   redshifted test galaxies          :  83.6 +/-  2.2  ->   63.7 +/-  3.5   (-19.9)  ** beyond the bar
+[table]   sim control (own sim test)        :  98.8 +/-  0.1  ->   99.0 +/-  0.2   ( +0.2)
+[table] step-3 (a)+(b), blackbody (old)  ->  step-3 (a)+(b), catalog colors (new)
+[table]   test galaxies                     :  99.2 +/-  0.2  ->   99.3 +/-  0.2   ( +0.1)
+[table]   real test stars                   :  75.0 +/-  2.2  ->   92.6 +/-  1.5   (+17.6)  ** beyond the bar
+[table]   overall (galaxies + real stars)   :  90.0 +/-  0.8  ->   96.8 +/-  0.5   ( +6.7)  ** beyond the bar
+[table]   quasars                           :  95.6 +/-  1.1  ->   97.7 +/-  0.5   ( +2.1)
+[table]   7a catalog stars (observed)       :  44.0 +/-  5.3  ->   87.4 +/-  2.4   (+43.4)  ** beyond the bar
+[table]   field stars faded                 :  62.6 +/-  3.9  ->   92.4 +/-  2.0   (+29.8)  ** beyond the bar
+[table]   field stars faded, unclipped      :  62.4 +/-  4.7  ->   92.0 +/-  1.6   (+29.5)  ** beyond the bar
+[table]   field stars faded, clipped        :  63.0 +/-  2.9  ->   93.7 +/-  4.0   (+30.7)  ** beyond the bar
+[table]   7a catalog galaxies, all          :  99.8 +/-  0.3  ->   99.1 +/-  0.4   ( -0.7)
+[table]   7a catalog galaxies r 18-19       :  98.8 +/-  2.0  ->   98.8 +/-  2.0   ( +0.0)
+[table]   7a catalog galaxies r 19-20       : 100.0 +/-  0.0  ->   99.4 +/-  1.0   ( -0.6)
+[table]   7a catalog galaxies r 20-21       :  99.9 +/-  0.2  ->   98.9 +/-  0.5   ( -1.0)
+[table]   redshifted test galaxies          :  97.3 +/-  0.4  ->   96.8 +/-  0.9   ( -0.5)
+[table]   sim control (own sim test)        :  98.9 +/-  0.2  ->   98.9 +/-  0.2   ( -0.0)
+[galaxy check] full model, catalog colors (new): largest galaxy-accuracy change -19.9 points (redshifted test galaxies); a galaxy column DROPS beyond the 6.7-point bar
+[galaxy check] step-3 (a)+(b), catalog colors (new): largest galaxy-accuracy change -1.0 points (7a catalog galaxies r 20-21); NO galaxy column drops beyond the 6.7-point bar
+[ledger] | SDSS photometric star colors (catalog g, r, i via the fitted JPG color mapping) | Field stars are redder than blackbody 3000-12000 K draws | final arc step 4 | (a)+(b) real test stars 75.0 -> 92.6%, field stars 44.0 -> 87.4% |
