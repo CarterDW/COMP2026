@@ -127,3 +127,5 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
 - Note to self: diagnostics run outside the production scripts must set NUMBA_NUM_THREADS=1 while runs go (a
   probe without it ran ~100× slow and stalled 45 min).
 - 15:10 Queued removal batch 3 launched: eccentricities ×3 (`--ecc-scale 3 --nested`, seeds 1–4), on the new step.
+- 20:55 Swap watchdog paused the ecc ×3 batch losslessly (swap free 1 GB, during classifier step-4 work); 21:20
+  resumed (9.3 GB RAM available, no swap traffic: the swap holds stale pages), watchdog re-armed at 0.5 GB.
