@@ -1,0 +1,31 @@
+[roll, no re-encode] accuracy % (mean over 10 seeds), 16 x 16 shifts: at (0, 0) | mean over all shifts | mean over shifts = 0 mod 8 | mean over the others | min - max
+[roll, no re-encode] step-3 network (a)+(b)   real stars:  76.4 |  52.1 |  67.6 |  51.9 |  15.3- 83.7
+[roll, no re-encode] step-1 full model        real stars:  79.6 |  53.9 |  66.1 |  53.7 |  30.8- 82.2
+[roll, no re-encode] step-3 network (a)+(b)   sim stars :  96.6 |  66.8 |  88.8 |  66.4 |  14.3- 97.0
+[roll, no re-encode] step-1 full model        sim stars :  98.4 |  68.2 |  83.9 |  68.0 |  42.3- 98.6
+[roll, no re-encode] step-3 network (a)+(b)   galaxies  :  99.4 |  99.1 |  99.6 |  99.1 |  98.1-100.0
+[roll, no re-encode] step-1 full model        galaxies  :  98.8 |  98.8 |  99.2 |  98.8 |  94.9- 99.8
+[roll, no re-encode] seed std at (0, 0), step-3 network: real stars 3.0, sim stars 0.8, galaxies 0.4
+[linear shift, re-JPEG] accuracy %: (0, 0) re-encoded baseline | mean over (dy, dx) in 0-7 except (0, 0) | min - max; and vs dx at dy = 0, 0-15
+[linear shift, re-JPEG] step-3 network (a)+(b)   real stars:  76.8 |  76.8 |  62.0- 83.9; dx: 77 77 79 81 81 80 78 74 70 66 68 67 62 52 42 31
+[linear shift, re-JPEG] step-1 full model        real stars:  79.8 |  76.1 |  60.2- 82.7; dx: 80 80 81 82 82 81 78 75 72 67 63 62 58 52 44 36
+[linear shift, re-JPEG] step-3 network (a)+(b)   sim stars :  96.6 |  93.6 |  81.1- 96.8; dx: 97 97 97 96 97 96 94 92 90 87 83 77 71 59 48 38
+[linear shift, re-JPEG] step-1 full model        sim stars :  98.4 |  91.5 |  75.6- 98.5; dx: 98 98 98 97 97 95 92 89 84 80 76 72 67 61 53 45
+[linear shift, re-JPEG] step-3 network (a)+(b)   galaxies  :  99.4 |  98.9 |  97.8- 99.8; dx: 99 99 99 99 99 98 99 100 100 100 100 99 99 99 99 99
+[linear shift, re-JPEG] step-1 full model        galaxies  :  98.8 |  98.8 |  98.0- 99.4; dx: 99 99 99 99 99 98 99 99 100 100 100 99 99 99 99 99
+[fields] the 112 catalog stars called star, % (mean +/- seed std over 10 seeds), by how the window is cut
+[fields] step-4 windows (centred, re-JPEG'd)       : step-3 network (a)+(b) 44.0 +/- 5.3, step-1 full model 53.1 +/- 6.5
+[fields] centred, no re-JPEG                       : step-3 network (a)+(b) 44.1 +/- 4.2, step-1 full model 52.3 +/- 8.0
+[fields] start snapped to the 8 px grid, re-JPEG'd : step-3 network (a)+(b) 53.5 +/- 5.0, step-1 full model 57.5 +/- 7.6
+[fields] snapped to 8 px, no re-JPEG               : step-3 network (a)+(b) 52.9 +/- 5.1, step-1 full model 56.4 +/- 7.0
+[fields] snapped to the 16 px grid, re-JPEG'd      : step-3 network (a)+(b) 52.0 +/- 6.6, step-1 full model 51.5 +/- 6.7
+[fields] snapped to 16 px, no re-JPEG              : step-3 network (a)+(b) 51.2 +/- 5.9, step-1 full model 50.6 +/- 7.1
+[fields] step-4 windows by phase (window start mod 8 relative to the field JPEG grid), step-3 network, 10-seed-mean P: aligned in both axes 0% (n = 1), aligned in one axis 33% (n = 24), neither 46% (n = 87)
+[correlates] field stars called star vs not (step-3 network): median of each property | Mann-Whitney p; and the step-3 real test stars for comparison
+[correlates] second-moment radius px         : called star     3.30, called galaxy     3.51 | p 0.069 | real test stars     3.90
+[correlates] flux r < 20 px (linear)         : called star  4933.06, called galaxy 14080.06 | p 0.78 | real test stars  3082.77
+[correlates] catalog r                       : called star    19.60, called galaxy    18.15 | p 0.093
+[correlates] ln(i/g) of the core             : called star     0.18, called galaxy     0.66 | p 0.5 | real test stars     0.04
+[correlates] core peak pixel (0-255)         : called star   227.00, called galaxy   239.50 | p 0.62 | real test stars   157.00
+[correlates] distance to field centre px     : called star   100.41, called galaxy    97.50 | p 0.42
+[correlates] detected-source pixels in window: called star   710.00, called galaxy   735.50 | p 0.46 | real test stars   412.50
