@@ -1,0 +1,29 @@
+[train] 5400 composites, 600 validation; class pixel fractions sky 0.8533 galaxy 0.1186 star 0.0204 artifact 0.0076; loss weights [0.19 0.52 1.25 2.04]
+[val] seed 0 (best epoch 19): per-class recall sky 0.977 galaxy 0.959 star 0.947 artifact 0.965; precision sky 0.997 galaxy 0.864 star 0.828 artifact 0.860
+[val] seed 1 (best epoch 19): per-class recall sky 0.977 galaxy 0.966 star 0.960 artifact 0.972; precision sky 0.997 galaxy 0.868 star 0.861 artifact 0.885
+[val] seed 2 (best epoch 19): per-class recall sky 0.978 galaxy 0.962 star 0.951 artifact 0.972; precision sky 0.997 galaxy 0.870 star 0.846 artifact 0.889
+[blend] star pixel recall (all blends pooled) and fraction of blends whose star keeps > 50% of its pixels, vs offset from the galaxy centre; mean +/- std over seeds
+[blend] offset   0 px = 0.00 FWHM: recall 0.474 +/- 0.120, stars found  22.2%
+[blend] offset   2 px = 0.57 FWHM: recall 0.392 +/- 0.100, stars found  23.6%
+[blend] offset   3 px = 0.86 FWHM: recall 0.381 +/- 0.077, stars found  25.3%
+[blend] offset   4 px = 1.14 FWHM: recall 0.379 +/- 0.036, stars found  26.9%
+[blend] offset   5 px = 1.43 FWHM: recall 0.405 +/- 0.019, stars found  30.2%
+[blend] offset   6 px = 1.71 FWHM: recall 0.446 +/- 0.023, stars found  35.6%
+[blend] offset   8 px = 2.29 FWHM: recall 0.552 +/- 0.023, stars found  50.2%
+[blend] offset  10 px = 2.86 FWHM: recall 0.697 +/- 0.039, stars found  70.0%
+[blend] offset  14 px = 4.00 FWHM: recall 0.851 +/- 0.024, stars found  86.7%
+[blend] offset  20 px = 5.71 FWHM: recall 0.896 +/- 0.016, stars found  89.8%
+[blend] offset  28 px = 8.00 FWHM: recall 0.932 +/- 0.024, stars found  92.2%
+[blend] the star is lost (found in < 50% of blends) below an offset of 8.0 px = 2.28 PSF FWHM
+[flux] star flux over the pixels labelled star / injected flux (seed 0), median (16-84%) by offset: (a) star light alone in the mask, (b) blend minus sky in the mask; and the sky-noise error / injected
+[flux] offset   0 px: (a) 0.000 (0.00-0.90), (b) 0.000 (0.00-1.70), noise 0.000
+[flux] offset   2 px: (a) 0.000 (0.00-0.87), (b) 0.000 (0.00-1.45), noise 0.000
+[flux] offset   3 px: (a) 0.000 (0.00-0.85), (b) 0.000 (0.00-1.32), noise 0.000
+[flux] offset   4 px: (a) 0.000 (0.00-0.81), (b) 0.000 (0.00-1.17), noise 0.000
+[flux] offset   5 px: (a) 0.000 (0.00-0.77), (b) 0.023 (0.00-1.10), noise 0.000
+[flux] offset   6 px: (a) 0.000 (0.00-0.82), (b) 0.017 (0.00-1.07), noise 0.000
+[flux] offset   8 px: (a) 0.326 (0.00-0.87), (b) 0.472 (0.00-1.02), noise 0.001
+[flux] offset  10 px: (a) 0.756 (0.00-0.91), (b) 0.917 (0.01-1.05), noise 0.001
+[flux] offset  14 px: (a) 0.891 (0.51-0.94), (b) 0.986 (0.59-1.08), noise 0.002
+[flux] offset  20 px: (a) 0.920 (0.79-0.95), (b) 0.981 (0.88-1.06), noise 0.002
+[flux] offset  28 px: (a) 0.927 (0.83-0.95), (b) 0.959 (0.88-1.02), noise 0.002

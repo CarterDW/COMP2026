@@ -1,0 +1,15 @@
+[detect] 1859 detections in 300 fields; matched to a catalog star 112, galaxy 217, other catalog type 0, no catalog object within 3 px 1246 (central Galaxy Zoo galaxies excluded: 284)
+[classify] catalog objects called correctly, % (10-seed-mean P; in brackets: mean +/- std of the single-seed rates), before (step-1 full model) -> after (step-3 network, fixes (a)+(b))
+[classify] catalog stars    r 14-18 (n =  41):  31.7 (35.4 +/- 7.8) ->  29.3 (34.1 +/- 4.5)
+[classify] catalog stars    r 18-19 (n =  21):  61.9 (57.1 +/- 7.8) ->  52.4 (48.1 +/- 8.8)
+[classify] catalog stars    r 19-20 (n =  20):  75.0 (68.5 +/- 10.6) ->  55.0 (52.0 +/- 7.5)
+[classify] catalog stars    r 20-21 (n =  30):  63.3 (64.3 +/- 7.0) ->  46.7 (49.3 +/- 7.2)
+[classify] catalog galaxies r 14-18 (n =  16): 100.0 (100.0 +/- 0.0) -> 100.0 (100.0 +/- 0.0)
+[classify] catalog galaxies r 18-19 (n =  24): 100.0 (98.3 +/- 2.2) -> 100.0 (98.8 +/- 2.0)
+[classify] catalog galaxies r 19-20 (n =  49): 100.0 (98.0 +/- 1.7) -> 100.0 (100.0 +/- 0.0)
+[classify] catalog galaxies r 20-21 (n = 128):  95.3 (94.1 +/- 1.1) -> 100.0 (99.9 +/- 0.2)
+[neighbor] catalog stars 15-45 px from the field centre (the Galaxy Zoo galaxy; < ~60 px puts it inside the 120 px window), n = 6: called star before 67%, after 67%
+[neighbor] catalog stars 45-75 px from the field centre (the Galaxy Zoo galaxy; < ~60 px puts it inside the 120 px window), n = 24: called star before 58%, after 42%
+[neighbor] catalog stars 75-200 px from the field centre (the Galaxy Zoo galaxy; < ~60 px puts it inside the 120 px window), n = 82: called star before 51%, after 41%
+[neither] before: the 1246 detections with no catalog object are called star 23%, galaxy 77% (a two-class network has no 'neither'); central Galaxy Zoo galaxies called galaxy 100%
+[neither] after : the 1246 detections with no catalog object are called star 5%, galaxy 95% (a two-class network has no 'neither'); central Galaxy Zoo galaxies called galaxy 100%
