@@ -1,0 +1,15 @@
+[query] SELECT TOP 900 objID, ra, dec, psfMag_g, psfMag_r, psfMag_i FROM Star WHERE ra BETWEEN RA AND RA+2 AND dec BETWEEN DEC AND DEC+2 AND clean = 1 AND psfMag_r BETWEEN 17 AND 21
+[query] box ra 150-152, dec 20-22 (b = +51 deg): 900 stars
+[query] box ra 180-182, dec 30-32 (b = +79 deg): 900 stars
+[query] box ra 200-202, dec 10-12 (b = +72 deg): 900 stars
+[query] box ra 230-232, dec 40-42 (b = +56 deg): 900 stars
+[query] box ra 130-132, dec 40-42 (b = +38 deg): 900 stars
+[query] box ra 20-22, dec 0-2 (b = -61 deg): 900 stars
+[pull] 5400 stars pulled; 1 within 3" of a spectroscopic star or a step-7a catalog object removed (excluded positions: 6758); 5399 kept; r median 19.62
+[g-i] distribution (mag): 5%: 0.33, 25%: 0.68, 50%: 1.66, 75%: 2.41, 95%: 2.87; g-i > 2.0 (M dwarfs, roughly M0 and later): 40.6%; > 2.5: 20.6%
+[g-i] spectroscopic stars (step 3's star sample, all 3000) for comparison: median 0.77, > 2.0: 16.1%
+[color] rendered core ln(i/g): median | 5-95% | share in the field 25-75% range (0.08 to 1.20) | share redder than 1.20
+[color] pulled SDSS stars, rendered       :   0.64 |  -0.16 to   1.51 |  49.9% |  22.9%
+[color] current sim stars (training set)  :  -0.36 |  -0.92 to   0.68 |  25.2% |   0.1%
+[color] field stars, faded                :   0.58 |  -0.19 to   1.60 |  50.0% |  25.0%
+[color] real test stars (spectroscopic)   :   0.04 |  -0.65 to   1.41 |  38.0% |   7.2%
