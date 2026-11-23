@@ -30,7 +30,8 @@ Q, v, m, R, alive, comp, rc = (np.array(c[k]) for k in ("Q", "v", "m", "R", "ali
 t0, n_log0 = float(c["t"]), int(c["n_log"])
 M_star = float(np.load(HERE.parent / "rung5_planet_formation" / "handoff.npz")["M_star"])
 mu = G * M_star
-dt = 0.7**1.5 / np.sqrt(M_star) / 15
+DT_DIV = int(os.environ.get("TRACE_DT_DIV", 1))           # diagnostic: dt / DT_DIV (truncation-error test)
+dt = 0.7**1.5 / np.sqrt(M_star) / 15 / DT_DIV
 n = len(m)
 n_emb = n - 1 - N_PL - N_SPARE
 big = np.zeros(n, bool)
@@ -83,6 +84,7 @@ for k in range(n_steps):
 rows = np.array(rows)
 name = CKPT.stem.replace("_checkpoint", "")
 name += "" if STEP == "default" else "_" + STEP
+name += "" if DT_DIV == 1 else f"_dt{DT_DIV}"
 np.savez(HERE / "data" / "check" / f"trace_{name}.npz", rows=rows, n_emb=n_emb, giant=giant)
 
 dB = np.diff(rows[:, 1])
