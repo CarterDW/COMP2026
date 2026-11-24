@@ -9,3 +9,12 @@ notes/*.out
 .claude/
 notebooks/data/
 notebooks/GalaxyZoo/
+
+# Python and test caches, anywhere
+__pycache__/
+*.pyc
+.pytest_cache/
+# PySR scratch output from running the notebooks
+notebooks/outputs/
+# one-off copy of run_rung6c.py for the 2026-11-20 overnight check run; kept locally, not tracked
+agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/_check_run.py
