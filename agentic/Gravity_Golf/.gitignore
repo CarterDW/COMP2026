@@ -1,3 +1,6 @@
 __pycache__/
 results/*.npz
 results/*.out
+results/step3_ckpt/
+results/*.tmp.png
+results/step3_live.png
