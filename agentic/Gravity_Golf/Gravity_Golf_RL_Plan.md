@@ -25,12 +25,15 @@ The policy gets one. Where does it land on the curve of success rate against
 simulations per course, and how much does a small fuel budget for steering in flight
 add?
 
-**A second, physics question.** The set of launches that sink is bounded by a
-**fractal** wherever the ball can scatter chaotically between planets (chaotic
-scattering; Bleher, Grebogi & Ott 1990). A stochastic policy is penalized for aiming at
-a thin fractal sliver, because its own noise knocks it off. **Prediction:** the trained
-policy prefers wide, robust basins over the thin slivers an optimizer is happy with.
-Step 3 tests this by plotting the policy's shots on the step-1 landscape.
+**A second, physics question.** With long enough flights, the set of launches that sink
+is bounded by a **fractal**, because slow balls scatter chaotically between planets
+(chaotic scattering; Bleher, Grebogi & Ott 1990). Step 1b measured this: at T_max = 20
+the boundary has dimension ≈ 1.6 and flights decay exponentially, while at T_max = 4
+the timer cuts the chaos off and the boundary is smooth. A stochastic policy is
+penalized for aiming at a thin sliver, because its own noise knocks it off.
+**Prediction:** the trained policy prefers wide, robust basins over the thin slivers an
+optimizer is happy with. Step 3 tests this by plotting the policy's shots on the
+landscape.
 
 The headline figure (step 6) has success rate on the y-axis and simulations per course
 on the x-axis (log scale). It shows random shots, CMA-ES at several budgets, the
@@ -56,6 +59,27 @@ slivers, and crash zones.
 Every run here takes minutes, so nothing needs an overnight slot. The longest is the
 step-5 PPO run, about 30 min.
 
+## Changes after steps 0–1 (2026-11-24)
+
+- **The game's flight limit is T_max = 20.** Step 1b showed that T_max = 4 hides the
+  chaos (smooth boundaries, α = 1), while T_max = 20 gives a fractal boundary
+  (α ≈ 0.36) with exponential survival. Steps 0–1 were run at T_max = 4, and their
+  scripts pin it.
+- **Two tiers.** Every step from 2 on runs a **tier 1** first: T_max = 4, a smooth
+  landscape and 5× cheaper simulations, for quick results. Then it runs **tier 2**: T_max = 20,
+  the full chaotic game, where the physics questions are answered. Tier-1 policies
+  start tier-2 training.
+- **Speed.** `integrate_graph` captures 200 leapfrog steps as one CUDA graph and
+  replays it. Its output is bitwise identical to the eager integrator, and it is 7× faster
+  for batches up to 65k shots (`speed_check.py`). Throughput peaks at ~65k shots per
+  call (`golf.BATCH`): ~140k shots/s in float32 and ~95k in float64 at T_max = 20,
+  measured with another job on the GPU. Everything stays on the GPU: course
+  generation, simulation, policy and optimizer, with no CPU round trips.
+- **The game should look good.** Every picture of a course (trajectory strips, GIFs,
+  any playable version) uses `render.py`. It draws a starfield, shaded planets with
+  atmospheres, faint potential contours, a glowing hole and comet-trail balls. Science
+  plots (landscapes, learning curves) stay plain and readable.
+
 ## Conventions
 
 - **Units:** G = 1. Course box [−1.2, 1.2]². Tee at (−0.8, 0). The hole is at x = 0.8
@@ -66,7 +90,8 @@ step-5 PPO run, about 30 min.
   and the same surface dynamical time √(R³/GM) ≈ 0.046. For scale: a ball at v = 1
   passing M = 0.1 at impact parameter b = 0.2 is deflected by 2 arctan(GM/bv²) ≈ 53°.
 - **Integrator:** kick–drift–kick leapfrog with a fixed step dt = 2×10⁻³ (about 23 steps
-  per surface dynamical time) and T_max = 4, so 2000 steps per shot. The ball is a test
+  per surface dynamical time). T_max = 20 (10,000 steps) for the game, or 4 (2000
+  steps) for tier 1. The ball is a test
   particle in a static potential, so the leapfrog is symplectic and the energy
   E = v²/2 − Σ GM_i/|x − X_i| is conserved up to O(dt²). There is no softening: the
   crash radius R keeps the ball away from the singularity. The Wisdom–Holman code from
@@ -75,9 +100,11 @@ step-5 PPO run, about 30 min.
 - **Outcomes:** sunk, crashed, out (left the box), or timed out. Each step moves the
   ball ~0.004 at v = 2, much less than r_h, so the ball can't jump over the hole
   between steps. Check this anyway in step 0 by comparing sink calls at dt and dt/2.
-- **Precision:** batched simulation in torch on the GPU (RTX 4090 laptop) in float32.
-  Float64 is about 64× slower on that card. Step 0 measures how often float32 and
-  float64 disagree on the outcome. Disagreements should sit on the fractal boundaries.
+- **Precision:** batched simulation in torch on the GPU (RTX 4090 laptop). At batches of
+  ≲65k shots, float64 costs only ~1.5× float32 (the work is launch-bound, not
+  arithmetic-bound), so use float64 for measurements and float32 for training. At
+  T_max = 20, float32 and float64 will disagree on chaotic shots. That's a real
+  property of the game, so report the disagreement rate.
 - **Course generator:** N planets placed uniformly in the box. Each is kept at least
   0.25 from the tee and the hole, and planets don't overlap. **Hard** courses also
   require at least one planet within 0.15 of the straight tee–hole line, so the
@@ -91,7 +118,7 @@ step-5 PPO run, about 30 min.
   gets an extra −0.25. Using the closest approach rewards near misses without teaching
   the agent to park in orbit next to the hole, which is what "final distance" would
   reward.
-- **Code:** `04_Mechanics_and_Electrostatics/gravity_golf/`. `golf.py` holds the course
+- **Code:** `agentic/Gravity_Golf/` (this folder). `golf.py` holds the course
   generator, the batched integrator, outcomes and rewards. There is one `stepN.py` per
   step, and outputs go in `results/`.
 - **Environment:** the HaloPipeline env. Torch 2.14 with CUDA is already installed. Step
@@ -158,13 +185,16 @@ seconds on the GPU.
 *About 40 min.*
 
 ### 2. Baselines on held-out courses
-Run every baseline on the test set (N = 0…4 here).
+Run every baseline on the test set (N = 0…4 here), first for tier 1 (T_max = 4), then
+for tier 2 (T_max = 20). Tier 1's plots come in a few minutes.
 - **Straight shot:** θ aimed at the hole, v₀ = 1.5.
 - **Random:** a uniform (θ, v₀).
 - **CMA-ES** (`cma`) from a random start, with budgets of 30, 100, 300, 1000 and 3000
   simulations per course.
-- **Exhaustive:** the 512² grid plus a Nelder–Mead polish of the 10 best points. This
-  is the ceiling: the fraction of courses that can be solved at all.
+- **Exhaustive:** a 128² grid plus a Nelder–Mead polish of the 10 best points, about
+  16k shots per course (41M shots for tier 2, ~6 min). This is the ceiling: the fraction
+  of courses that can be solved at all. In tier 2 it's a lower bound, because a 128²
+  grid can step over fractal slivers.
 
 *Plots:*
 1. Success rate vs N for each baseline.

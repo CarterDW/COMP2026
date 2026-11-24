@@ -1,0 +1,52 @@
+landscapes: 3 x 512^2 shots in 4.0 s
+
+=== Check 1: no planets, the straight-shot band ===
+half-width at v0 = 2: measured 0.025002 rad, predicted arcsin(r_h/D) = 0.025003 rad (diff -1.0e-07; one grid step is 5e-06)
+minimum speed at theta = 0: measured 0.39000, predicted (D - r_h)/T_max = 0.39000
+check: PASS
+
+=== Check 2: one planet at high v0, Kepler-asymptote model ===
+v0 = 2.0: band at  -10.491 deg (sim) vs  -10.486 deg (model); offset -0.004 deg, width 1.550 (sim) / 1.552 (model)
+v0 = 2.0: band at  +11.922 deg (sim) vs  +11.920 deg (model); offset +0.003 deg, width 1.364 (sim) / 1.368 (model)
+v0 = 2.5: band at   -8.249 deg (sim) vs   -8.248 deg (model); offset -0.001 deg, width 1.561 (sim) / 1.565 (model)
+v0 = 2.5: band at   +9.682 deg (sim) vs   +9.681 deg (model); offset +0.001 deg, width 1.332 (sim) / 1.335 (model)
+v0 = 3.0: band at   -6.766 deg (sim) vs   -6.766 deg (model); offset +0.000 deg, width 1.576 (sim) / 1.582 (model)
+v0 = 3.0: band at   +8.197 deg (sim) vs   +8.199 deg (model); offset -0.001 deg, width 1.303 (sim) / 1.306 (model)
+check (every offset < half the band width): PASS
+
+=== Difficulty: fraction of the (theta, v0) grid ===
+1 planet: sunk 0.83%, crash 5.0%, out 89.2%, timeout 5.0%
+2 planets: sunk 0.84%, crash 8.4%, out 85.4%, timeout 5.4%
+4 planets: sunk 0.87%, crash 19.0%, out 74.7%, timeout 5.5%
+
+=== Zooms ===
+1 planet, zoom x100: theta 37.22344..40.82344 deg, v0 0.600270..0.627270; outcomes present: ['out', 'sunk']
+1 planet, zoom x10000: theta 39.83161..39.86761 deg, v0 0.601585..0.601855; outcomes present: ['out', 'sunk']
+4 planets, zoom x100: theta -64.72969..-61.12969 deg, v0 0.415699..0.442699; outcomes present: ['crash', 'sunk', 'timeout']
+4 planets, zoom x10000: theta -62.26917..-62.23317 deg, v0 0.428563..0.428833; outcomes present: ['sunk', 'timeout']
+
+=== Check 3: uncertainty exponent ===
+1 planet, full box: 14,000,000 shots in 36 s
+1 planet, slow strip v0 < 0.6: 28,000,000 shots in 75 s
+2 planets, full box: 14,000,000 shots in 48 s
+2 planets, slow strip v0 < 0.6: 28,000,000 shots in 100 s
+4 planets, full box: 14,000,000 shots in 82 s
+4 planets, slow strip v0 < 0.6: 28,000,000 shots in 167 s
+1 planet, full box: alpha (fit over eps <= 1e-4 with >= 30 pairs) = 1.060
+   counts:       1e-08:0, 3e-08:0, 1e-07:0, 3e-07:0, 1e-06:2, 3e-06:7, 1e-05:37, 3e-05:130, 1e-04:425, 3e-04:1461, 1e-03:4538, 3e-03:14520, 1e-02:33850
+   local slopes: 2e-05:1.09, 6e-05:1.03, 2e-04:1.07, 6e-04:0.98, 2e-03:1.01, 6e-03:0.74
+1 planet, slow strip v0 < 0.6: alpha (fit over eps <= 1e-4 with >= 30 pairs) = 0.988
+   counts:       1e-08:0, 3e-08:1, 1e-07:4, 3e-07:10, 1e-06:22, 3e-06:65, 1e-05:199, 3e-05:626, 1e-04:1967, 3e-04:6157, 1e-03:19260, 3e-03:60874, 1e-02:174082
+   local slopes: 6e-06:0.97, 2e-05:1.00, 6e-05:0.99, 2e-04:0.99, 6e-04:0.99, 2e-03:1.00, 6e-03:0.91
+2 planets, full box: alpha (fit over eps <= 1e-4 with >= 30 pairs) = 0.929
+   counts:       1e-08:0, 3e-08:0, 1e-07:3, 3e-07:4, 1e-06:11, 3e-06:34, 1e-05:88, 3e-05:252, 1e-04:845, 3e-04:2666, 1e-03:8097, 3e-03:24140, 1e-02:55688
+   local slopes: 6e-06:0.83, 2e-05:0.91, 6e-05:1.05, 2e-04:1.00, 6e-04:0.96, 2e-03:0.95, 6e-03:0.73
+2 planets, slow strip v0 < 0.6: alpha (fit over eps <= 1e-4 with >= 30 pairs) = 0.974
+   counts:       1e-08:0, 3e-08:1, 1e-07:6, 3e-07:13, 1e-06:47, 3e-06:150, 1e-05:432, 3e-05:1351, 1e-04:4253, 3e-04:13514, 1e-03:42298, 3e-03:120359, 1e-02:302711
+   local slopes: 2e-06:1.01, 6e-06:0.92, 2e-05:0.99, 6e-05:1.00, 2e-04:1.00, 6e-04:0.99, 2e-03:0.91, 6e-03:0.80
+4 planets, full box: alpha (fit over eps <= 1e-4 with >= 30 pairs) = 0.932
+   counts:       1e-08:0, 3e-08:0, 1e-07:2, 3e-07:6, 1e-06:17, 3e-06:69, 1e-05:190, 3e-05:554, 1e-04:1724, 3e-04:5375, 1e-03:16160, 3e-03:43024, 1e-02:97808
+   local slopes: 6e-06:0.88, 2e-05:0.93, 6e-05:0.99, 2e-04:0.99, 6e-04:0.96, 2e-03:0.85, 6e-03:0.71
+4 planets, slow strip v0 < 0.6: alpha (fit over eps <= 1e-4 with >= 30 pairs) = 0.990
+   counts:       1e-08:1, 3e-08:3, 1e-07:11, 3e-07:35, 1e-06:117, 3e-06:375, 1e-05:1110, 3e-05:3469, 1e-04:10729, 3e-04:32995, 1e-03:97749, 3e-03:237300, 1e-02:498741
+   local slopes: 6e-07:1.05, 2e-06:1.01, 6e-06:0.94, 2e-05:0.99, 6e-05:0.98, 2e-04:0.98, 6e-04:0.94, 2e-03:0.77, 6e-03:0.65

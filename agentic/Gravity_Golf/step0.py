@@ -12,7 +12,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle
+import functools
 import golf as g
+
+# steps 0-1 were run with the original flight limit T_max = 4 (the game now uses 20)
+g.T_MAX = 4.0
+g.simulate = functools.partial(g.simulate, t_max=g.T_MAX)
 
 OUT = "results/"
 DEV = "cuda"

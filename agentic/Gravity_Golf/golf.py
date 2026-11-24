@@ -25,7 +25,9 @@ CLEAR = 0.25                 # planet centers at least this far from tee and hol
 GAP = 0.02                   # minimum surface-to-surface gap between planets
 HARD_DIST = 0.15             # hard course: a planet within this of the tee-hole line
 DT = 2e-3
-T_MAX = 4.0
+T_MAX = 20.0                 # the game's flight limit (tier 2); steps 0-1 ran at 4.0, see their logs
+T_MAX_TIER1 = 4.0           # quick tier: smooth landscape, 5x cheaper
+BATCH = 65536               # best throughput per call on the RTX 4090 laptop GPU (speed_check.py)
 PAD_POS = 100.0              # where zero-mass padding planets live
 
 SUNK, CRASH, OUT, TIMEOUT = 1, 2, 3, 0
@@ -178,9 +180,79 @@ def integrate(P, M, R, x0, v0, dt=DT, n_steps=None, t_max=T_MAX, hole=None,
     return res
 
 
+@torch.no_grad()
+def integrate_graph(P, M, R, x0, v0, hole, dt=DT, n_steps=None, t_max=T_MAX, r_hole=R_HOLE,
+                    box=BOX, chunk=200):
+    """Same physics and event rule as integrate(), but `chunk` steps at a time are captured once as a
+    CUDA graph and replayed, which removes the per-kernel launch overhead (~0.6 ms per step eager).
+    No trajectory or energy recording. Needs a hole; box may be None."""
+    n = x0.shape[0]
+    dev = x0.device
+    if n_steps is None:
+        n_steps = int(round(t_max / dt))
+    x, v = x0.clone(), v0.clone()
+    a, _ = _acc(x, P, M)
+    alive = torch.ones(n, dtype=torch.bool, device=dev)
+    outcome = torch.zeros(n, dtype=torch.int8, device=dev)
+    ev_step = torch.full((n,), n_steps, dtype=torch.int32, device=dev)
+    step = torch.zeros((), dtype=torch.int32, device=dev)
+    dmin = (x - hole).norm(dim=1)
+    k_crash, k_sunk, k_out = (torch.tensor(k, dtype=torch.int8, device=dev) for k in (CRASH, SUNK, OUT))
+
+    def one():
+        vh = v + 0.5 * dt * a
+        xn = x + dt * vh
+        an, rn = _acc(xn, P, M)
+        vn = vh + 0.5 * dt * an
+        am = alive[:, None]
+        x.copy_(torch.where(am, xn, x))
+        v.copy_(torch.where(am, vn, v))
+        a.copy_(torch.where(am, an, a))
+        step.add_(1)
+        crash = alive & (rn < R).any(1)
+        dh = (x - hole).norm(dim=1)
+        dmin.copy_(torch.where(alive, torch.minimum(dmin, dh), dmin))
+        sunk = alive & ~crash & (dh < r_hole)
+        ev = crash | sunk
+        if box is not None:
+            out = alive & ~ev & (x.abs().amax(1) > box)
+            ev = ev | out
+        oc = torch.where(crash, k_crash, torch.where(sunk, k_sunk, k_out))
+        outcome.copy_(torch.where(ev, oc, outcome))
+        ev_step.copy_(torch.where(ev, step, ev_step))
+        alive.copy_(alive & ~ev)
+
+    # warm-up steps (real steps) on a side stream, as CUDA-graph capture requires
+    done = min(3, n_steps)
+    side = torch.cuda.Stream(device=dev)
+    side.wait_stream(torch.cuda.current_stream(dev))
+    with torch.cuda.stream(side):
+        for _ in range(done):
+            one()
+    torch.cuda.current_stream(dev).wait_stream(side)
+    if n_steps - done >= chunk:
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph):            # records, does not execute
+            for _ in range(chunk):
+                one()
+        while n_steps - done >= chunk:
+            graph.replay()
+            done += chunk
+            if not bool(alive.any()):
+                done = n_steps
+                break
+        del graph
+    if done < n_steps and bool(alive.any()):
+        for _ in range(n_steps - done):
+            one()
+    t_event = (ev_step.double() * dt).to(x.dtype)
+    return dict(outcome=outcome, t_event=t_event, x=x, v=v, dmin=dmin)
+
+
 def simulate(courses, theta, v0, dt=DT, t_max=T_MAX, device="cuda", dtype=torch.float32,
-             record_every=0, energy=False):
-    """Launch one shot per course from the tee. theta, v0: arrays of length n."""
+             record_every=0, energy=False, box=BOX, graph=True):
+    """Launch one shot per course from the tee. theta, v0: arrays of length n.
+    Uses the CUDA-graph integrator unless recording is requested (or graph=False)."""
     th = _t(theta, device, dtype)
     sp = _t(v0, device, dtype)
     n = th.shape[0]
@@ -192,7 +264,9 @@ def simulate(courses, theta, v0, dt=DT, t_max=T_MAX, device="cuda", dtype=torch.
         P, M, R, H = (z.expand(n, *z.shape[1:]) for z in (P, M, R, H))
     x0 = _t(TEE, device, dtype).expand(n, 2).clone()
     vv = torch.stack([sp * torch.cos(th), sp * torch.sin(th)], 1)
-    return integrate(P, M, R, x0, vv, dt=dt, t_max=t_max, hole=H, box=BOX,
+    if graph and not record_every and not energy and str(device).startswith("cuda"):
+        return integrate_graph(P, M, R, x0, vv, H, dt=dt, t_max=t_max, box=box)
+    return integrate(P, M, R, x0, vv, dt=dt, t_max=t_max, hole=H, box=box,
                      record_every=record_every, energy=energy)
 
 
