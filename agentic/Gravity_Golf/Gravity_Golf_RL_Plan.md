@@ -296,10 +296,20 @@ it, about 50 lines.
 - Fix for the next run: a floor on the spread, σ ≥ 0.01 rad in θ and 0.01 in log v₀
   (`--sig_min`), so the policy keeps exploring and can recover from a bad update. Not
   yet trained with.
-- Open question: is the ~50% plateau the optimizer, or a property of the task? Many
-  courses have several separate routes, and a smooth network blends them into misses.
-  Tier 1 has no chaos (step 1: smooth boundaries), so chaos isn't the cause here.
-  Check it with 3 seeds of the floored run and a wider/deeper network.
+- The "50%" training sink rate is inflated by empty courses (always sunk). On courses
+  with planets, `ppo_b1` sinks only ~27%. Its milestone strip shows why: from ⅓ of the way
+  on, every shot is fast and nearly straight, at most grazing the blocker. It's a local
+  optimum it never leaves.
+- **Plateau test (spread floor on):** small 2×256 networks, seeds 0 and 1, stay at ~28% on
+  1–2-planet courses. Seed 2 escaped to 64% by update 750 (paused). The **wide 3×512
+  network** (seed 0) reaches **85%** on unseen 1–2-planet courses (1 planet 95%, 2 planets
+  74%) with one shot, edging past CMA-ES at 100 shots (83%), and was still rising at 2000
+  updates. Its strip shows precise bends around the blocker into the hole, but no long
+  relay loops yet. So the plateau is a trap that some runs escape, not a limit of the
+  task. Tier 1 has no chaos (step 1), so chaos isn't the cause.
+- Still to do: wide-network seeds 1 and 2, and resume small seeds 1 and 2, to see whether
+  width makes escaping reliable (queued for an overnight run). 3–4-planet courses stay
+  ~8% for every run: the fixed-slot network never used slots 3–4, which step 4's Deep Sets fixes.
 
 *About 60 min.*
 

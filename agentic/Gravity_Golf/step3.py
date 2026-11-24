@@ -36,6 +36,8 @@ ap.add_argument("--lr_end", type=float, default=0.1, help="final LR as a fractio
 ap.add_argument("--epochs", type=int, default=4, help="passes over each batch (1 = plain REINFORCE)")
 ap.add_argument("--minibatch", type=int, default=1024)
 ap.add_argument("--clip", type=float, default=0.2, help="PPO ratio clip (huge = no clipping)")
+ap.add_argument("--width", type=int, default=256, help="hidden units per layer")
+ap.add_argument("--depth", type=int, default=2, help="hidden layers (policy and value nets)")
 ap.add_argument("--sig_min", type=float, nargs=2, default=[0.01, 0.01],
                 help="floor on the policy's spread in (theta [rad], log v0); 0 0 = no floor (runs before 2026-11-24 13:00)")
 ap.add_argument("--seed", type=int, default=0)
@@ -75,15 +77,16 @@ def observe(c):
 
 
 class Policy(nn.Module):
-    def __init__(self, d_in=2 + 5 * K, h=256, sig_min=(0.0, 0.0)):
+    def __init__(self, d_in=2 + 5 * K, h=256, sig_min=(0.0, 0.0), depth=2):
         super().__init__()
         # the spread can't shrink below sig_min, so the policy keeps exploring (not saved in checkpoints;
         # runs record it in their args)
         self.register_buffer("sig_min", torch.tensor(sig_min, dtype=torch.float32), persistent=False)
-        self.body = nn.Sequential(nn.Linear(d_in, h), nn.Tanh(), nn.Linear(h, h), nn.Tanh())
+        mlp = lambda: [m for i in range(depth) for m in (nn.Linear(d_in if i == 0 else h, h), nn.Tanh())]
+        self.body = nn.Sequential(*mlp())
         self.mu = nn.Linear(h, 2)
         self.log_sig = nn.Linear(h, 2)
-        self.value = nn.Sequential(nn.Linear(d_in, h), nn.Tanh(), nn.Linear(h, h), nn.Tanh(), nn.Linear(h, 1))
+        self.value = nn.Sequential(*mlp(), nn.Linear(h, 1))
         nn.init.zeros_(self.mu.weight); nn.init.zeros_(self.mu.bias)
         nn.init.zeros_(self.log_sig.weight)
         with torch.no_grad():
@@ -186,10 +189,10 @@ def baselines():
     if not os.path.exists(p):
         return {}
     o = np.load(p)
-    m = np.isin(o["N"], TRAIN_NS)
-    return {"one random shot, 0–2 planets": 100 * o["grid_frac"][m].mean(),
-            "CMA-ES 30 shots, 0–2 planets": 100 * np.mean(o["cma_first"][m] <= 30),
-            "CMA-ES 100 shots, 0–2 planets": 100 * np.mean(o["cma_first"][m] <= 100)}
+    m = np.isin(o["N"], [N for N in TRAIN_NS if N > 0])
+    return {"one random shot, 1–2 planets": 100 * o["grid_frac"][m].mean(),
+            "CMA-ES 30 shots, 1–2 planets": 100 * np.mean(o["cma_first"][m] <= 30),
+            "CMA-ES 100 shots, 1–2 planets": 100 * np.mean(o["cma_first"][m] <= 100)}
 
 
 def draw_live(path=OUT + "step3_live.png", planned=None):
@@ -206,10 +209,10 @@ def draw_live(path=OUT + "step3_live.png", planned=None):
         axs[1].plot(u, 100 * d["sink_rate"], color=col, alpha=0.25, lw=0.8)
         axs[1].plot(u[w - 1:], roll(100 * d["sink_rate"]), color=col, lw=2, label=name)
         e = ~np.isnan(d["test_all"])
-        seen = np.mean([d[f"test_N{N}"] for N in TEST_NS if N in TRAIN_NS], 0)
+        seen = np.mean([d[f"test_N{N}"] for N in TEST_NS if N in TRAIN_NS and N > 0], 0)   # 0 planets is trivial
         new = np.mean([d[f"test_N{N}"] for N in TEST_NS if N not in TRAIN_NS], 0)
         axs[2].plot(u[e], 100 * seen[e], "o-", color=col, lw=2, ms=4, mec="white", mew=0.8,
-                    label=f"{name}: 0–2 planets (trained on)")
+                    label=f"{name}: 1–2 planets (trained on)")
         axs[2].plot(u[e], 100 * new[e], "--", color=col, lw=1.3, alpha=0.85,
                     label=f"{name}: 3–4 planets (never seen)")
     for name, y in baselines().items():
@@ -238,10 +241,20 @@ def draw_live(path=OUT + "step3_live.png", planned=None):
 
 
 # ------------------------------------------------------------------ training
+RESUME_KEEP = ("run", "resume", "figures")        # the only flags a resume takes from the command line
+
+
 def train():
+    if args.resume:                                  # every training setting comes from the checkpoint
+        saved = torch.load(CKPT + f"{args.run}_resume.pt", weights_only=False)["args"]
+        for k, v in saved.items():
+            if k not in RESUME_KEEP:
+                setattr(args, k, v)
+        print("resuming with the run's own settings: " +
+              ", ".join(f"{k}={v}" for k, v in saved.items() if k not in RESUME_KEEP), flush=True)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    pol = Policy(sig_min=tuple(args.sig_min)).to(DEV)
+    pol = Policy(h=args.width, depth=args.depth, sig_min=tuple(args.sig_min)).to(DEV)
     opt = torch.optim.Adam(pol.parameters(), lr=args.lr)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda u: args.lr_end + (1 - args.lr_end) * 0.5 * (1 + math.cos(math.pi * min(u, args.updates) / args.updates)))
@@ -334,8 +347,8 @@ def train():
         if stop_requested_now:
             save_resume(pol, opt, sched, upd + 1, rng, time.time() - t0)
             draw_live(planned=args.updates)
-            print(f"stopped after update {upd}; resume with: python step3.py --run {args.run} "
-                  f"--bonus {args.bonus:g} --resume", flush=True)
+            print(f"stopped after update {upd}; resume with: python step3.py --run {args.run} --resume",
+                  flush=True)
             return
     save_resume(pol, opt, sched, args.updates, rng, time.time() - t0)
     draw_live(planned=args.updates)

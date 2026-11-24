@@ -1,0 +1,20 @@
+=== ppo_b1: 2000 updates, 517 s ===
+test success, deterministic shot (%): N=0: 100.0, N=1: 28.0, N=2: 26.4, N=3: 11.6, N=4: 3.6; all: 33.9; sampled: 34.0
+best eval: 34.5% at update 650
+final sigma_theta 0.0017 rad (0.10 deg), sigma_logv 0.0041; training sink rate (last 50) 51.3%
+check, deterministic >= sampled (within 2 points) at every eval: PASS
+check, N = 0: aim within the hole's half-width on 100.0% of courses (median error 0.220 deg vs half-width 1.422)
+
+=== ppo_b5: 2000 updates, 517 s ===
+test success, deterministic shot (%): N=0: 36.8, N=1: 41.0, N=2: 38.6, N=3: 16.8, N=4: 5.8; all: 27.8; sampled: 27.5
+best eval: 37.5% at update 250
+final sigma_theta 0.0012 rad (0.07 deg), sigma_logv 0.0039; training sink rate (last 50) 37.2%
+check, deterministic >= sampled (within 2 points) at every eval: PASS
+check, N = 0: aim within the hole's half-width on 36.8% of courses (median error 2.525 deg vs half-width 1.422)
+
+=== reinforce_b1: 1349 updates, 196 s ===
+test success, deterministic shot (%): N=0: 0.0, N=1: 7.0, N=2: 8.8, N=3: 10.0, N=4: 4.8; all: 6.1; sampled: 6.2
+best eval: 29.5% at update 500
+final sigma_theta 0.0025 rad (0.14 deg), sigma_logv 0.0353; training sink rate (last 50) 14.1%
+check, deterministic >= sampled (within 2 points) at every eval: FAIL
+

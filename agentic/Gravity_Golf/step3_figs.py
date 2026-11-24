@@ -9,6 +9,7 @@ Log:   results/step3_log.txt
 import sys, os, math, glob
 import numpy as np
 import torch
+ONLY = sys.argv[1:]                         # optional: run names to draw (default: all)
 sys.argv = sys.argv[:1]                     # step3's argparse should see defaults
 import step3 as s3
 import golf as g
@@ -22,6 +23,7 @@ def log(x=""):
 
 s3.draw_live(OUT + "step3_learning.png", planned=s3.args.updates)
 runs = sorted(os.path.basename(p)[:-4] for p in glob.glob(s3.RUNS + "*.csv"))
+runs = [r for r in runs if not ONLY or r in ONLY]
 data = s3.read_runs()
 
 # fixed showcase courses: the first test course with N = 1..4 that the straight shot can't sink
@@ -43,7 +45,8 @@ for run in runs:
     log(f"check, deterministic >= sampled (within 2 points) at every eval: {'PASS' if ok else 'FAIL'}")
 
     ck_args = torch.load(s3.CKPT + f"{run}_000.pt", weights_only=False)["args"] if os.path.exists(s3.CKPT + f"{run}_000.pt") else {}
-    pol = s3.Policy(sig_min=tuple(ck_args.get("sig_min", (0.0, 0.0)))).to(s3.DEV)   # the floor the run trained with
+    pol = s3.Policy(h=ck_args.get("width", 256), depth=ck_args.get("depth", 2),        # the run's own network
+                    sig_min=tuple(ck_args.get("sig_min", (0.0, 0.0)))).to(s3.DEV)       # and spread floor
     final = s3.CKPT + f"{run}_100.pt"
     if os.path.exists(final):
         pol.load_state_dict(torch.load(final, weights_only=False)["model"])
@@ -91,4 +94,4 @@ for run in runs:
     fig.savefig(OUT + f"step3_strip_{run}.png", dpi=85, facecolor=render.SKY_BOT)
     plt.close(fig)
     log("")
-open(OUT + "step3_log.txt", "w").write("\n".join(lines) + "\n")
+open(OUT + ("step3_log.txt" if not ONLY else f"step3_log_{'_'.join(ONLY)}.txt"), "w").write("\n".join(lines) + "\n")
