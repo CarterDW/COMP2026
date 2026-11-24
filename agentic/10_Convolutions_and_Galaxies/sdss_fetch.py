@@ -33,11 +33,11 @@ def sql(q):
     return [dict(zip(head, l.split(","))) for l in lines[2:]]
 
 
-def cutout(ra, dec):
+def cutout(ra, dec, size=SIZE):
     """JPEG bytes, or None where the server answers 404: no imaging at that position
     (just off the survey footprint). Any other error is retried, then raised."""
     url = f"{BASE}/ImgCutout/getjpeg?" + urllib.parse.urlencode(
-        {"ra": ra, "dec": dec, "scale": f"{SCALE:.2f}", "width": SIZE, "height": SIZE})
+        {"ra": ra, "dec": dec, "scale": f"{SCALE:.2f}", "width": size, "height": size})
     for attempt in range(3):
         try:
             return urllib.request.urlopen(url, timeout=60).read()
@@ -50,14 +50,14 @@ def cutout(ra, dec):
     raise RuntimeError(f"cutout failed 3 times at {ra}, {dec}")
 
 
-def fetch_all(rows, folder):
+def fetch_all(rows, folder, size=SIZE):
     folder.mkdir(parents=True, exist_ok=True)
 
     def one(r):
         path = folder / f"{r['name']}.jpg"
         if path.exists():
             return True
-        jpg = cutout(r["ra"], r["dec"])
+        jpg = cutout(r["ra"], r["dec"], size)
         time.sleep(0.05)
         if jpg is None:
             return False
@@ -230,8 +230,41 @@ def galaxy_photometry():
     print(f"galaxy photometry: {len(rows)} rows for {len(ids)} galaxies")
 
 
+FIELD = 360                                          # px; 72" at 0.20"/px
+
+
+def field_rows(n=300, seed=0):
+    """Large cutouts centred on random Galaxy Zoo galaxies (DR16 positions)."""
+    gal = list(csv.DictReader(open(OUT / "galaxies" / "index.csv")))
+    pick = np.random.default_rng(seed).choice(len(gal), n, replace=False)
+    return [{"name": f"field_{k:03d}", "ra": gal[i]["ra"], "dec": gal[i]["dec"]} for k, i in enumerate(pick)]
+
+
+def field_catalog(rows, rmax=21.0):
+    """SDSS objects (r < rmax) inside each field, with the photometric star/galaxy type."""
+    half = (FIELD / 2 + 10) * SCALE / 3600                 # degrees, a 10 px margin
+    out = []
+    for r in rows:
+        ra, dec = float(r["ra"]), float(r["dec"])
+        dra = half / np.cos(np.deg2rad(dec))
+        got = sql(f"select objid, ra, dec, type, psfMag_r, modelMag_r from PhotoObj "
+                  f"where ra between {ra - dra} and {ra + dra} and dec between {dec - half} and {dec + half} "
+                  f"and mode = 1 and modelMag_r < {rmax}")
+        out += [{"field": r["name"], **g} for g in got]
+        time.sleep(0.05)
+    with open(OUT / "fields" / "catalog.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(out[0]))
+        w.writeheader()
+        w.writerows(out)
+    print(f"field catalog: {len(out)} objects in {len(rows)} fields")
+
+
 if __name__ == "__main__":
     what = sys.argv[1:] or ["stars", "sky"]
+    if "fields" in what:
+        rows = field_rows()
+        fetch_all(rows, OUT / "fields", size=FIELD)
+        field_catalog(list(csv.DictReader(open(OUT / "fields" / "index.csv"))))
     if "photometry" in what:
         galaxy_photometry()
     if "quasars" in what:

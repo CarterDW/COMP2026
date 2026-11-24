@@ -91,8 +91,9 @@ def features(net, x, batch=500):
     return f.numpy(), logits.numpy()
 
 
-def fit_and_score(X_tr, y_tr, n_cls, X_eval, seed=0):
-    """Train an n_cls classifier; return OOD scores and predicted class for each eval set."""
+def fit_and_score(X_tr, y_tr, n_cls, X_eval, seed=0, save=None):
+    """Train an n_cls classifier; return OOD scores and predicted class for each eval set.
+    save: a path to store the network and its input normalization (used by step 7)."""
     x_tr, m, s = s3.tensor(X_tr)
     torch.manual_seed(seed)
     net = models.cnn(n_out=n_cls)
@@ -104,6 +105,8 @@ def fit_and_score(X_tr, y_tr, n_cls, X_eval, seed=0):
     resid = z_tr - mus[y_tr]
     cov = resid.T @ resid / len(resid)
     prec = np.linalg.inv(cov + 1e-3 * np.trace(cov) / cov.shape[0] * np.eye(cov.shape[0]))
+    if save is not None:
+        torch.save({"state": net.state_dict(), "n_cls": n_cls, "mean": m, "std": s}, save)
     out = {}
     for name, X in X_eval.items():
         f, logits = features(net, s3.tensor(X, m, s)[0])
@@ -152,7 +155,7 @@ if __name__ == "__main__":
         + ", ".join(f"{k} {len(v)}" for k, v in unknown.items()))
 
     # ---- the 5-class model ------------------------------------------------------------------------
-    sc = fit_and_score(X_tr, y_tr, 5, {"val": X_va, "test": X_te, **unknown})
+    sc = fit_and_score(X_tr, y_tr, 5, {"val": X_va, "test": X_te, **unknown}, save=OUT / "step5_classifier.pt")
     acc = np.mean(sc["test"]["pred"] == y_te)
     per = [np.mean(sc["test"]["pred"][y_te == c] == c) for c in range(5)]
     trail_as_empty = np.mean(sc["test"]["pred"][y_te == 3] == 4)

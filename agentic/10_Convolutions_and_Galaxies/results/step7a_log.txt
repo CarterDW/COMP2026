@@ -1,0 +1,11 @@
+[detect] 1859 sources in 300 fields (6.2 per field); 33% match an SDSS catalog object within 3 px (median offset 0.53 px)
+[classify] all detections called: galaxy 16%, star 24%, cosmic ray 3%, trail 12%, empty sky 45%
+[vs SDSS] r = 14-18: SDSS stars we call star 100% (n = 41), SDSS galaxies we call galaxy 94% (n = 16)
+[vs SDSS] r = 18-19: SDSS stars we call star 100% (n = 21), SDSS galaxies we call galaxy 42% (n = 24)
+[vs SDSS] r = 19-20: SDSS stars we call star 100% (n = 20), SDSS galaxies we call galaxy 4% (n = 49)
+[vs SDSS] r = 20-21: SDSS stars we call star 97% (n = 30), SDSS galaxies we call galaxy 1% (n = 128)
+[vs SDSS] matched non-central sources called neither galaxy nor star: 11.2% (cosmic ray 1, trail 19, empty sky 17)
+[central] the central Galaxy Zoo galaxies are called galaxy 96% (n = 284; possibly training galaxies)
+[noise] detections with NO catalog object (r < 21) within 3 px: galaxy 1%, star 14%, cosmic ray 4%, trail 16%, empty sky 65% (n = 1249)
+[noise] detections WITH a catalog object: galaxy 49%, star 45%, cosmic ray 0%, trail 3%, empty sky 3% (n = 610)
+[noise] fraction of detections that are catalog objects: all 33%, after dropping those called empty sky / trail / cosmic ray 76% (keeps 94% of the catalog matches)
