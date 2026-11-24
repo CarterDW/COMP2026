@@ -42,7 +42,8 @@ for run in runs:
     ok = np.all(d["test_all"][e] + 0.02 >= d["test_sampled_all"][e])
     log(f"check, deterministic >= sampled (within 2 points) at every eval: {'PASS' if ok else 'FAIL'}")
 
-    pol = s3.Policy().to(s3.DEV)
+    ck_args = torch.load(s3.CKPT + f"{run}_000.pt", weights_only=False)["args"] if os.path.exists(s3.CKPT + f"{run}_000.pt") else {}
+    pol = s3.Policy(sig_min=tuple(ck_args.get("sig_min", (0.0, 0.0)))).to(s3.DEV)   # the floor the run trained with
     final = s3.CKPT + f"{run}_100.pt"
     if os.path.exists(final):
         pol.load_state_dict(torch.load(final, weights_only=False)["model"])

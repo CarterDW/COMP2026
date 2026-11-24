@@ -283,6 +283,24 @@ it, about 50 lines.
   sinks more often, it was worth the noise. If it doesn't, the d_min shaping already
   separates sinks from near misses well enough.
 
+**Findings so far (2026-11-24, tier 1, 0–2 planets in training):**
+- Plain REINFORCE at learning rate 3e-4 collapses about every 200 updates. So does PPO-clip at 3e-4. In each
+  collapse the deterministic shot fails on every course at once: Adam's steps (≈ lr per
+  weight) move the aim by more than the hole's ±1.4°. PPO-clip at 1e-4 is smooth; 3e-5
+  stalls (`results/step3_runs/old/diag_*.csv`).
+- With PPO at 1e-4 the aiming spread σ_θ shrank to 0.1° by the end. **Bonus 1** plateaued
+  by update ~400 at ~50% of training shots sunk and 34% of the 2500 test courses
+  (~48% with 0–2 planets, ~9% with the unseen 3–4). **Bonus 5** tracked it until update
+  ~840, then dropped to ~10% in one update and only recovered to 28% on the test set.
+  The bigger bonus bought nothing and made training more fragile. **Use bonus 1.**
+- Fix for the next run: a floor on the spread, σ ≥ 0.01 rad in θ and 0.01 in log v₀
+  (`--sig_min`), so the policy keeps exploring and can recover from a bad update. Not
+  yet trained with.
+- Open question: is the ~50% plateau the optimizer, or a property of the task? Many
+  courses have several separate routes, and a smooth network blends them into misses.
+  Tier 1 has no chaos (step 1: smooth boundaries), so chaos isn't the cause here.
+  Check it with 3 seeds of the floored run and a wider/deeper network.
+
 *About 60 min.*
 
 ### 3b. Backprop through the physics (analytic gradients)

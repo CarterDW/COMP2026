@@ -4,7 +4,8 @@
     python step3.py --run b5 --bonus 5
     python step3.py --run b1 --resume             # continue a stopped run exactly
     python step3.py --figures                     # final figures from whatever runs exist
-    touch STOP                                    # ask a running job to save and exit (or Ctrl-C)
+    touch STOP                                    # every running job saves and exits (or Ctrl-C); the next
+                                                  # start removes the file
 
 The policy sees the course (hole + up to 4 planets relative to the tee) and outputs a Gaussian over
 (theta, log v0). Each update: 4096 fresh courses, one sampled shot each, REINFORCE with a learned value
@@ -35,6 +36,8 @@ ap.add_argument("--lr_end", type=float, default=0.1, help="final LR as a fractio
 ap.add_argument("--epochs", type=int, default=4, help="passes over each batch (1 = plain REINFORCE)")
 ap.add_argument("--minibatch", type=int, default=1024)
 ap.add_argument("--clip", type=float, default=0.2, help="PPO ratio clip (huge = no clipping)")
+ap.add_argument("--sig_min", type=float, nargs=2, default=[0.01, 0.01],
+                help="floor on the policy's spread in (theta [rad], log v0); 0 0 = no floor (runs before 2026-11-24 13:00)")
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--resume", action="store_true")
 ap.add_argument("--figures", action="store_true")
@@ -72,8 +75,11 @@ def observe(c):
 
 
 class Policy(nn.Module):
-    def __init__(self, d_in=2 + 5 * K, h=256):
+    def __init__(self, d_in=2 + 5 * K, h=256, sig_min=(0.0, 0.0)):
         super().__init__()
+        # the spread can't shrink below sig_min, so the policy keeps exploring (not saved in checkpoints;
+        # runs record it in their args)
+        self.register_buffer("sig_min", torch.tensor(sig_min, dtype=torch.float32), persistent=False)
         self.body = nn.Sequential(nn.Linear(d_in, h), nn.Tanh(), nn.Linear(h, h), nn.Tanh())
         self.mu = nn.Linear(h, 2)
         self.log_sig = nn.Linear(h, 2)
@@ -87,7 +93,7 @@ class Policy(nn.Module):
         z = self.body(obs)
         mu = self.mu(z)
         mu = torch.stack([mu[:, 0], 0.5 * (LOGV[0] + LOGV[1]) + 0.5 * (LOGV[1] - LOGV[0]) * torch.tanh(mu[:, 1])], 1)
-        sig = torch.exp(torch.clamp(self.log_sig(z), -7.0, 0.7))
+        sig = self.sig_min + torch.exp(torch.clamp(self.log_sig(z), -7.0, 0.7))
         return mu, sig, self.value(obs).squeeze(1)
 
 
@@ -235,7 +241,7 @@ def draw_live(path=OUT + "step3_live.png", planned=None):
 def train():
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    pol = Policy().to(DEV)
+    pol = Policy(sig_min=tuple(args.sig_min)).to(DEV)
     opt = torch.optim.Adam(pol.parameters(), lr=args.lr)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda u: args.lr_end + (1 - args.lr_end) * 0.5 * (1 + math.cos(math.pi * min(u, args.updates) / args.updates)))
@@ -255,6 +261,12 @@ def train():
     else:
         with open(csv_path, "w", newline="") as fh:
             csv.DictWriter(fh, FIELDS).writeheader()
+    if os.path.exists(STOP_FILE):                   # a STOP left over from an earlier stop
+        try:
+            os.remove(STOP_FILE)
+        except FileNotFoundError:                   # a parallel run removed it first
+            pass
+        print("removed a leftover STOP file", flush=True)
     signal.signal(signal.SIGINT, _request_stop)
     signal.signal(signal.SIGTERM, _request_stop)
     mile = {round(f * args.updates): f for f in MILESTONES}
@@ -318,10 +330,7 @@ def train():
             draw_live(planned=args.updates); t_live = now
         if now - t_res > RESUME_EVERY:
             save_resume(pol, opt, sched, upd + 1, rng, now - t0); t_res = now
-        if os.path.exists(STOP_FILE):
-            os.remove(STOP_FILE); stop_requested_now = True
-        else:
-            stop_requested_now = stop_requested
+        stop_requested_now = stop_requested or os.path.exists(STOP_FILE)   # left in place so parallel runs all stop
         if stop_requested_now:
             save_resume(pol, opt, sched, upd + 1, rng, time.time() - t0)
             draw_live(planned=args.updates)
