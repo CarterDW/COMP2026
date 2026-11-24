@@ -1,0 +1,25 @@
+=== Tier 1: T_max = 4.0, 2500 test courses (N = 0..4, 500 each) ===
+exhaustive search: 257 s
+CMA-ES: 92 s; restarts per unsolved course (median): 0.0
+tier 1 total: 350 s
+
+--- tier 1: success rates (%) by N ---
+N   straight  random(grid)  random(16 shots)   CMA@30  CMA@100  CMA@300  CMA@1000  CMA@3000   grid  +refine  exhaustive  either
+0    100.0        0.76         0.89            28.8    88.8    99.8   100.0   100.0   100.0  100.0    100.0     100.0
+1      0.0        0.76         0.83            27.4    84.6    99.6   100.0   100.0   100.0  100.0    100.0     100.0
+2      1.6        0.76         0.57            28.8    81.2   100.0   100.0   100.0   100.0  100.0    100.0     100.0
+3      5.6        0.68         0.54            22.4    71.6    98.0    99.4   100.0   100.0  100.0    100.0     100.0
+4      3.2        0.76         0.80            27.0    79.0    98.8    99.8    99.8   100.0  100.0    100.0     100.0
+
+--- checks ---
+N = 0: straight 100.0%, CMA@3000 100.0%, exhaustive 100.0%  (expect ~100%)
+N = 0: random shot sinks 0.89% (16/course) vs grid fraction 0.76%: z = +1.2
+N = 1: random shot sinks 0.83% (16/course) vs grid fraction 0.76%: z = +0.6
+N = 2: random shot sinks 0.57% (16/course) vs grid fraction 0.76%: z = -2.2
+N = 3: random shot sinks 0.54% (16/course) vs grid fraction 0.68%: z = -1.8
+N = 4: random shot sinks 0.80% (16/course) vs grid fraction 0.76%: z = +0.4
+N = 0: unsolved by exhaustive 0, by CMA@3000 0, by both 0; CMA-only 0, exhaustive-only 0
+N = 1: unsolved by exhaustive 0, by CMA@3000 0, by both 0; CMA-only 0, exhaustive-only 0
+N = 2: unsolved by exhaustive 0, by CMA@3000 0, by both 0; CMA-only 0, exhaustive-only 0
+N = 3: unsolved by exhaustive 0, by CMA@3000 0, by both 0; CMA-only 0, exhaustive-only 0
+N = 4: unsolved by exhaustive 0, by CMA@3000 1, by both 0; CMA-only 0, exhaustive-only 1

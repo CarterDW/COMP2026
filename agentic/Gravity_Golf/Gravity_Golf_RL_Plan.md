@@ -47,8 +47,10 @@ in-flight controller.
 | 0 | Environment, course generator, batched integrator | ~30 min | Energy error vs time; flyby deflection angle vs b against the analytic formula |
 | 1 | The reward landscape | ~40 min | (θ, v₀) maps for 1-, 2- and 4-planet courses with sink and crash regions, a ×100 zoom on a boundary, the uncertainty exponent |
 | 2 | Baselines on held-out courses | ~40 min | Success vs number of planets for each baseline; CMA-ES success vs its budget |
-| 3 | One-shot policy (REINFORCE) | ~60 min | Learning curve with baseline lines; trajectories on 4 fixed courses at 4 checkpoints; the policy's shots plotted on the step-1 landscapes |
+| 3 | One-shot policy (REINFORCE), sink bonus 1 vs 5 | ~60 min | Learning curves for both bonuses with baseline lines; trajectories on 4 fixed courses at 4 checkpoints; the policy's shots plotted on the landscapes |
+| 3b | Backprop through the physics (analytic gradients) | ~50 min | Learning curve vs REINFORCE, tier 1 and tier 2; gradient norm vs flight time |
 | 4 | Deep Sets and a curriculum | ~50 min | Success vs number of planets, beyond the training range; MLP vs Deep Sets; permutation check |
+| 4b | Triple-star challenge: sink it *and* touch three stars | ~60 min | Rendered best paths; success vs number of stars touched for CMA-ES and the policy |
 | 5 | Steering in flight (PPO) | ~75 min | Success vs fuel budget; trajectories with thrust arrows; histogram of when the agent fires |
 | 6 | Headline figures | ~45 min | Success vs simulations per course for every method; a GIF of the agent's shot on a 4-planet course |
 
@@ -75,6 +77,23 @@ step-5 PPO run, about 30 min.
   call (`golf.BATCH`): ~140k shots/s in float32 and ~95k in float64 at T_max = 20,
   measured with another job on the GPU. Everything stays on the GPU: course
   generation, simulation, policy and optimizer, with no CPU round trips.
+- **Training is stoppable and resumable, with milestone checkpoints.** Every training
+  script (steps 3, 3b, 4, 5):
+  - saves **milestone checkpoints** at 0 (initialization), ⅓, ½, ¾ and 100% of the
+    planned updates: `results/stepN_ckpt/<run>_{000,033,050,075,100}.pt`. The
+    trajectory strips and the learning-curve markers use these;
+  - saves a rolling **resume checkpoint** (policy, optimizer, RNG states, update
+    counter) every ~2 minutes, and appends the learning curve to a CSV as it goes;
+  - **stops cleanly** on Ctrl-C, on SIGTERM, or when a file named `STOP` appears in
+    the folder: it finishes the current update, saves, and exits. `--resume`
+    continues exactly where it stopped;
+  - has plotting that works on a stopped run: the figures use whatever milestones
+    exist so far;
+  - redraws a **live scores plot** `results/stepN_live.png` every ~30 s while training.
+    It shows the average score per update with a rolling mean, the training sink rate,
+    the test-set success of the deterministic policy (evaluated every ~50 updates),
+    milestone markers, and the step-2 baselines as reference lines. It's drawn from the
+    run's CSV, so it survives a stop and resume.
 - **The game should look good.** Every picture of a course (trajectory strips, GIFs,
   any playable version) uses `render.py`. It draws a starfield, shaded planets with
   atmospheres, faint potential contours, a glowing hole and comet-trail balls. Science
@@ -105,11 +124,23 @@ step-5 PPO run, about 30 min.
   arithmetic-bound), so use float64 for measurements and float32 for training. At
   T_max = 20, float32 and float64 will disagree on chaotic shots. That's a real
   property of the game, so report the disagreement rate.
-- **Course generator:** N planets placed uniformly in the box. Each is kept at least
-  0.25 from the tee and the hole, and planets don't overlap. **Hard** courses also
-  require at least one planet within 0.15 of the straight tee–hole line, so the
-  straight shot is blocked. Training courses use fresh seeds. The **test set** is fixed:
-  500 hard courses for each N = 0…6, seed 2026.
+- **Course generator** (`golf.make_courses`). Every planet is kept at least 0.25 from
+  the tee and the hole, and planets don't overlap. **Hard** courses put planet 0 within
+  0.15 of the straight tee–hole line, so the straight shot is blocked. Two layouts:
+  - `uniform`: the other planets go anywhere in the box (steps 0–1, and the first
+    step-2 run).
+  - `relay` (the game from 2026-11-24 on): the blocker plus a detour chain on one
+    side. A **kicker** sits near the tee, a **relay** far out to the side, and a
+    **returner** near the hole (N = 2: blocker + relay; N = 3: + kicker; N = 4: all
+    three). Good paths can chain slingshots: fling north off the kicker, swing round
+    the relay, come back to the hole.
+  - **Why** (`layout_check.py`, 200 courses per N): by ablation, every planet already
+    mattered (removing one changes ~8% of shot outcomes). But in the uniform layout,
+    sinking shots rarely *used* more than one. With N = 4, the share of courses where some
+    sinking shot passes within 3 radii of ≥ 3 planets rises from 6% to 30% (tier 1)
+    and from 17% to 58% (tier 2). No relay planet has < 2% influence.
+  - Training courses use fresh seeds. The **test set** is fixed: 500 hard relay courses
+    for each N = 0…6, seed 2026·100 + N (`golf.test_courses`).
 - **One-shot actions:** θ ∈ (−π, π] (shooting backwards can be useful) and
   v₀ ∈ [0.3, 3]. The minimum speed to reach the hole within T_max is about 0.39 with no
   planets.
@@ -221,11 +252,20 @@ it, about 50 lines.
 - **Training:** each update draws 4096 fresh courses (N from {0, 1, 2}, half of them
   hard), simulates one sampled shot per course in a single batch, and steps on the
   REINFORCE gradient with a learned value baseline. About 2000 updates, 10–20 min.
+- **Sink bonus 1 vs 5.** Train twice: once with the standard reward (+1 for a sink) and
+  once with +5. A miss still scores −d_min/D, so a rim-grazing miss is about −0.025
+  either way. A bigger bonus should push the policy harder toward sinking rather than
+  near misses, at the cost of noisier gradients. Run both in tier 1 first, then
+  carry the better one to tier 2.
+- **Tiers:** tier 1 (T_max = 4) trains in a few minutes; tier 2 (T_max = 20) starts from
+  the tier-1 policy.
 
 *Plots:*
-1. Learning curve: test-set success vs update, for the mean action and for a sampled
-   action. The step-2 baselines are horizontal lines.
-2. A strip of trajectories on 4 fixed test courses at updates 0, 100, 500 and 2000,
+1. Learning curves: test-set success vs update, for the mean action and for a sampled
+   action, with bonus 1 and bonus 5 on the same axes. The step-2 baselines are
+   horizontal lines.
+2. A strip of trajectories on 4 fixed test courses at the milestone checkpoints (0, ⅓,
+   ½, ¾ and 100% of training),
    showing random flailing, then roughly aimed shots, then curved shots and slingshots.
 3. **Robust or sliver?** The policy's mean shot and its 1σ ellipse drawn on the step-1
    landscape images, next to the CMA-ES optimum.
@@ -239,7 +279,45 @@ it, about 50 lines.
   than the CMA-ES shots. If they don't, say so and look at σ: a policy that has
   collapsed σ to ~0 no longer pays a cost for slivers.
 
+- **Bonus.** Report the sink rate and the mean d_min of misses for both bonuses. If +5
+  sinks more often, it was worth the noise. If it doesn't, the d_min shaping already
+  separates sinks from near misses well enough.
+
 *About 60 min.*
+
+### 3b. Backprop through the physics (analytic gradients)
+REINFORCE treats the simulator as a black box. Here the same network is trained by
+differentiating straight through Newton's laws: the torch integrator is ordinary tensor
+code, so autograd gives ∂(d_min)/∂(network weights) through every leapfrog step. JAX
+is not needed for this. A JAX port is an optional extra, only worth it to learn JAX.
+- **The differentiable reward.** The sink bonus is a step function with zero gradient,
+  so train on −d_min/D plus a smoothed sink score, σ((r_h − d_min)/τ) with τ = r_h/4.
+  The closest approach d_min is a minimum over time, which is differentiable almost
+  everywhere. It jumps where a shot switches outcome (crash, out, sunk).
+- **Memory.** Autograd stores every step: about 5 GB for 4096 shots × 2000 steps in
+  tier 1. Tier 2's 10,000 steps need gradient checkpointing (`torch.utils.checkpoint`
+  every ~500 steps) or a smaller batch. Use the eager integrator, since the CUDA-graph
+  path has no autograd.
+- **Prediction.** It works well in tier 1, where the landscape is smooth and the gradients
+  are informative, and fails in tier 2, where chaos makes ∂(d_min)/∂θ grow like e^{λt}
+  with flight time. That's the "Gradients are not all you need" result (Metz et al.
+  2021) on a problem whose chaos step 1b measured directly.
+
+*Plots:*
+1. Test-set success vs update for analytic-gradient training and REINFORCE (step 3),
+   tier 1 and tier 2 side by side.
+2. |∂d_min/∂θ| vs flight time for random shots, tier 2, on a log scale. A straight
+   line means exponential growth, and its slope estimates the Lyapunov exponent λ.
+
+*Checks:*
+- **Autograd vs finite differences.** On 100 shots, ∂d_min/∂θ from autograd matches
+  [d_min(θ + h) − d_min(θ − h)]/2h in float64 for short, non-chaotic flights.
+- In tier 1, analytic gradients reach REINFORCE's success rate in fewer updates. If
+  they don't, check the gradient variance first.
+- The λ from the gradient-growth plot is consistent with the separation growth of
+  neighboring trajectories (the same λ that step 5 uses).
+
+*About 50 min.*
 
 ### 4. Deep Sets and a curriculum
 The step-3 MLP sees a fixed number of planet slots in a fixed order. Replace its
@@ -263,6 +341,39 @@ success at the current maximum N passes 60%, up to N = 4.
   good starting guess beats 1000 simulations from a cold start.
 
 *About 50 min.*
+
+### 4b. Triple-star challenge
+A new course type with three **stars** (massive, M ∈ [0.15, 0.3], bigger and brighter
+than planets), plus the usual blocker. Sinking still scores, and the shot earns extra
+for **touching** each star on the way. A touch means passing within 2.5 radii of it
+without crashing, using `rmin`, the per-planet closest approach the integrators now
+record.
+- **Reward:** sink bonus + 0.5 per star touched (counted only if the shot sinks) + 1.0
+  extra if all three are touched. A miss scores −d_min/D as before, so the sparse
+  bonuses sit on top of the usual shaping.
+- **Course design:** place the stars so that paths that sink and touch all three exist
+  and are interesting. Accept a course only if CMA-ES (budget 3000, star objective)
+  finds a sinking shot that touches ≥ 2 stars, and report how many have a
+  three-star path. Stars start **static**. Orbiting stars (a real triple system, where
+  timing matters) are under Push Harder.
+- **Training:** the step-4 Deep Sets policy with a "kind of body" input (planet or star),
+  on the star reward, tier 1 then tier 2, with milestone checkpoints.
+
+*Plots:*
+1. A rendered gallery of the best paths: stars glowing, touched stars flashing.
+2. Distribution of stars touched by sinking shots: CMA-ES at several budgets vs the
+   policy.
+
+*Checks:*
+- **Touch detection.** On hand-built shots, `rmin` matches the closest approach
+  measured from a recorded trajectory, to within one step's travel.
+- **Reward accounting.** The total reward equals the sum of its parts on a table of
+  sample shots: sink only, sink + 1 star, sink + 3 stars, a miss that touches stars
+  (no bonus).
+- The policy's star count never exceeds CMA-ES@3000's on the same course by more than
+  noise. If it does, recheck the touch rule.
+
+*About 60 min.*
 
 ### 5. Steering in flight (PPO)
 Now the launch is imperfect and the agent steers. Each episode launches the step-4
@@ -311,7 +422,25 @@ thrust every 10 integrator steps (Δt = 0.02, so 200 decisions per flight) with
 
 ## Push Harder
 
-- **Why not backpropagate through the physics?** The torch integrator is
+- **Orbiting triple star.** Put the three stars of step 4b on a real (hierarchical or
+  Lagrange) triple orbit, so the potential changes with time and the launch moment
+  becomes part of the action.
+- **Hard mode: black holes** (after step 4). Add black holes of varying mass using the
+  Paczyński–Wiita potential Φ = −GM/(r − r_s), r_s = 2GM/c², with c ≈ 5 in game units
+  so r_s is visible on the course. A ball that gets inside about 2 r_s is captured.
+  That's a soft, speed-dependent hazard much larger than the horizon, and close
+  passes swing the ball round by much larger angles than a planet does. Check first:
+  rerun the step-0 energy and dt vs dt/2 checks with black holes present (the dynamical
+  time at 2 r_s is ~8GM/c³ ≈ 0.06 for M = 1, so dt = 2e-3 gives ~30 steps per pass).
+  Rendering: lens the starfield behind each black hole by 4GM/(c²b) (arcs and an
+  Einstein ring around a dark shadow) and add a tilted accretion disk. RL questions:
+  does a planets-only policy generalize to black holes, and with them in training
+  (a "kind of object" input to the Deep Sets encoder), does it learn to use the
+  big swings or to avoid them?
+
+- **A JAX port.** Rewrite the integrator in JAX (`lax.scan` + `jax.checkpoint`) and redo
+  step 3b, to compare speed and memory with torch autograd.
+- **Why not backpropagate through the physics?** (Now step 3b.) The torch integrator is
   differentiable, so ∂(d_min)/∂θ exists. Show that its norm grows like e^{λ T} with
   flight time, which makes gradient training unstable in exactly the chaotic courses
   (Metz et al. 2021, "Gradients are not all you need"). Then compare gradient training

@@ -39,9 +39,21 @@ def planet_radius(M):
     return 0.06 * (np.asarray(M) / 0.1) ** (1.0 / 3.0)
 
 
-def make_courses(n, N, hard=False, seed=None, K=None):
+RELAY_SLOTS = {            # (t range along tee->hole, |offset| range to one side): kicker, relay, returner
+    "kicker": ((0.15, 0.35), (0.20, 0.45)),
+    "relay": ((0.40, 0.65), (0.50, 0.85)),
+    "returner": ((0.70, 0.90), (0.15, 0.45)),
+}
+RELAY_ORDER = {2: ["relay"], 3: ["kicker", "relay"], 4: ["kicker", "relay", "returner"]}
+
+
+def make_courses(n, N, hard=False, seed=None, K=None, layout="uniform"):
     """n random courses with N planets each, padded to K planet slots.
 
+    layout "uniform": planets other than the blocker anywhere in the box (steps 0-2 v1).
+    layout "relay":   a blocker on the straight line plus a detour chain on one side
+                      (kicker near the tee, relay far out, returner near the hole), so good
+                      paths can chain slingshots. Needs hard=True for N >= 2.
     Returns a dict of numpy arrays: hole (n,2), pos (n,K,2), mass (n,K), radius (n,K).
     Padding slots have mass 0, radius 0 and sit at PAD_POS.
     """
@@ -51,6 +63,8 @@ def make_courses(n, N, hard=False, seed=None, K=None):
     pos = np.full((n, K, 2), PAD_POS)
     mass = np.zeros((n, K))
     rad = np.zeros((n, K))
+    if layout == "relay":                              # which side the detour goes (drawn only here,
+        side = rng.choice([-1.0, 1.0], n)              # so uniform courses keep their old random streams)
     for k in range(N):
         need = np.ones(n, bool)
         for _ in range(10000):
@@ -59,7 +73,15 @@ def make_courses(n, N, hard=False, seed=None, K=None):
                 break
             m = rng.uniform(M_MIN, M_MAX, idx.size)
             r = planet_radius(m)
-            if hard and k == 0:
+            if layout == "relay" and k >= 1:
+                (t0, t1), (o0, o1) = RELAY_SLOTS[RELAY_ORDER[N][k - 1]]
+                seg = hole[idx] - TEE
+                u = seg / np.linalg.norm(seg, axis=1, keepdims=True)
+                perp = np.stack([-u[:, 1], u[:, 0]], 1)
+                t = rng.uniform(t0, t1, (idx.size, 1))
+                off = side[idx, None] * rng.uniform(o0, o1, (idx.size, 1))
+                p = TEE + t * seg + off * perp
+            elif hard and k == 0:
                 # put planet 0 near the straight tee-hole line
                 seg = hole[idx] - TEE
                 L = np.linalg.norm(seg, axis=1, keepdims=True)
@@ -130,6 +152,7 @@ def integrate(P, M, R, x0, v0, dt=DT, n_steps=None, t_max=T_MAX, hole=None,
     outcome = torch.zeros(n, dtype=torch.int8, device=x.device)
     t_event = torch.full((n,), n_steps * dt, dtype=x.dtype, device=x.device)
     dmin = (x - hole).norm(dim=1) if hole is not None else None
+    rmin = r.clone()                                 # closest approach to each planet (n, K)
     traj, Es, ts = [], [], []
 
     def E_of(x, v, r):
@@ -149,6 +172,7 @@ def integrate(P, M, R, x0, v0, dt=DT, n_steps=None, t_max=T_MAX, hole=None,
         v = torch.where(am, vn, v)
         a = torch.where(am, an, a)
         r = torch.where(am, rn, r)
+        rmin = torch.where(am, torch.minimum(rmin, rn), rmin)
         crash = alive & (r < R).any(1)
         ev = crash
         oc = torch.where(crash, CRASH, 0)
@@ -171,7 +195,7 @@ def integrate(P, M, R, x0, v0, dt=DT, n_steps=None, t_max=T_MAX, hole=None,
                 Es.append(E_of(x, v, r))
         if s % 100 == 0 and not bool(alive.any()):
             break
-    res = dict(outcome=outcome, t_event=t_event, x=x, v=v, dmin=dmin)
+    res = dict(outcome=outcome, t_event=t_event, x=x, v=v, dmin=dmin, rmin=rmin)
     if record_every:
         res["traj"] = torch.stack(traj, 1)          # (n, frames, 2)
         res["t"] = np.array(ts)
@@ -191,7 +215,8 @@ def integrate_graph(P, M, R, x0, v0, hole, dt=DT, n_steps=None, t_max=T_MAX, r_h
     if n_steps is None:
         n_steps = int(round(t_max / dt))
     x, v = x0.clone(), v0.clone()
-    a, _ = _acc(x, P, M)
+    a, r0 = _acc(x, P, M)
+    rmin = r0.clone()
     alive = torch.ones(n, dtype=torch.bool, device=dev)
     outcome = torch.zeros(n, dtype=torch.int8, device=dev)
     ev_step = torch.full((n,), n_steps, dtype=torch.int32, device=dev)
@@ -208,6 +233,7 @@ def integrate_graph(P, M, R, x0, v0, hole, dt=DT, n_steps=None, t_max=T_MAX, r_h
         x.copy_(torch.where(am, xn, x))
         v.copy_(torch.where(am, vn, v))
         a.copy_(torch.where(am, an, a))
+        rmin.copy_(torch.where(am, torch.minimum(rmin, rn), rmin))
         step.add_(1)
         crash = alive & (rn < R).any(1)
         dh = (x - hole).norm(dim=1)
@@ -246,7 +272,7 @@ def integrate_graph(P, M, R, x0, v0, hole, dt=DT, n_steps=None, t_max=T_MAX, r_h
         for _ in range(n_steps - done):
             one()
     t_event = (ev_step.double() * dt).to(x.dtype)
-    return dict(outcome=outcome, t_event=t_event, x=x, v=v, dmin=dmin)
+    return dict(outcome=outcome, t_event=t_event, x=x, v=v, dmin=dmin, rmin=rmin)
 
 
 def simulate(courses, theta, v0, dt=DT, t_max=T_MAX, device="cuda", dtype=torch.float32,
@@ -268,6 +294,43 @@ def simulate(courses, theta, v0, dt=DT, t_max=T_MAX, device="cuda", dtype=torch.
         return integrate_graph(P, M, R, x0, vv, H, dt=dt, t_max=t_max, box=box)
     return integrate(P, M, R, x0, vv, dt=dt, t_max=t_max, hole=H, box=box,
                      record_every=record_every, energy=energy)
+
+
+GAME_DTYPE = torch.float32   # the game is the float32 GPU simulation from step 2 on (training and scoring alike)
+D_TEE_HOLE = 1.6
+V_RANGE = (0.3, 3.0)
+
+
+def test_courses(N, n=500, layout="relay"):
+    """The fixed held-out test set: n hard courses with N planets (N = 0 has no planets to block).
+    Relay layout from 2026-11-24 on (blocker + slingshot chain); N = 1 is just the blocker."""
+    return make_courses(n, N, hard=N > 0, seed=2026 * 100 + N, layout=layout if N >= 2 else "uniform")
+
+
+def reward(outcome, dmin, bonus=1.0):
+    """`bonus` if sunk, else -d_min/D, with an extra -0.25 for a crash (numpy or torch)."""
+    sunk = outcome == SUNK
+    r = -dmin / D_TEE_HOLE - 0.25 * (outcome == CRASH)
+    return np.where(sunk, bonus, r) if isinstance(r, np.ndarray) else torch.where(sunk, bonus, r)
+
+
+def run_shots(courses, idx, theta, v0, t_max=T_MAX, dtype=GAME_DTYPE, batch=BATCH, want_rmin=False):
+    """Shot k is launched on course idx[k]. Batched in chunks of `batch`. Returns numpy
+    (outcome, dmin, t_event), plus rmin (n, K) = closest approach to each planet if want_rmin."""
+    idx = np.asarray(idx); theta = np.asarray(theta, float); v0 = np.asarray(v0, float)
+    n = idx.size
+    oc = np.empty(n, np.int8); dm = np.empty(n); te = np.empty(n)
+    rm = np.empty((n, courses["mass"].shape[1])) if want_rmin else None
+    for i in range(0, n, batch):
+        j = idx[i:i + batch]
+        c = {k: courses[k][j] for k in ("hole", "pos", "mass", "radius")}
+        r = simulate(c, theta[i:i + batch], v0[i:i + batch], t_max=t_max, dtype=dtype)
+        oc[i:i + batch] = r["outcome"].cpu().numpy()
+        dm[i:i + batch] = r["dmin"].cpu().numpy()
+        te[i:i + batch] = r["t_event"].cpu().numpy()
+        if want_rmin:
+            rm[i:i + batch] = r["rmin"].cpu().numpy()
+    return (oc, dm, te, rm) if want_rmin else (oc, dm, te)
 
 
 @njit(cache=True)
