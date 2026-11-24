@@ -103,21 +103,34 @@ def refine(t, mag, err, f, step, half_width):
     return fs[np.argmin(c)], c.min()
 
 
-def harmonic_check(t, mag, err, f, kmax=10):
-    """Best member of the harmonic family f/k, k f (k = 1..kmax) by the folded chi^2.
+def harmonic_check(t, mag, err, f, kmax=10, down=False):
+    """Best member of the harmonic family k f (and f/k if down) by the folded chi^2.
+
+    Only moves to shorter periods (k f) by default. Step 2 found that on real stars,
+    which are not strictly periodic (second modes, alternating cycles, period
+    drift), folding at k P lets the bin means of the k interleaved groups of cycles
+    soak up that extra variance, so moves to f/k won by noise-like amounts of chi^2
+    and broke 84 correct periods. A move to k f mixes phases when f is right, so it
+    cannot win by accident. The eclipsing-binary half period (the one real case
+    for f/2) is decided after classification, in step 3.
 
     Each candidate is refined on a grid 10x finer than the scan's, over +-k scan
     steps, because a frequency error of half a step becomes k times larger at k f.
     Returns (frequency, dchi2), where dchi2 is how much lower its chi^2 is than at
-    the refined starting frequency. Moving is only worth it when dchi2 is larger than
-    noise alone produces; the caller sets that threshold from pure-noise stars.
+    the refined starting frequency, in units of the best fold's reduced chi^2. Real
+    photometric errors can be under- or overestimated, and that normalization keeps
+    the threshold meaningful. For correct errors it is close to 1. Moving is only worth
+    it when dchi2 is larger than noise alone produces; the caller sets that threshold
+    from pure-noise stars.
     """
     T = t.max() - t.min()
     step = 1 / (5 * T)
     f_ref, c_ref = refine(t, mag, err, f, step / 10, step)
     cands = set()
     for k in range(2, kmax + 1):
-        cands |= {k * f, f / k}
+        cands |= {k * f, f / k} if down else {k * f}
     best = min((refine(t, mag, err, c, step / 10, step * max(c / f, 1)) for c in cands),
                key=lambda x: x[1])
-    return (best[0], c_ref - best[1]) if best[1] < c_ref else (f_ref, 0.0)
+    if best[1] >= c_ref:
+        return f_ref, 0.0
+    return best[0], (c_ref - best[1]) / (best[1] / (t.size - NB))

@@ -5,7 +5,7 @@ to a log in [results/](results/) by the step script named in its section. Everyt
 runs in the `HaloPipeline` conda env (Python 3.14.3, NumPy 2.4.3, astropy 7.2.0,
 ripser 0.6.15, PySR 2.7.2).
 
-*Status: in progress. Steps 0–1 are done; steps 2–7 have not started.*
+*Status: in progress. Steps 0–2 are done; steps 3–7 have not started.*
 
 ## The question, and the answer
 
@@ -24,7 +24,7 @@ less than the zero-point calibration.
 
 | Entry | Step | Bias (mag) | Uncertainty (mag) | % of distance |
 |---|---|---|---|---|
-| Wrong periods | 2 | — | — | — |
+| Wrong periods | 2 | −0.00002 | 0.00033 | 0.001% |
 | Misclassification (a): shape only | 3 | — | — | — |
 | Misclassification (b): shape + brightness | 3 | — | — | — |
 | The law | 4 | — | — | — |
@@ -115,25 +115,31 @@ forest of equal-height spikes at f₀/k (see the periodograms figure). At σ = 0
 wrong loop answer for a pulsator was an exact subharmonic: f/f₀ = 1/2, 1/5, 1/7, 1/10,
 never 1/3.
 
-**The harmonic check.** Among f/k and kf (k ≤ 10), take the frequency whose folded curve
-has the lowest χ² about its own 48 bin means:
-- At kP each bin spans k/48 of the true cycle, so the bins smear the curve.
-- At P/2, an eclipsing binary's unequal eclipses land on top of each other.
+**The harmonic check.** Among the shorter periods P/k (frequencies kf, k ≤ 10), take
+the one whose folded curve has the lowest χ² about its own 48 bin means. If the scan
+landed on kP, folding at P un-smears the curve, because at kP each bin spans k/48 of
+the true cycle. The check moves only when χ² improves by more than 17.4 times the best
+fold's reduced χ². That is the 99th percentile of the improvement on pure-noise stars.
+The same check is applied to all three methods.
 
-The first version always moved to the lowest χ². That broke correct Lomb–Scargle answers
-by noise alone, with χ² improvements of only 1–24. The check now moves only when χ²
-improves by more than 18.5, the 99th percentile of the improvement on pure-noise stars.
-It's applied to all three methods.
+How the check got here:
+- **v1** also allowed longer periods (f/k) and always moved to the lowest χ². It
+  changed correct Lomb–Scargle answers on noise alone, with χ² improvements of 1–24.
+- **v2** added the noise-calibrated threshold.
+- **v3** (now) moves to shorter periods only, after step 2 showed that on real stars,
+  longer-period moves broke 84 correct periods (see step 2). Without f/2 moves, the
+  check no longer fixes Lomb–Scargle's eclipsing-binary half periods. That decision
+  moves to step 3, after classification.
 
 **Recovery** (correct period, above the 1% false-alarm threshold, after the check; 20
 stars per entry):
 
 | σ (mag) | Cepheid: loop / LS1 / LS3 | RRab | RRc | Eclipsing binary |
 |---|---|---|---|---|
-| 0.05 | 1.00 / 1.00 / 1.00 | 0.95 / 1.00 / 1.00 | 0.95 / 1.00 / 0.95 | 0.25 / 1.00 / 1.00 |
-| 0.2 | 0.55 / 1.00 / 1.00 | 0.55 / 1.00 / 1.00 | 0.50 / 1.00 / 0.60 | 0.00 / 0.80 / 0.85 |
-| 0.5 | 0.00 / 0.95 / 0.90 | 0.00 / 1.00 / 0.90 | 0.00 / 0.95 / 0.50 | 0.00 / 0.00 / 0.10 |
-| 1.0 | 0.00 / 0.35 / 0.05 | 0.00 / 0.30 / 0.05 | 0.00 / 0.10 / 0.00 | 0.00 / 0.00 / 0.00 |
+| 0.05 | 1.00 / 1.00 / 1.00 | 0.95 / 1.00 / 1.00 | 0.95 / 1.00 / 0.95 | 0.05 / 0.00 / 0.00 |
+| 0.2 | 0.65 / 1.00 / 1.00 | 0.55 / 1.00 / 1.00 | 0.55 / 1.00 / 0.65 | 0.00 / 0.00 / 0.00 |
+| 0.5 | 0.00 / 1.00 / 0.95 | 0.00 / 1.00 / 0.90 | 0.00 / 1.00 / 0.50 | 0.00 / 0.00 / 0.05 |
+| 1.0 | 0.00 / 0.40 / 0.05 | 0.00 / 0.30 / 0.05 | 0.00 / 0.10 / 0.00 | 0.00 / 0.00 / 0.00 |
 
 The false-alarm thresholds (99th-percentile peak over noise stars) are 1.83 σ_b for the
 loop, 0.052 for one-term Lomb–Scargle and 0.076 for three-term. Fewer than 0.1% of trial
@@ -145,12 +151,11 @@ periods had an empty phase bin.
   score uses 48 bin means and the single most persistent bar; Lomb–Scargle uses every
   point in a linear fit.
 - **The eclipsing-binary hypothesis is rejected.** The plan asked whether the loop would
-  find an eclipsing binary's true period where Lomb–Scargle finds half of it. Without the
-  check, Lomb–Scargle did find P/2 for 42 of 47 detected binaries (one term). But the
-  loop found the true period for only 5 of 100. Narrow eclipses make a lollipop, not a
-  loop: most bins sit at the out-of-eclipse level, and the loop is two thin excursions.
-  The harmonic check, not topology, is what fixes Lomb–Scargle's half periods (0 → 36
-  of 100).
+  find an eclipsing binary's true period where Lomb–Scargle finds half of it.
+  Lomb–Scargle did find P/2 for 42 of 47 detected binaries (one term). But the loop
+  found the true period for only 1 of 100 (5 with v2 of the check). Narrow eclipses make
+  a lollipop, not a loop: most bins sit at the out-of-eclipse level, and the loop is two
+  thin excursions.
 
 **Budget preview: wrong periods.** Real OGLE W_I = I − 1.55(V − I) for the 1806 LMC
 fundamental-mode Cepheids with I and V give, with catalog periods,
@@ -166,10 +171,96 @@ fraction:
   much that the clip never catches them.
 
 So the wrong-period entry is either negligible or catastrophic, with nothing in between.
-At the noise of real OGLE Cepheids, Lomb–Scargle with the harmonic check got 100 of 100
-synthetic Cepheids right at σ ≤ 0.2. Step 2 measures the real rate.
+Lomb–Scargle with the harmonic check got 100 of 100 synthetic Cepheids right at
+σ ≤ 0.5. Step 2 measures the real rate.
 
-### 2–7
+### 2. Real OGLE light curves ([recovered vs catalog](results/step2_recovered.png), [failures](results/step2_failures.png))
+Script: [step2.py](step2.py) (`compute`, then `plot`), log `results/step2_log.txt`.
+
+**Sample:**
+- every LMC classical Cepheid with an I light curve (3344, all modes);
+- all 203 Type II and 83 anomalous Cepheids;
+- fixed random draws of 500 RRab, 500 RRc, 200 RRd and 500 eclipsing binaries;
+- 5330 stars in all.
+
+The light curves have a median of 435 epochs (range 26–1548) over a median baseline of
+2375 d. Lomb–Scargle ran on every star. The loop ran on a 683-star subset (100 per class,
+all anomalous Cepheids), since it costs about 60 s a star. The scan took 101 min on 24
+workers, stretched by the laptop sleeping mid-run. It is resumable: each star is
+appended to `results/step2_rows.jsonl` as it finishes.
+
+**Fraction with the catalog period** (any mode, within 1/T), raw → after the harmonic
+check:
+
+| Class | N | LS 1 term | LS 3 terms | Loop (N) |
+|---|---|---|---|---|
+| Cepheid F | 1818 | 1.000 → 0.999 | 0.993 → 0.998 | 0.40 → 0.56 (100) |
+| Cepheid 1O | 1238 | 0.999 → 0.999 | 0.891 → 0.984 | 0.83 → 0.95 (100) |
+| Cepheid F/1O | 61 | 1.000 → 1.000 | 0.934 → 0.967 | — |
+| Cepheid 1O/2O | 206 | 1.000 → 1.000 | 0.990 → 1.000 | — |
+| Type II Cepheid | 203 | 0.985 → 0.985 | 0.852 → 0.897 | 0.63 → 0.78 (100) |
+| Anomalous Cepheid F / 1O | 62 / 21 | 1.000 / 1.000 | 1.000 / 1.000 | 0.21 → 0.37 / 0.38 → 0.67 |
+| RRab | 500 | 0.996 → 0.996 | 0.994 → 0.994 | 0.15 → 0.23 (100) |
+| RRc | 500 | 0.982 → 0.982 | 0.882 → 0.904 | 0.42 → 0.62 (100) |
+| RRd | 200 | 1.000 → 1.000 | 0.930 → 0.945 | — |
+| Eclipsing binary | 500 | 0.022 → 0.020 | 0.190 → 0.186 | 0.00 → 0.04 (100) |
+
+**Checks:**
+- **Agreement:** one-term Lomb–Scargle + check gets 99.94% of fundamental-mode Cepheids
+  (1817 of 1818). **PASS** against > 98%. The one miss, OGLE-LMC-CEP-0466, has a
+  catalog period of exactly 3.0000 d, so nightly sampling covers only three patches of
+  phase, and the check moved it to 1.5 d.
+- **The prediction:** step 1 said one-term Lomb–Scargle + check fails only below
+  A₁/σ ≈ 0.6–1.5. Real F Cepheids have a median A₁/rms of 21.9, and 0.1% are below
+  1.5, so at most 0.1% should fail. The observed rate is 0.06%. **PASS.**
+- **Aliases are aliases:** the plan's check fails as written. Only 4 of the 16 remaining
+  pulsator failures are named harmonics or aliases within one grid width. Looked at one
+  by one, all 16 are faint (A₁/rms < 1.9):
+  - 7 near-misses, the right peak off by 1–4 cycles over the baseline (a period error of
+    about 10⁻⁴);
+  - 5 daily aliases, f₀ ± 1/day, three of them just outside the tolerance;
+  - 2 low-amplitude Type II Cepheids whose peak sits at about 1 cycle/day, a nightly
+    systematic;
+  - 3 harmonics.
+- **31 missing light curves:** all 31 LMC Cepheids without an I light curve are
+  fundamental-mode, with a median period of 31.8 d (minimum 9.5 d). The stars that do
+  have light curves have a median period of 3.6 d, and only 125 are above 9.5 d. These
+  are probably the brightest stars, saturated in I. They're lost before period finding,
+  so they belong to the sample definition, not to this entry. They matter for the slope
+  and pivot in steps 4 and 6.
+
+**What failed: the harmonic check on real stars.** v2 of the check could also move to
+longer periods. On real stars it broke 84 correct Lomb–Scargle periods and fixed none:
+- 29 Type II Cepheids;
+- 14 F/1O double-mode Cepheids;
+- 13 RRd stars;
+- 12 RRc stars, plus 16 more among other classes.
+
+Every move was to kP, with χ² improvements from about 20 to over 1000. Real stars aren't strictly
+periodic: there's a second mode, Type II Cepheids alternate deep and shallow cycles,
+and periods drift over 6.5 years. Folding at kP splits the cycles into k interleaved
+groups, and their separate bin means soak up that extra variance. The synthetic stars
+were strictly periodic, so step 1 couldn't see this. Hence v3 (shorter periods only),
+which leaves every real pulsator alone and still lifts the loop on every class.
+
+**Eclipsing binaries.** Lomb–Scargle finds half the orbital period for 342 of 500 (two
+eclipses per orbit), and the rest are mostly low-signal stars (median A₁/rms = 0.3). This
+is now a step-3 decision: stars classified as eclipsing binaries get their period
+doubled.
+
+**The loop on real stars** is far behind Lomb–Scargle in every class: 23–95% against
+98–100% for pulsators. Many of its misses lie on the daily-alias curves (see the right panel of the
+recovered-vs-catalog figure).
+
+**Budget entry: wrong periods.** 1806 fundamental-mode Cepheids with catalog I and V.
+W_I = I − 1.55(V − I), with a 3σ-clipped linear Leavitt law at log P = 1:
+- catalog periods: W_I = 12.5788 − 3.3136 (log P − 1), rms 0.0770, 1727 kept;
+- label-free periods (one-term Lomb–Scargle + check): identical to four decimals, 1726
+  kept;
+- **bias −0.00002 mag, uncertainty 0.00033 mag** (200 paired bootstraps). That is
+  0.001% of the distance.
+
+### 3–7
 *Not started.*
 
 ## Caveats and corrections
@@ -192,17 +283,27 @@ in the code where it applies.
    files). Step 2 checks whether they're all of one class.
 5. **The step-1 runtime was underestimated.** One star takes 56 s on an idle machine.
    The 504-star scan took 42 min on 30 workers, with another session sharing the CPU.
-6. **The harmonic check's first version did harm.** It always moved to the lowest folded
-   χ², which changed correct Lomb–Scargle answers by noise alone, and Cepheid recoveries
-   dropped from 69 to 44. It now moves only past a threshold set on pure-noise stars.
-   The threshold comes from the Lomb–Scargle answers on those stars, because the loop
-   scans kept only each noise star's peak height, not its frequency.
+6. **The harmonic check needed three versions** (see steps 1 and 2):
+   - v1 always moved to the lowest folded χ², and broke correct Lomb–Scargle answers
+     on noise alone.
+   - v2 added a threshold set on pure-noise stars.
+   - On real stars, v2's moves to longer periods broke 84 correct periods, so v3 moves
+     to shorter periods only.
+
+   The threshold comes from the Lomb–Scargle answers on the noise stars, because the
+   loop scans kept only each noise star's peak height. It is in units of the best
+   fold's reduced χ², so that underestimated photometric errors don't trigger it.
 7. **The budget preview's cliff depends on the clipping algorithm.** An iterated 3σ clip
    starting from an unclipped least-squares fit breaks at 12–18% contamination. A robust
    starting point, such as a median-based fit, would move the cliff. Step 4 should use
    whichever fit the budget then adopts, and say so.
 8. **The step-1 recovery study is small:** 20 stars per entry, so each fraction has a
    binomial error of up to ±0.11.
+9. **The step-2 "correct" tolerance is one grid width, 1/T.** Seven faint pulsators miss
+   it by 1–4 cycles over the baseline. For a distance they're right, since their periods
+   are good to 10⁻⁴. They're counted as failures anyway.
+10. **The step-2 scan stored the v2 harmonic check.** `step2.py plot` redoes it with v3
+    from the light curves (about 1 minute), so the stored `*_chk` columns are stale.
 
 ## Reproducing
 
@@ -212,7 +313,10 @@ cd 11_Finding_Structure
 python step0.py                   # ~15 s
 python step1.py compute           # ~45 min on 30 cores; cached to results/step1_scans.npz
 python step1.py plot              # ~3 min (harmonic checks and the budget preview)
+python step2.py compute           # ~1 h on 24 workers; resumable
+python step2.py plot              # ~1 min
 python fold_explainer.py
+python loop_explainer.py
 ```
 
 The OGLE data comes from the HTTPS mirror above. Each catalog directory needs `README`,

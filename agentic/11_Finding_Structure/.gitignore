@@ -4,3 +4,5 @@ results/pysr/*/*.bak
 results/*.npz
 results/*.out
 __pycache__/
+results/*.jsonl
+results/*_progress.txt

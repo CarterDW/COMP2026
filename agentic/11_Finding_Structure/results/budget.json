@@ -1,0 +1,8 @@
+{
+  "wrong periods": {
+    "bias": -2.078755120749065e-05,
+    "uncertainty": 0.0003319416571026425,
+    "step": 2,
+    "how": "LMC F Cepheids (catalog classes, catalog I and V, W_I = I - 1.55(V-I)); 3-sigma-clipped linear PL at log P = 1; periods from Lomb-Scargle (1 term) + harmonic check vs the OGLE catalog; 200 paired bootstraps"
+  }
+}

@@ -1,0 +1,44 @@
+5330 stars; harmonic-check threshold 17.4 (from step 1's noise stars)
+epochs: median 435, range 26-1548; baseline median 2375 d
+catalog stars without an I light curve, by class: {'CEP F': 31}
+  their periods: median 31.8 d (min 9.5); F Cepheids with light curves: median 3.6 d, 125 above 9.5 d
+
+Fraction with the catalog period (any mode), raw -> after the harmonic check:
+  class          N         LS 1 term       LS 3 terms               loop (N)
+  CEP F       1818    1.000 -> 0.999   0.993 -> 0.998   0.400 -> 0.560 (100)
+  CEP 1O      1238    0.999 -> 0.999   0.891 -> 0.984   0.830 -> 0.950 (100)
+  CEP F/1O      61    1.000 -> 1.000   0.934 -> 0.967                      —
+  CEP 1O/2O    206    1.000 -> 1.000   0.990 -> 1.000                      —
+  CEP 2O        14    1.000 -> 1.000   0.714 -> 0.857                      —
+  T2CEP        203    0.985 -> 0.985   0.852 -> 0.897   0.630 -> 0.780 (100)
+  ACEP F        62    1.000 -> 1.000   1.000 -> 1.000    0.210 -> 0.371 (62)
+  ACEP 1O       21    1.000 -> 1.000   1.000 -> 1.000    0.381 -> 0.667 (21)
+  RRab         500    0.996 -> 0.996   0.994 -> 0.994   0.150 -> 0.230 (100)
+  RRc          500    0.982 -> 0.982   0.882 -> 0.904   0.420 -> 0.620 (100)
+  RRd          200    1.000 -> 1.000   0.930 -> 0.945                      —
+  ECL          500    0.022 -> 0.020   0.190 -> 0.186   0.000 -> 0.040 (100)
+
+Failures of LS 1 term after the check, by class and kind:
+  CEP F      half period 1
+  CEP 1O     daily alias 1
+  T2CEP      other 2, double period 1
+  RRab       other 1, half period 1
+  RRc        other 9
+  ECL        half period 342, other 79, period / 4 27, period / 3 11, period / 6 10, period / 5 6, period / 8 4, alias of half period 4, period / 7 3, period / 10 2, period x 5 1, daily alias 1
+
+CHECK F Cepheids, LS 1 term + check: 0.9994 correct (PASS against > 0.98)
+CHECK pulsator failures that are harmonics or aliases: 4 of 16
+
+A1 / rms at the catalog period (step 1's synthetic Cepheid: 6, 1.5, 0.6 at sigma = 0.05, 0.2, 0.5):
+  CEP F    median   21.9, 5th percentile  9.55, fraction below 1.5: 0.001
+  CEP 1O   median    9.8, 5th percentile  2.06, fraction below 1.5: 0.023
+  T2CEP    median    4.9, 5th percentile  1.10, fraction below 1.5: 0.099
+  RRab     median    2.7, 5th percentile  1.24, fraction below 1.5: 0.086
+  RRc      median    2.0, 5th percentile  0.88, fraction below 1.5: 0.190
+  ECL      median    0.3, 5th percentile  0.03, fraction below 1.5: 0.916
+CHECK step 1 predicts LS 1 term + check fails only below A1/sigma ~ 0.6-1.5, i.e. for at most 0.001 of F Cepheids; observed failure rate 0.0006
+
+BUDGET wrong periods: 1806 F Cepheids with I and V
+  catalog periods:    W_I = 12.5788 -3.3136(log P - 1), rms 0.0770, kept 1727
+  label-free periods: W_I = 12.5788 -3.3136(log P - 1), rms 0.0770, kept 1726
+  bias -0.00002 mag, bootstrap uncertainty 0.00033 mag (0.001% of distance)

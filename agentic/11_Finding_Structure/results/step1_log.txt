@@ -14,33 +14,45 @@ eclipsing: 0.1% of trial periods had an empty phase bin
   Lomb–Scargle, 1 term     0.052
   Lomb–Scargle, 3 terms    0.076
 
-harmonic check: 99th-percentile chi^2 improvement on noise stars = 18.5
+harmonic check: 99th-percentile chi^2 improvement on noise stars = 17.4
 
 Outcomes (all noise levels pooled; 'missed' = peak below the 1% threshold):
   cepheid   tda raw    : missed 57, correct 19, other 13, double period 11
-  cepheid   tda checked: missed 57, correct 31, double period 7, other 5
+  cepheid   tda recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 1.00 0.65 0.00 0.00 0.00
+  cepheid   tda checked: missed 57, correct 33, double period 5, other 5
   cepheid   ls1 raw    : correct 69, missed 29, other 2
-  cepheid   ls1 checked: correct 67, missed 29, other 4
+  cepheid   ls1 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 1.00 1.00 1.00 0.40 0.05
+  cepheid   ls1 checked: correct 69, missed 29, other 2
   cepheid   ls3 raw    : correct 60, missed 38, double period 1, other 1
-  cepheid   ls3 checked: correct 59, missed 38, other 2, double period 1
+  cepheid   ls3 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 1.00 1.00 0.95 0.05 0.00
+  cepheid   ls3 checked: correct 60, missed 38, double period 1, other 1
   rrab      tda raw    : missed 53, other 22, correct 18, double period 7
+  rrab      tda recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 0.95 0.55 0.00 0.00 0.00
   rrab      tda checked: missed 53, correct 30, other 13, double period 4
   rrab      ls1 raw    : correct 67, missed 33
+  rrab      ls1 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 1.00 1.00 1.00 0.30 0.05
   rrab      ls1 checked: correct 67, missed 33
   rrab      ls3 raw    : correct 60, missed 36, double period 3, other 1
+  rrab      ls3 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 1.00 1.00 0.90 0.05 0.05
   rrab      ls3 checked: correct 60, missed 36, double period 3, other 1
   rrc       tda raw    : missed 59, correct 22, other 11, double period 8
-  rrc       tda checked: missed 59, correct 29, double period 6, other 6
+  rrc       tda recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 0.95 0.55 0.00 0.00 0.00
+  rrc       tda checked: missed 59, correct 30, other 6, double period 5
   rrc       ls1 raw    : correct 62, missed 36, other 2
-  rrc       ls1 checked: correct 61, missed 36, other 2, double period 1
+  rrc       ls1 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 1.00 1.00 1.00 0.10 0.00
+  rrc       ls1 checked: correct 62, missed 36, other 2
   rrc       ls3 raw    : missed 40, correct 37, double period 13, other 10
-  rrc       ls3 checked: correct 41, missed 40, double period 13, other 6
+  rrc       ls3 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 0.95 0.65 0.50 0.00 0.00
+  rrc       ls3 checked: correct 42, missed 40, double period 13, other 5
   eclipsing tda raw    : missed 70, other 28, half period 2
-  eclipsing tda checked: missed 70, other 25, correct 5
+  eclipsing tda recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 0.05 0.00 0.00 0.00 0.00
+  eclipsing tda checked: missed 70, other 27, half period 2, correct 1
   eclipsing ls1 raw    : missed 53, half period 42, other 5
-  eclipsing ls1 checked: missed 53, correct 36, double period 4, other 4, half period 3
+  eclipsing ls1 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 0.00 0.00 0.00 0.00 0.00
+  eclipsing ls1 checked: missed 53, half period 42, other 5
   eclipsing ls3 raw    : missed 51, half period 46, other 2, correct 1
-  eclipsing ls3 checked: missed 51, correct 39, half period 5, double period 3, other 2
+  eclipsing ls3 recovered by sigma [0.05, 0.2, 0.5, 1.0, 1.5]: 0.00 0.00 0.05 0.00 0.00
+  eclipsing ls3 checked: missed 51, half period 46, other 2, correct 1
 
 Budget preview: 1806 of 1849 LMC F Cepheids have I and V
   oracle: W_I = 12.5788 -3.3136 (log P - 1), scatter 0.077, kept 1727

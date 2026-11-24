@@ -229,6 +229,11 @@ label-free classes against OGLE's.
   H₀ persistence is single-linkage clustering, so each bar's death is the linking length
   at which two classes merge.
 
+*Eclipsing-binary periods:* stars classified as eclipsing binaries get their period
+doubled. Lomb–Scargle finds half the orbit (two eclipses per cycle), and step 2 showed
+that a χ²-based doubling test breaks real pulsators. Report how many doubled periods
+match the catalog.
+
 *Budget — misclassification, two entries:* for (a) and (b) separately, Δμ from
 selecting "fundamental-mode classical Cepheids" with the label-free classes instead of
 OGLE's (periods from the oracle). For each, report how many first overtones, Type II

@@ -268,6 +268,8 @@ def plot():
                 ok &= pk > thr[mth]
                 fr = np.array([ok[sel & (sig_r == s)].mean() for s in SIGMAS])
                 if tag == "checked":
+                    say(f"  {kind:9s} {mth:3s} recovered by sigma {SIGMAS}: "
+                        + " ".join(f"{x:.2f}" for x in fr))
                     ax.errorbar(SIGMAS, fr, np.sqrt(fr * (1 - fr) / N_PER), color=M_COL[mth],
                                 marker="o", ms=6, lw=2, capsize=0, mec=SURF, label=M_LAB[mth])
                 else:
