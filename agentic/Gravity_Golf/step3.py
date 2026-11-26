@@ -4,6 +4,9 @@
     python step3.py --run b5 --bonus 5
     python step3.py --run b1 --resume             # continue a stopped run exactly
     python step3.py --figures                     # final figures from whatever runs exist
+    python step3.py --run t2_wide_s1 --tier 2 --init results/step3_ckpt/wide_s1_resume.pt --width 512 --depth 3 --lr 1e-4 --warmup 100
+                                                  # tier 2 (T_max = 20) from a tier-1 policy; tier-2 run names
+                                                  # start with "t2_" and get their own figures (--figures --tier 2)
     touch STOP                                    # every running job saves and exits (or Ctrl-C); the next
                                                   # start removes the file
 
@@ -42,6 +45,9 @@ ap.add_argument("--sig_min", type=float, nargs=2, default=[0.01, 0.01],
                 help="floor on the policy's spread in (theta [rad], log v0); 0 0 = no floor (runs before 2026-11-24 13:00)")
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--resume", action="store_true")
+ap.add_argument("--init", default="", help="start from this checkpoint's policy (same width and depth); a *_resume.pt "
+                                        "also brings Adam's moment estimates")
+ap.add_argument("--warmup", type=int, default=0, help="linear LR warmup over this many updates (for --init)")
 ap.add_argument("--figures", action="store_true")
 args = ap.parse_args()
 
@@ -174,9 +180,10 @@ RUN_COLS = ["#2a78d6", "#eb6834", "#1baf7a", "#6250d6", "#e87ba4", "#eda100", "#
 
 
 def read_runs():
+    """The runs of the current tier: tier-2 run names start with "t2_"."""
     runs = {}
     for f in sorted(os.listdir(RUNS)):
-        if f.endswith(".csv"):
+        if f.endswith(".csv") and f.startswith("t2_") == (args.tier == 2):
             with open(RUNS + f) as fh:
                 rows = list(csv.DictReader(fh))
             if rows:
@@ -195,7 +202,8 @@ def baselines():
             "CMA-ES 100 shots, 1–2 planets": 100 * np.mean(o["cma_first"][m] <= 100)}
 
 
-def draw_live(path=OUT + "step3_live.png", planned=None):
+def draw_live(path=None, planned=None):
+    path = path or OUT + ("step3_live.png" if args.tier == 1 else "step3_live_tier2.png")
     runs = read_runs()
     if not runs:
         return
@@ -258,7 +266,23 @@ def train():
     pol = Policy(h=args.width, depth=args.depth, sig_min=tuple(args.sig_min)).to(DEV)
     opt = torch.optim.Adam(pol.parameters(), lr=args.lr)
     sched = torch.optim.lr_scheduler.LambdaLR(
-        opt, lambda u: args.lr_end + (1 - args.lr_end) * 0.5 * (1 + math.cos(math.pi * min(u, args.updates) / args.updates)))
+        opt, lambda u: min(1.0, (u + 1) / args.warmup if args.warmup else 1.0) *
+        (args.lr_end + (1 - args.lr_end) * 0.5 * (1 + math.cos(math.pi * min(u, args.updates) / args.updates))))
+    assert args.run.startswith("t2_") == (args.tier == 2), "tier-2 run names start with t2_, tier-1 names don't"
+    if args.init and not args.resume:
+        ck = torch.load(args.init, weights_only=False)
+        assert (ck["args"]["width"], ck["args"]["depth"]) == (args.width, args.depth), \
+            f"--init network is {ck['args']['width']} x {ck['args']['depth']}, this run is {args.width} x {args.depth}"
+        pol.load_state_dict(ck["model"])
+        # A fresh Adam takes sign-like first steps of ~lr on every weight, which knocks a sharp pretrained aim far
+        # outside the hole (a tier-2 start from wide_s1 fell from 90% to 1% in one update). Warm moments avoid it.
+        if "opt" in ck:
+            opt.load_state_dict(ck["opt"])
+            for grp in opt.param_groups:               # this run's schedule, not the old run's
+                grp["initial_lr"] = args.lr
+                grp["lr"] = args.lr * sched.lr_lambdas[0](0)
+        print(f"initialized from {args.init} (tier {ck['args']['tier']}, update {ck['update']}"
+              f"{', with its Adam moments' if 'opt' in ck else ''})", flush=True)
     csv_path = RUNS + f"{args.run}.csv"
     start, t_used = 0, 0.0
     if args.resume:
@@ -358,6 +382,6 @@ def train():
 
 if __name__ == "__main__":
     if args.figures:
-        draw_live(OUT + "step3_learning.png", planned=args.updates)
+        draw_live(OUT + ("step3_learning.png" if args.tier == 1 else "step3_learning_tier2.png"), planned=args.updates)
     else:
         train()

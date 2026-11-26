@@ -23,7 +23,7 @@ def log(x=""):
 
 s3.draw_live(OUT + "step3_learning.png", planned=s3.args.updates)
 runs = sorted(os.path.basename(p)[:-4] for p in glob.glob(s3.RUNS + "*.csv"))
-runs = [r for r in runs if not ONLY or r in ONLY]
+runs = [r for r in runs if (not ONLY or r in ONLY) and not r.startswith("t2_")]   # tier-1 runs only
 data = s3.read_runs()
 
 # fixed showcase courses: the first test course with N = 1..4 that the straight shot can't sink
