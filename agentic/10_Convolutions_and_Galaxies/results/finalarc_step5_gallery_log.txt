@@ -1,0 +1,10 @@
+[dominant] 737 of 1859 detections are the brightest thing in their own window
+[flagged, dominant] msp        : all 16.8%; real catalog stars 17.7% (n = 96); real catalog galaxies 8.7% (n = 126); central Galaxy Zoo galaxies 0.4% (n = 279); no catalog object within 3 px 40.3% (n = 236)
+[flagged, dominant] energy     : all 15.2%; real catalog stars 11.5% (n = 96); real catalog galaxies 6.3% (n = 126); central Galaxy Zoo galaxies 0.0% (n = 279); no catalog object within 3 px 39.4% (n = 236)
+[flagged, dominant] mahalanobis: all 1.8%; real catalog stars 3.1% (n = 96); real catalog galaxies 0.8% (n = 126); central Galaxy Zoo galaxies 2.5% (n = 279); no catalog object within 3 px 0.8% (n = 236)
+[overlap, dominant] top 50: msp and energy share 44
+[overlap, dominant] top 50: msp and mahalanobis share 1
+[overlap, dominant] top 50: energy and mahalanobis share 0
+[by eye] msp         top 50: 42 faint, at the detection limit, 4 bright star, 2 compact galaxy, 1 other, 1 neighbor, pair or superposition; called star 15, galaxy 35
+[by eye] energy      top 50: 46 faint, at the detection limit, 2 compact galaxy, 1 bright star, 1 other; called star 14, galaxy 36
+[by eye] mahalanobis top 50: 18 neighbor, pair or superposition, 16 bright star, 11 large, edge-on or diffuse galaxy, 3 moving object or trail, 1 very red point source, 1 other; called star 25, galaxy 25

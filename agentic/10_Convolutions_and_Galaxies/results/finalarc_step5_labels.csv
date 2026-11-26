@@ -1,0 +1,151 @@
+score,rank,detection,category
+mahalanobis,1,1432,"neighbor, pair or superposition"
+mahalanobis,2,803,"neighbor, pair or superposition"
+mahalanobis,3,19,"neighbor, pair or superposition"
+mahalanobis,4,1161,moving object or trail
+mahalanobis,5,920,bright star
+mahalanobis,6,744,moving object or trail
+mahalanobis,7,99,bright star
+mahalanobis,8,1220,"neighbor, pair or superposition"
+mahalanobis,9,1349,"neighbor, pair or superposition"
+mahalanobis,10,422,"large, edge-on or diffuse galaxy"
+mahalanobis,11,1112,"large, edge-on or diffuse galaxy"
+mahalanobis,12,1706,"large, edge-on or diffuse galaxy"
+mahalanobis,13,1209,bright star
+mahalanobis,14,1100,"neighbor, pair or superposition"
+mahalanobis,15,976,moving object or trail
+mahalanobis,16,1096,"neighbor, pair or superposition"
+mahalanobis,17,1088,"neighbor, pair or superposition"
+mahalanobis,18,1530,bright star
+mahalanobis,19,137,"neighbor, pair or superposition"
+mahalanobis,20,669,bright star
+mahalanobis,21,800,bright star
+mahalanobis,22,1029,bright star
+mahalanobis,23,1735,bright star
+mahalanobis,24,84,bright star
+mahalanobis,25,81,bright star
+mahalanobis,26,913,"large, edge-on or diffuse galaxy"
+mahalanobis,27,468,"neighbor, pair or superposition"
+mahalanobis,28,1000,bright star
+mahalanobis,29,1255,"large, edge-on or diffuse galaxy"
+mahalanobis,30,366,"large, edge-on or diffuse galaxy"
+mahalanobis,31,420,"neighbor, pair or superposition"
+mahalanobis,32,709,"neighbor, pair or superposition"
+mahalanobis,33,66,bright star
+mahalanobis,34,69,bright star
+mahalanobis,35,131,"large, edge-on or diffuse galaxy"
+mahalanobis,36,764,bright star
+mahalanobis,37,144,"neighbor, pair or superposition"
+mahalanobis,38,185,"neighbor, pair or superposition"
+mahalanobis,39,1022,"neighbor, pair or superposition"
+mahalanobis,40,1738,bright star
+mahalanobis,41,598,very red point source
+mahalanobis,42,222,"neighbor, pair or superposition"
+mahalanobis,43,753,other
+mahalanobis,44,640,"large, edge-on or diffuse galaxy"
+mahalanobis,45,178,"large, edge-on or diffuse galaxy"
+mahalanobis,46,622,bright star
+mahalanobis,47,1835,"large, edge-on or diffuse galaxy"
+mahalanobis,48,650,"large, edge-on or diffuse galaxy"
+mahalanobis,49,668,"neighbor, pair or superposition"
+mahalanobis,50,810,"neighbor, pair or superposition"
+msp,1,1696,"faint, at the detection limit"
+msp,2,942,"faint, at the detection limit"
+msp,3,11,"faint, at the detection limit"
+msp,4,1574,"faint, at the detection limit"
+msp,5,1324,"faint, at the detection limit"
+msp,6,1717,"faint, at the detection limit"
+msp,7,1114,compact galaxy
+msp,8,661,"faint, at the detection limit"
+msp,9,1529,"faint, at the detection limit"
+msp,10,1765,"faint, at the detection limit"
+msp,11,61,"faint, at the detection limit"
+msp,12,778,"faint, at the detection limit"
+msp,13,1754,"faint, at the detection limit"
+msp,14,1440,bright star
+msp,15,408,"faint, at the detection limit"
+msp,16,980,"faint, at the detection limit"
+msp,17,613,compact galaxy
+msp,18,285,"faint, at the detection limit"
+msp,19,283,"faint, at the detection limit"
+msp,20,582,"faint, at the detection limit"
+msp,21,1419,"faint, at the detection limit"
+msp,22,1373,"faint, at the detection limit"
+msp,23,53,"faint, at the detection limit"
+msp,24,1388,"faint, at the detection limit"
+msp,25,46,"faint, at the detection limit"
+msp,26,687,"faint, at the detection limit"
+msp,27,1057,"faint, at the detection limit"
+msp,28,1436,other
+msp,29,659,"faint, at the detection limit"
+msp,30,1403,"faint, at the detection limit"
+msp,31,1053,"faint, at the detection limit"
+msp,32,1776,"faint, at the detection limit"
+msp,33,508,"faint, at the detection limit"
+msp,34,1311,"faint, at the detection limit"
+msp,35,810,"neighbor, pair or superposition"
+msp,36,478,"faint, at the detection limit"
+msp,37,926,"faint, at the detection limit"
+msp,38,916,"faint, at the detection limit"
+msp,39,273,bright star
+msp,40,1408,"faint, at the detection limit"
+msp,41,798,"faint, at the detection limit"
+msp,42,441,"faint, at the detection limit"
+msp,43,428,"faint, at the detection limit"
+msp,44,953,"faint, at the detection limit"
+msp,45,1013,"faint, at the detection limit"
+msp,46,216,bright star
+msp,47,54,"faint, at the detection limit"
+msp,48,1328,"faint, at the detection limit"
+msp,49,938,"faint, at the detection limit"
+msp,50,1616,bright star
+energy,1,942,"faint, at the detection limit"
+energy,2,1324,"faint, at the detection limit"
+energy,3,1717,"faint, at the detection limit"
+energy,4,1696,"faint, at the detection limit"
+energy,5,11,"faint, at the detection limit"
+energy,6,1574,"faint, at the detection limit"
+energy,7,1114,compact galaxy
+energy,8,1529,"faint, at the detection limit"
+energy,9,661,"faint, at the detection limit"
+energy,10,778,"faint, at the detection limit"
+energy,11,1754,"faint, at the detection limit"
+energy,12,285,"faint, at the detection limit"
+energy,13,408,"faint, at the detection limit"
+energy,14,1765,"faint, at the detection limit"
+energy,15,1388,"faint, at the detection limit"
+energy,16,1373,"faint, at the detection limit"
+energy,17,1440,bright star
+energy,18,61,"faint, at the detection limit"
+energy,19,659,"faint, at the detection limit"
+energy,20,687,"faint, at the detection limit"
+energy,21,46,"faint, at the detection limit"
+energy,22,53,"faint, at the detection limit"
+energy,23,582,"faint, at the detection limit"
+energy,24,283,"faint, at the detection limit"
+energy,25,1419,"faint, at the detection limit"
+energy,26,980,"faint, at the detection limit"
+energy,27,1776,"faint, at the detection limit"
+energy,28,1057,"faint, at the detection limit"
+energy,29,926,"faint, at the detection limit"
+energy,30,478,"faint, at the detection limit"
+energy,31,1053,"faint, at the detection limit"
+energy,32,1436,other
+energy,33,1013,"faint, at the detection limit"
+energy,34,1311,"faint, at the detection limit"
+energy,35,508,"faint, at the detection limit"
+energy,36,1328,"faint, at the detection limit"
+energy,37,1408,"faint, at the detection limit"
+energy,38,798,"faint, at the detection limit"
+energy,39,347,"faint, at the detection limit"
+energy,40,938,"faint, at the detection limit"
+energy,41,441,"faint, at the detection limit"
+energy,42,54,"faint, at the detection limit"
+energy,43,613,compact galaxy
+energy,44,498,"faint, at the detection limit"
+energy,45,32,"faint, at the detection limit"
+energy,46,689,"faint, at the detection limit"
+energy,47,428,"faint, at the detection limit"
+energy,48,1084,"faint, at the detection limit"
+energy,49,953,"faint, at the detection limit"
+energy,50,246,"faint, at the detection limit"

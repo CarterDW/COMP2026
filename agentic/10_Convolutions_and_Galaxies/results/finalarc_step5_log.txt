@@ -1,0 +1,24 @@
+[seed 0] PCA(256) keeps 90.3% of the trunk-feature variance
+[seed 1] PCA(256) keeps 90.1% of the trunk-feature variance
+[seed 2] PCA(256) keeps 89.9% of the trunk-feature variance
+[seed 3] PCA(256) keeps 89.4% of the trunk-feature variance
+[seed 4] PCA(256) keeps 93.4% of the trunk-feature variance
+[seed 5] PCA(256) keeps 90.2% of the trunk-feature variance
+[seed 6] PCA(256) keeps 90.0% of the trunk-feature variance
+[seed 7] PCA(256) keeps 90.7% of the trunk-feature variance
+[seed 8] PCA(256) keeps 89.7% of the trunk-feature variance
+[seed 9] PCA(256) keeps 90.1% of the trunk-feature variance
+[known] simulated test set: 1588 objects, 10-seed-mean accuracy 99.0%; thresholds from the 794-object calibration half, checked on the other 794
+[flagged] msp        : simulated known (check half) 4.4% (n = 794); real catalog stars 19.6% (n = 112); real catalog galaxies 8.3% (n = 217); central Galaxy Zoo galaxies 0.4% (n = 284); no catalog object within 3 px 40.4% (n = 1246); all real detections 29.3% (n = 1859)
+[flagged] energy     : simulated known (check half) 4.3% (n = 794); real catalog stars 13.4% (n = 112); real catalog galaxies 7.4% (n = 217); central Galaxy Zoo galaxies 0.0% (n = 284); no catalog object within 3 px 40.1% (n = 1246); all real detections 28.6% (n = 1859)
+[flagged] mahalanobis: simulated known (check half) 5.5% (n = 794); real catalog stars 3.6% (n = 112); real catalog galaxies 2.3% (n = 217); central Galaxy Zoo galaxies 3.2% (n = 284); no catalog object within 3 px 6.2% (n = 1246); all real detections 5.1% (n = 1859)
+[flagged] msp        : simulated check half by class: galaxies 2.8%, stars 7.4%
+[flagged] energy     : simulated check half by class: galaxies 2.9%, stars 6.7%
+[flagged] mahalanobis: simulated check half by class: galaxies 6.7%, stars 3.5%
+[overlap] top 50: msp and energy share 44
+[overlap] top 50: msp and mahalanobis share 0
+[overlap] top 50: energy and mahalanobis share 1
+[overlap] in all three top 50s: 0; distinct objects across the three: 105
+[top 50] msp        : SDSS galaxy 1, no SDSS object 49; called star 17, galaxy 33
+[top 50] energy     : SDSS galaxy 2, no SDSS object 48; called star 17, galaxy 33
+[top 50] mahalanobis: SDSS galaxy 2, SDSS star 2, central GZ galaxy 4, no SDSS object 42; called star 8, galaxy 42
