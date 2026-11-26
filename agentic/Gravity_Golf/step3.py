@@ -170,7 +170,7 @@ def _request_stop(signum, frame):
 
 # ------------------------------------------------------------------ live plot
 INK, INK2 = "#0b0b0b", "#52514e"
-RUN_COLS = ["#2a78d6", "#eb6834", "#1baf7a", "#6250d6", "#e87ba4", "#eda100"]
+RUN_COLS = ["#2a78d6", "#eb6834", "#1baf7a", "#6250d6", "#e87ba4", "#eda100", "#7a5a2e", "#0f8a8a", "#9a9a9a"]
 
 
 def read_runs():
@@ -199,6 +199,7 @@ def draw_live(path=OUT + "step3_live.png", planned=None):
     runs = read_runs()
     if not runs:
         return
+    assert len(runs) <= len(RUN_COLS), f"{len(runs)} runs but only {len(RUN_COLS)} colors: add colors to RUN_COLS"
     fig, axs = plt.subplots(1, 3, figsize=(16, 4.6), constrained_layout=True)
     for (name, d), col in zip(runs.items(), RUN_COLS):
         u = d["update"]
@@ -211,10 +212,8 @@ def draw_live(path=OUT + "step3_live.png", planned=None):
         e = ~np.isnan(d["test_all"])
         seen = np.mean([d[f"test_N{N}"] for N in TEST_NS if N in TRAIN_NS and N > 0], 0)   # 0 planets is trivial
         new = np.mean([d[f"test_N{N}"] for N in TEST_NS if N not in TRAIN_NS], 0)
-        axs[2].plot(u[e], 100 * seen[e], "o-", color=col, lw=2, ms=4, mec="white", mew=0.8,
-                    label=f"{name}: 1–2 planets (trained on)")
-        axs[2].plot(u[e], 100 * new[e], "--", color=col, lw=1.3, alpha=0.85,
-                    label=f"{name}: 3–4 planets (never seen)")
+        axs[2].plot(u[e], 100 * seen[e], "o-", color=col, lw=2, ms=4, mec="white", mew=0.8)
+        axs[2].plot(u[e], 100 * new[e], "--", color=col, lw=1.3, alpha=0.85)
     for name, y in baselines().items():
         axs[2].axhline(y, color=INK2, lw=0.9, ls=":")
         axs[2].text(axs[2].get_xlim()[0], y, f" {name} ({y:.1f}%)", color=INK2, fontsize=7.5, va="bottom")
@@ -231,7 +230,9 @@ def draw_live(path=OUT + "step3_live.png", planned=None):
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     axs[0].legend(frameon=False, fontsize=8)
-    axs[2].legend(frameon=False, fontsize=7.5, loc="center right")
+    axs[2].legend(handles=[plt.Line2D([], [], color=INK2, marker="o", lw=2, ms=4, label="1–2 planets (trained on)"),
+                           plt.Line2D([], [], color=INK2, ls="--", lw=1.3, label="3–4 planets (never seen)")],
+                  frameon=False, fontsize=8, loc="center right", bbox_to_anchor=(1, 0.5))
     fig.suptitle(f"Step 3 policy gradient, tier {args.tier} (T_max = {t_max():g}); faint = per update, bold = rolling mean; "
                  f"updated {time.strftime('%H:%M:%S')}", color=INK, fontsize=10)
     tmp = path + f".{os.getpid()}.tmp.png"
