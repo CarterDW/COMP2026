@@ -1,0 +1,4 @@
+an_wide_s0 at update 0: 8 batches x 4096 courses: mean pairwise cosine 0.99, signal-to-noise 9.82, batch gradient norm 4.8; top 1% of shots carry 15% of the per-shot |dR/da|
+an_wide_s0 at update 1000: 8 batches x 4096 courses: mean pairwise cosine 1.00, signal-to-noise 30.01, batch gradient norm 83.5; top 1% of shots carry 3% of the per-shot |dR/da|
+an_wide_s0 at update 2000: 8 batches x 4096 courses: mean pairwise cosine 1.00, signal-to-noise 5.60, batch gradient norm 35.5; top 1% of shots carry 3% of the per-shot |dR/da|
+local minima: the final policy misses 645 of 1000 1-2 planet test courses; 300 steps of gradient descent on each shot alone (Adam, lr 3e-3, from the policy's shot) sink 347 (54%); median d_min 0.657 -> 0.040 (hole radius 0.04). CMA-ES sinks all of them.

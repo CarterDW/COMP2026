@@ -1,0 +1,6 @@
+analytic an_wide_s0: final 1-2 planets 35.5% (best 36.7%), N=3 12.4%, N=4 13.8%; 22 min; non-finite gradients in 0.00% of shots
+analytic t2_an_wide_s0: final 1-2 planets 40.2% (best 42.5%), N=3 11.8%, N=4 10.6%; 22 min; non-finite gradients in 0.00% of shots
+tier 1: analytic an_wide_s0 reaches 95% of REINFORCE (PPO) floor_wide's final level (80.5%) at update never vs 1600
+tier 1: analytic an_wide_s0 reaches 95% of REINFORCE (PPO) wide_s1's final level (89.4%) at update never vs 1550
+tier 1: analytic an_wide_s0 reaches 95% of REINFORCE (PPO) wide_s2's final level (88.3%) at update never vs 1400
+tier 2: analytic t2_an_wide_s0 reaches 95% of REINFORCE (PPO) t2_wide_s1's final level (93.0%) at update never vs 0

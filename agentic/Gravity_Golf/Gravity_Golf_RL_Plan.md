@@ -364,6 +364,35 @@ is not needed for this. A JAX port is an optional extra, only worth it to learn 
 - The λ from the gradient-growth plot is consistent with the separation growth of
   neighboring trajectories (the same λ that step 5 uses).
 
+**Findings (2026-11-27), `step3b.py`, network 3 × 512, Adam 1e-4, 2000 updates per tier:**
+- **How the gradient is taken.** Forward mode, not backprop. Each shot depends only on its own
+  (θ, log v₀), so two tangents per shot give the exact per-shot gradient, and one backward pass through
+  the network finishes it. The tangent equations are written out by hand and run as a CUDA graph:
+  0.6 s per update, versus 7 s with eager forward-mode autodiff. No memory per step, so tier 2 needs no
+  gradient checkpointing. They match finite differences to 4e-10 and autodiff to 2e-13 (float64).
+- **The prediction fails, both halves.**
+  - Tier 1: analytic gradients plateau at **35%** of unseen 1–2-planet courses. REINFORCE (PPO) gets
+    85–94% in the same 2000 updates and the same ~22 min.
+  - Tier 2 (from the tier-1 policy): it does *not* break. It climbs to **40%**, because its shots stay
+    short, like the REINFORCE policy's (step 3).
+  - It does slightly better on unseen 3–4-planet courses (12–14% vs 3–11%).
+  - `results/step3b_learning.png`.
+- **Not gradient variance.** That was the plan's first suspect (`--variance`). Independent batches give
+  almost the same gradient: mean pairwise cosine 0.99–1.00, signal-to-noise 6–30, and the top 1% of
+  shots carry 3% of the gradient.
+- **Partly local minima.** Gradient descent on each missed shot alone, starting from the final
+  policy's shot, sinks 54% of the misses (median d_min 0.66 → 0.04); the other 46% stall. CMA-ES
+  sinks all of them. So d_min has real local minima (bending round the wrong side of a planet), and a
+  deterministic gradient can't hop out of them; REINFORCE's sampled shots can. The other half of the
+  gap is the shared network not following gradients that do work per course. Not pursued.
+- **Gradient growth (plot 2, `results/step3b_gradients.png`).** For random tier-2 shots, the median
+  |∂d_min/∂θ| does *not* grow with flight time; only the tail does (90th percentile ~ e^{0.24 t}). The
+  separation of shots still flying grows until t ≈ 10, then falls: the chaotic ones crash or escape
+  (step 1b's escape rate is 0.30), which leaves regular orbits behind. The λ check fails: 0.24 from
+  gradients vs 0.16 from separation, outside 25%. The chaos here is transient chaos, seen in the tail,
+  not a clean Lyapunov exponent for a typical shot.
+- Step 3b is done.
+
 *About 50 min.*
 
 ### 4. Deep Sets and a curriculum
