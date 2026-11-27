@@ -138,6 +138,23 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
   The collapse with ν = 1 has χ²/dof = 1.9 for L ≥ 16.
 - **For step 3:** a = ν/(1 + zν) = 0.320 ± 0.003 from this z, against 0.316 from z = 2.167.
 
+*Step 3 result (2026-11-27), `checks/kz_step3_kz.py`, 5/5 checks (L = 512, 30 replicas per ramp):*
+- **a = 0.316 ± 0.019** from ξ₂ at the crossing for τ_Q = 100–3000 (ξ̂ = 4–14). Kibble–Zurek with
+  z = 2.167 gives 0.316; step 2's z gives 0.320.
+- **Collapse:** ξ₂/τ_Q^0.316 against t/τ_Q^0.684 cuts the spread between τ_Q = 100–10⁴ from 0.385 to
+  0.051 (rms of log ξ). The excess energy Δu·τ_Q^0.316 collapses too, up to t ≈ t̂.
+- **Where it fails:** τ_Q = 3 and 10 sit above the power law (+8.2σ, +3.5σ); τ_Q = 30 is already on
+  it. τ_Q = 10⁴ at L = 128 (ξ̂ ≈ L/7.5) reads 41.9 ± 12.2, against 17.2 ± 2.0 at L = 512. That is
+  upward and only +2.0σ (240 replicas): a marginal pass.
+- **Hubble cooling** (T ∝ t^-1/2, t_c = 500) matches the τ_Q = 1000 ramp at T_c: 7.0 ± 0.5 vs 7.9 ± 0.6.
+- **ξ₂ estimator change:** the plan's two-point formula sqrt(S(0)/S(k_min) − 1)/(2 sin(k_min/2)) is pure
+  noise at L = 512 ≫ ξ: S(0) and S(k_min) differ by ~0.4% and each mode fluctuates by 100%. ξ₂ comes from an
+  Ornstein–Zernike fit to 1/S(k) over 0 < k ≤ 1/ξ instead, the same second-moment length. Checked: 6.05 at
+  1.1 T_c, L = 256, against ~6.2 exact.
+- **Signature figure:** `checks/plots/kz_step3_kz.png`. Snapshots at t̂ for τ_Q = 30–30000, windows 16 ξ̂
+  wide, block-averaged to one 43 × 43 grid; they look alike. Without the block average, thermal noise
+  near T_c (the slow ramps are still at 0.96 T_c at t̂) hides the likeness.
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs

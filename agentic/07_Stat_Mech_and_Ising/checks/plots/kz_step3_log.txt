@@ -1,0 +1,13 @@
+--- Kibble-Zurek step 3: the crossing (checkerboard Glauber, L = 512) ---
+[PASS] check_runs
+         tau_Q = 30: xi_2(0) = 2.74 +/- 0.05; tau_Q = 100: xi_2(0) = 4.05 +/- 0.08; tau_Q = 300: xi_2(0) = 5.51 +/- 0.16; tau_Q = 1000: xi_2(0) = 7.92 +/- 0.55; tau_Q = 3000: xi_2(0) = 13.64 +/- 1.26; tau_Q = 10000: xi_2(0) = 17.15 +/- 2.02; tau_Q = 30000: xi_2(0) = 32.33 +/- 2.54
+[PASS] check_exponent
+         a = 0.316 +/- 0.019 from tau_Q = 100-3000 (largest xi_hat 13.6 = L/38); expected 0.316 (z = 2.167) or 0.32 +/- 0.003 (step 2's z)
+[PASS] check_collapse
+         rms spread of log xi_2 between tau_Q = 100-10000: 0.385 against T alone, 0.051 after rescaling by tau_Q^0.316 and t / tau_Q^0.684 (t/t_hat in [-2, 1])
+[PASS] check_failures
+         tau_Q = 3: xi_2(0) = 1.43 +/- 0.01 vs power law 1.32 (+8.2 sigma); tau_Q = 10: xi_2(0) = 2.03 +/- 0.03 vs power law 1.93 (+3.5 sigma); tau_Q = 30: xi_2(0) = 2.74 +/- 0.05 vs power law 2.74 (+0.0 sigma); tau_Q = 10000: L = 512 gives 17.15 +/- 2.02, L = 128 (240 replicas) 41.91 +/- 12.15 (+2.0 sigma; xi_hat = L/7.5)
+[PASS] check_hubble
+         xi_2 at T_c: Hubble cooling 7.01 +/- 0.48, linear ramp tau_Q = 1000 7.92 +/- 0.55 (-1.2 sigma)
+5/5 passed.
+
