@@ -1,0 +1,24 @@
+--- Kibble-Zurek step 4a: coarsening after an instant quench (checkerboard Glauber) ---
+[PASS] check_droplet
+         R0 = 20: vanishes at t = 312 +/- 8 sweeps; area curvature 0.003 A0; R0 = 40: vanishes at t = 1428 +/- 36 sweeps; area curvature 0.118 A0; R0 = 80: vanishes at t = 5768 +/- 139 sweeps; area curvature 0.023 A0; t_vanish ~ R0^2.10 (Allen-Cahn: 2)
+[FAIL] check_growth
+         t = 30-1000: l from S(k) ~ t^0.430, 1/Delta u ~ t^0.467 (Allen-Cahn 1/2); l(1000) = 165.5 = L/3, l(10^4) = 354
+[PASS] check_scaling_porod
+         scaling collapse t = 100-1000: rms spread of log(S/l^2) on k l = 0.5-5 is 0.043; Porod tail slope over k l = 6-20 (k < 0.6): -3.17 (expected -3)
+    T = 0 batch 0: 3000 sweeps
+    T = 0 batch 1: 2600 sweeps
+    T = 0 batch 2: 2600 sweeps
+    T = 0 batch 3: 2700 sweeps
+Traceback (most recent call last):
+  File "/home/carterw/COMP2026/agentic/07_Stat_Mech_and_Ising/checks/kz_step4_coarsening.py", line 266, in <module>
+    run("Kibble-Zurek step 4a: coarsening after an instant quench (checkerboard Glauber)",
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        [check_droplet, check_growth, check_scaling_porod, check_zero_T])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/carterw/COMP2026/agentic/07_Stat_Mech_and_Ising/checks/_runner.py", line 15, in run
+    ok, detail = check()
+                 ~~~~~^^
+  File "/home/carterw/COMP2026/agentic/07_Stat_Mech_and_Ising/checks/kz_step4_coarsening.py", line 207, in check_zero_T
+    e = np.sqrt(p * (1 - p) / len(p))
+                              ~~~^^^
+TypeError: object of type 'numpy.float64' has no len()

@@ -1,0 +1,21 @@
+--- Kibble-Zurek step 5: slow quench into the ordered phase ---
+    tau_Q = 10, L = 1024: l_end = 19.1, Delta u_end = 0.4526
+    tau_Q = 30, L = 1024: l_end = 30.8, Delta u_end = 0.2756
+    tau_Q = 100, L = 1024: l_end = 50.7, Delta u_end = 0.1594
+    tau_Q = 300, L = 1024: l_end = 81.6, Delta u_end = 0.0969
+    tau_Q = 1000, L = 1024: l_end = 136.2, Delta u_end = 0.0565
+    tau_Q = 3000, L = 1024: l_end = 228.0, Delta u_end = 0.0331
+    tau_Q = 10000, L = 1024: l_end = 377.2, Delta u_end = 0.0186
+    tau_Q = 1000, L = 512: l_end = 128.3, Delta u_end = 0.0562
+[PASS] check_runs
+         tau_Q = 10: l_end = 19.1; tau_Q = 30: l_end = 30.8; tau_Q = 100: l_end = 50.7; tau_Q = 300: l_end = 81.6; tau_Q = 1000: l_end = 136.2; tau_Q = 3000: l_end = 228.0; tau_Q = 10000: l_end = 377.2
+[PASS] check_exponent
+         over tau_Q = 10-300 (l_end < L/8): l_end ~ tau_Q^0.426, 1/Delta u_end ~ tau_Q^0.453; slow ramps only (tau_Q >= 300): nan. KZ 0.316, coarsening / Biroli et al. 0.5
+[PASS] check_model
+         B = 1.218 +/- 0.033 (step 3), C = 0.868 (step 4); measured / predicted Delta u_end by tau_Q: 10: 0.79, 30: 0.84, 100: 0.91, 300: 0.97, 1000: 1.05, 3000: 1.08, 10000: 1.11
+[PASS] check_finite_size
+         tau_Q = 1000: Delta u_end = 0.0565 (L = 1024, 4 replicas) vs 0.0562 (L = 512, 16 replicas)
+[PASS] check_lesson
+         tau_Q = 10: naive KZ / actual = 1.3; tau_Q = 30: naive KZ / actual = 1.5; tau_Q = 100: naive KZ / actual = 1.8; tau_Q = 300: naive KZ / actual = 2.1; tau_Q = 1000: naive KZ / actual = 2.4; tau_Q = 3000: naive KZ / actual = 2.9; tau_Q = 10000: naive KZ / actual = 3.6
+5/5 passed.
+

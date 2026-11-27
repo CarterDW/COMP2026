@@ -1,0 +1,142 @@
+11-26 03:32:13 monitor start
+started seed 1 (pid 1402831), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87.log
+started seed 2 (pid 1402833), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87.log
+started seed 3 (pid 1402835), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87.log
+started seed 4 (pid 1402837), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87.log
+started seed 5 (pid 1402839), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed5_pl200_inner1.87.log
+started seed 6 (pid 1402841), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed6_pl200_inner1.87.log
+started seed 7 (pid 1402843), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed7_pl200_inner1.87.log
+started seed 8 (pid 1402845), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed8_pl200_inner1.87.log
+started seed 1 (pid 1402850), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87_frag.log
+started seed 2 (pid 1402852), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87_frag.log
+started seed 3 (pid 1402854), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87_frag.log
+started seed 4 (pid 1402856), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87_frag.log
+started seed 5 (pid 1402858), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed5_pl200_inner1.87_frag.log
+started seed 6 (pid 1402860), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed6_pl200_inner1.87_frag.log
+started seed 7 (pid 1402862), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed7_pl200_inner1.87_frag.log
+started seed 8 (pid 1402864), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed8_pl200_inner1.87_frag.log
+started seed 1 (pid 1402869), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87_frag_nogiant.log
+started seed 2 (pid 1402871), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87_frag_nogiant.log
+started seed 3 (pid 1402873), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87_frag_nogiant.log
+started seed 4 (pid 1402875), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87_frag_nogiant.log
+started seed 1 (pid 1402880), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_inner1.87_frag_nested.log
+started seed 2 (pid 1402882), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_inner1.87_frag_nested.log
+started seed 3 (pid 1402884), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_inner1.87_frag_nested.log
+started seed 4 (pid 1402886), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_inner1.87_frag_nested.log
+started seed 1 (pid 1402891), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87_frag_ecc3_nested.log
+started seed 2 (pid 1402893), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87_frag_ecc3_nested.log
+started seed 3 (pid 1402895), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87_frag_ecc3_nested.log
+started seed 4 (pid 1402897), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87_frag_ecc3_nested.log
+started seed 1 (pid 1402902), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87_frag_ecc0.333_nested.log
+started seed 2 (pid 1402904), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87_frag_ecc0.333_nested.log
+started seed 3 (pid 1402906), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87_frag_ecc0.333_nested.log
+started seed 4 (pid 1402908), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87_frag_ecc0.333_nested.log
+11-26 03:34:13 solar: 32 runs running (expect 32), reniced to +10; RAM avail 507 MB
+11-26 03:34:13 golf: started floor_s1 (--bonus 1 --resume)
+11-26 03:34:35 golf: floor_s1 ended: floor_s1 finished 2000 updates in 2672 s
+11-26 03:34:35 golf: started floor_s2 (--bonus 1 --resume)
+11-26 03:34:51 golf: floor_s2 ended: floor_s2 finished 2000 updates in 1175 s
+11-26 03:34:51 golf: queue done
+11-26 03:42:14 solar: run count 32 -> 30. Finished so far: 5
+11-26 03:42:14   last lines of recently changed logs:
+11-26 03:42:14   rung6c_seed3_pl200_inner1.87_frag_ecc3_nested.log: stopped on request at 2.30 Myr; checkpoint saved (continue with --resume)
+11-26 03:42:14   rung6c_seed4_pl200_inner1.87_frag_ecc3_nested.log: stopped on request at 2.36 Myr; checkpoint saved (continue with --resume)
+11-26 03:43:14 solar: run count 30 -> 29. Finished so far: 5
+11-26 03:43:14   last lines of recently changed logs:
+11-26 03:43:14   rung6c_seed1_pl200_inner1.87_frag_ecc3_nested.log: stopped on request at 2.30 Myr; checkpoint saved (continue with --resume)
+11-26 03:44:14 solar: run count 29 -> 28. Finished so far: 5
+11-26 03:44:14   last lines of recently changed logs:
+11-26 03:44:14   rung6c_seed1_pl200_inner1.87_frag_ecc3_nested.log: stopped on request at 2.30 Myr; checkpoint saved (continue with --resume)
+11-26 04:04:14 progress: 28 solar runs; Myr range 1.60-12.90; RAM avail 1880 MB, headroom 4984 MB
+11-26 04:34:15 progress: 28 solar runs; Myr range 1.60-13.20; RAM avail 1936 MB, headroom 5012 MB
+11-26 05:04:16 progress: 28 solar runs; Myr range 1.70-13.50; RAM avail 1926 MB, headroom 4988 MB
+11-26 05:34:16 progress: 28 solar runs; Myr range 1.70-13.80; RAM avail 1947 MB, headroom 5010 MB
+11-26 06:04:17 progress: 28 solar runs; Myr range 1.70-14.10; RAM avail 1913 MB, headroom 4984 MB
+11-26 06:34:18 progress: 28 solar runs; Myr range 1.80-14.40; RAM avail 2027 MB, headroom 4977 MB
+11-26 07:04:18 progress: 28 solar runs; Myr range 1.80-14.70; RAM avail 2002 MB, headroom 4951 MB
+11-26 07:34:19 progress: 28 solar runs; Myr range 1.90-15.00; RAM avail 2000 MB, headroom 4957 MB
+11-26 08:04:20 progress: 28 solar runs; Myr range 1.90-15.30; RAM avail 2055 MB, headroom 5001 MB
+11-26 08:34:20 progress: 28 solar runs; Myr range 2.00-15.50; RAM avail 2004 MB, headroom 4941 MB
+11-26 09:04:21 progress: 28 solar runs; Myr range 2.00-15.80; RAM avail 2024 MB, headroom 4953 MB
+11-26 09:34:22 progress: 28 solar runs; Myr range 2.08-16.00; RAM avail 1560 MB, headroom 4808 MB
+11-26 10:04:22 progress: 28 solar runs; Myr range 2.08-16.30; RAM avail 1650 MB, headroom 4847 MB
+11-26 10:34:23 progress: 28 solar runs; Myr range 2.08-16.50; RAM avail 1674 MB, headroom 4846 MB
+11-26 11:04:24 progress: 28 solar runs; Myr range 2.08-16.80; RAM avail 1637 MB, headroom 4797 MB
+11-26 11:34:24 progress: 28 solar runs; Myr range 2.08-17.10; RAM avail 1668 MB, headroom 4782 MB
+11-26 12:04:25 progress: 28 solar runs; Myr range 2.08-17.40; RAM avail 1670 MB, headroom 4765 MB
+11-26 12:34:26 progress: 28 solar runs; Myr range 2.08-17.70; RAM avail 1697 MB, headroom 4789 MB
+11-26 13:04:27 progress: 28 solar runs; Myr range 2.08-18.00; RAM avail 3711 MB, headroom 4450 MB
+11-26 13:34:28 progress: 28 solar runs; Myr range 2.08-18.20; RAM avail 3318 MB, headroom 3321 MB
+11-26 14:04:29 progress: 28 solar runs; Myr range 2.08-18.40; RAM avail 4902 MB, headroom 4908 MB
+11-26 14:34:29 progress: 28 solar runs; Myr range 2.08-18.70; RAM avail 4832 MB, headroom 4842 MB
+11-26 15:04:30 progress: 28 solar runs; Myr range 2.08-19.00; RAM avail 4804 MB, headroom 4811 MB
+11-26 15:34:31 progress: 28 solar runs; Myr range 2.08-19.20; RAM avail 4793 MB, headroom 4799 MB
+11-26 16:04:31 progress: 28 solar runs; Myr range 2.08-19.50; RAM avail 4782 MB, headroom 4788 MB
+11-26 16:34:32 progress: 28 solar runs; Myr range 2.08-19.70; RAM avail 4717 MB, headroom 4722 MB
+11-26 17:03:33 solar: run count 28 -> 27. Finished so far: 6
+11-26 17:03:33   last lines of recently changed logs:
+11-26 17:03:33   rung6c_seed2_inner1.87_frag_nested.log: done in 48607 s; saved /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c
+11-26 17:04:33 progress: 27 solar runs; Myr range 2.08-19.50; RAM avail 5192 MB, headroom 5335 MB
+11-26 17:34:33 progress: 27 solar runs; Myr range 2.08-19.80; RAM avail 5213 MB, headroom 5360 MB
+11-26 17:45:34 solar: run count 27 -> 26. Finished so far: 7
+11-26 17:45:34   last lines of recently changed logs:
+11-26 17:45:34   rung6c_seed2_pl200_inner1.87_frag.log: t =  11.80 Myr ( 51175 s): 17 embryos, 91 planetesimals, 2 fragments (2 slots used), 68 collisions [43 10 13 1 1], large
+11-26 18:04:34 progress: 26 solar runs; Myr range 2.08-17.20; RAM avail 5674 MB, headroom 5960 MB
+11-26 18:34:35 progress: 26 solar runs; Myr range 2.08-17.40; RAM avail 5709 MB, headroom 5993 MB
+11-26 19:04:35 progress: 26 solar runs; Myr range 2.08-17.50; RAM avail 5628 MB, headroom 5915 MB
+11-26 19:16:36 kill switch: pausing everything
+stop requested; waiting for the runs to checkpoint...
+all runs stopped and checkpointed
+11-26 19:19:36 all paused; monitor exit
+11-27 01:18:36 monitor start
+started seed 1 (pid 1669113), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87.log
+started seed 2 (pid 1669115), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87.log
+started seed 3 (pid 1669117), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87.log
+started seed 4 (pid 1669119), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87.log
+started seed 5 (pid 1669121), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed5_pl200_inner1.87.log
+started seed 6 (pid 1669123), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed6_pl200_inner1.87.log
+started seed 7 (pid 1669125), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed7_pl200_inner1.87.log
+started seed 8 (pid 1669127), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed8_pl200_inner1.87.log
+started seed 1 (pid 1669132), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87_frag.log
+started seed 2 (pid 1669134), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87_frag.log
+started seed 3 (pid 1669136), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87_frag.log
+started seed 4 (pid 1669138), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87_frag.log
+started seed 5 (pid 1669140), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed5_pl200_inner1.87_frag.log
+started seed 6 (pid 1669142), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed6_pl200_inner1.87_frag.log
+started seed 7 (pid 1669144), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed7_pl200_inner1.87_frag.log
+started seed 8 (pid 1669146), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed8_pl200_inner1.87_frag.log
+started seed 1 (pid 1669151), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87_frag_nogiant.log
+started seed 2 (pid 1669153), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87_frag_nogiant.log
+started seed 3 (pid 1669155), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87_frag_nogiant.log
+started seed 4 (pid 1669157), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87_frag_nogiant.log
+started seed 1 (pid 1669162), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_inner1.87_frag_nested.log
+started seed 2 (pid 1669164), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_inner1.87_frag_nested.log
+started seed 3 (pid 1669166), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_inner1.87_frag_nested.log
+started seed 4 (pid 1669168), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_inner1.87_frag_nested.log
+started seed 1 (pid 1669173), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed1_pl200_inner1.87_frag_ecc0.333_nested.log
+started seed 2 (pid 1669175), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed2_pl200_inner1.87_frag_ecc0.333_nested.log
+started seed 3 (pid 1669177), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed3_pl200_inner1.87_frag_ecc0.333_nested.log
+started seed 4 (pid 1669179), log: /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c_seed4_pl200_inner1.87_frag_ecc0.333_nested.log
+11-27 01:20:36 solar: 26 runs running (expect 32), reniced to +10; RAM avail 490 MB
+11-27 01:50:37 progress: 26 solar runs; Myr range 2.08-17.80; RAM avail 2538 MB, headroom 3931 MB
+11-27 02:20:38 progress: 26 solar runs; Myr range 2.08-17.90; RAM avail 3823 MB, headroom 4360 MB
+11-27 02:50:39 progress: 26 solar runs; Myr range 2.08-18.00; RAM avail 5131 MB, headroom 5431 MB
+11-27 03:20:40 progress: 26 solar runs; Myr range 2.08-18.20; RAM avail 3832 MB, headroom 3946 MB
+11-27 03:50:41 progress: 26 solar runs; Myr range 2.08-18.30; RAM avail 3234 MB, headroom 3299 MB
+11-27 04:20:43 progress: 26 solar runs; Myr range 2.08-18.40; RAM avail 3578 MB, headroom 3619 MB
+11-27 04:50:44 progress: 26 solar runs; Myr range 2.08-18.60; RAM avail 3861 MB, headroom 3879 MB
+11-27 05:20:45 progress: 26 solar runs; Myr range 2.08-18.70; RAM avail 3873 MB, headroom 3885 MB
+11-27 05:50:46 progress: 26 solar runs; Myr range 2.08-18.90; RAM avail 3737 MB, headroom 3762 MB
+11-27 06:20:47 progress: 26 solar runs; Myr range 2.08-19.00; RAM avail 4426 MB, headroom 4432 MB
+11-27 06:50:48 progress: 26 solar runs; Myr range 2.08-19.20; RAM avail 3398 MB, headroom 3415 MB
+11-27 07:20:49 progress: 26 solar runs; Myr range 2.08-19.30; RAM avail 4194 MB, headroom 4201 MB
+11-27 07:50:50 progress: 26 solar runs; Myr range 2.08-19.50; RAM avail 5559 MB, headroom 5564 MB
+11-27 08:20:50 progress: 26 solar runs; Myr range 2.08-19.60; RAM avail 5627 MB, headroom 5634 MB
+11-27 08:50:51 progress: 26 solar runs; Myr range 2.08-19.80; RAM avail 5594 MB, headroom 5600 MB
+11-27 09:09:51 solar: run count 26 -> 25. Finished so far: 8
+11-27 09:09:51   last lines of recently changed logs:
+11-27 09:09:51   rung6c_seed3_pl200_inner1.87.log: t =  18.10 Myr ( 28263 s): 12 embryos, 73 planetesimals, 0 fragments (0 slots used), 62 collisions, largest [0.8  0.64 0
+11-27 09:20:52 progress: 25 solar runs; Myr range 2.08-18.10; RAM avail 5923 MB, headroom 6209 MB
+11-27 09:50:52 progress: 25 solar runs; Myr range 2.08-18.40; RAM avail 5907 MB, headroom 6195 MB
+11-27 10:20:53 progress: 25 solar runs; Myr range 2.08-18.70; RAM avail 5919 MB, headroom 6208 MB
+11-27 10:50:54 progress: 25 solar runs; Myr range 2.08-19.00; RAM avail 2430 MB, headroom 2440 MB

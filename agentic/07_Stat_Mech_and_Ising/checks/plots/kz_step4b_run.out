@@ -1,0 +1,13 @@
+--- Defects step 4b: conserved dynamics (Kawasaki) ---
+[PASS] check_conservation
+         max |M(t) - M(0)| over 1000 sweeps x 8 replicas at T/T_c = 0.5, 1, 2: 0
+[FAIL] check_exact_4x4
+         12870 states with M = 0; T = 2.0: chi^2 = 9347 for 6732 dof (p = 0.00); T = 3.5: chi^2 = 12080 for 12108 dof (p = 0.57)
+[PASS] check_canonical
+         T = 1.5 T_c: L = 32: u(M = 0) = -0.67827, u(canonical) = -0.68515, difference +0.00688 +/- 0.00043; L = 64: u(M = 0) = -0.68346, u(canonical) = -0.68491, difference +0.00145 +/- 0.00045; ratio L=64/L=32 0.21 (1/N scaling: 0.25)
+    Kawasaki L = 256 to 100000 sweeps: 792 s
+[PASS] check_huse
+         Kawasaki at 0.7 T_c, L = 256: l(10^5) = 33.8; effective exponent 0.271 at l = 28.3; Huse extrapolation n_eff = 0.318 -1.26/l -> 0.318 at 1/l = 0 (Lifshitz-Slyozov 1/3). Glauber at 0.7 T_c, same L: l ~ t^0.427 (t = 30-1000)
+3/4 passed.
+
+[vost#0:0/libx264 @ 0x6267d92f11c0] Multiple -pix_fmt options specified for stream 0, only the last option '-pix_fmt yuv420p' will be used.
