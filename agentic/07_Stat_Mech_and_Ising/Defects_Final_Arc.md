@@ -231,6 +231,29 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
 - **z = 2.02:** τ_int(M²) at T = 0.6 is 61, 231 and 999 sweeps for L = 16, 32, 64.
 - **Finite size:** τ_Q = 10⁴ at L = 128 agrees with L = 256 (+0.8σ).
 
+*Step 8 result (2026-11-27), `checks/kz_step8_xy_coarsening.py`, 4/4 checks (XY Metropolis, step size tuned
+at T = 0.3 then frozen):*
+- **One pair:** two oppositely oriented pairs (zero dipole, so no seam vortices) annihilate in 381, 1668, 8185 and
+  49908 sweeps for R₀ = 10, 20, 40, 80. R₀² ln(R₀/a) fits with χ²/dof = 2.0 (a = 0.89), against 5.6 for pure R₀².
+  A free power law gives R₀^2.34.
+- **After a quench to T = 0.3 (L = 256, 16 replicas):** n_v follows A ln(t/t₀)/t from t = 100 to 10⁴
+  (χ²/dof = 0.4). Pure 1/t gives 61, its residuals trend with log t (r = +0.81), and a free power law gives t^-0.84.
+- **Total charge:** zero in all 864 frames × replicas.
+- **Structure factor:** S/ℓ² vs kℓ collapses for t = 100–3000 (rms 0.083). Note: ℓ = 2π/⟨k⟩ grows as
+  (t/ln t)^0.43, short of the predicted 1/2 (t^0.36 as a pure power law); not pursued.
+- **Movie:** `checks/plots/kz_step8_movie.{mp4,gif}`.
+
+*Step 9 result (2026-11-27), `checks/kz_step9_vortices.py`, 4/4 checks:*
+- **Setup:** complex φ⁴ in 2D on the GPU (float64), β = 0 with α = 1 (point defects; also the physical value),
+  λ = 0.25, 4096² to η = 2048.
+- **Checks:** the torch kernel matches numpy to 2e-15. A static vortex (radial profile from solve_bvp) stays put,
+  and its energy within R grows as π v² ln R (−0.3%). Flat-space energy is second order (ratio 3.94). A first
+  version sampled energies at different times for the two dt and read 7.2.
+- **Vortices per horizon area** n_v η² climb slowly: about 1 → 2.5 over η = 100–1000 in the radiation era, a
+  slope of 0.58 per ln η, and faster in flat space. The XY Metropolis vortices of step 8 have n_v·t rising only
+  as ln t. Same symmetry, different dynamics, different late-time counts.
+- **Figure:** `checks/plots/kz_step9_vortices.png`.
+
 *Step 10 result (2026-11-27), `checks/kz_step10_strings.py`, 4/4 checks (run before step 9's figure was final):*
 - **Setup:** global strings, complex φ⁴ in 3D on the GPU (torch, float32 for production), radiation era, β = 0 with
   α = 2. That is the PRS rule for strings, also the physical value, and exactly Gorghetto, Hardy & Villadoro's

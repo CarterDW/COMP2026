@@ -1,0 +1,15 @@
+step size tuned at T = 0.3: delta = 0.850 rad (then frozen)
+--- Defects step 8: XY coarsening and vortex-pair annihilation ---
+    R0 = 40, L = 240: t_ann = 8185 +/- 2676 sweeps (0 not annihilated), 832 s
+    R0 = 80, L = 480: t_ann = 49908 +/- 17245 sweeps (0 not annihilated), 7133 s
+[PASS] check_pairs
+         R0 = 10: 381 +/- 46 (16 pairs); R0 = 20: 1668 +/- 86 (16 pairs); R0 = 40: 8185 +/- 691 (16 pairs); R0 = 80: 49908 +/- 6518 (8 pairs); R0^2 ln(R0/a): a = 0.89, chi^2/dof = 2.0; pure R0^2: chi^2/dof = 5.6; free power law: R0^2.34
+    coarsening L = 256, 16 replicas, to 10000 sweeps: 836 s
+[PASS] check_charge
+         max |total vortex charge| over 864 frames x replicas: 0
+[PASS] check_density
+         t >= 100: A ln(t/t0)/t gives chi^2/dof = 0.4 (t0 = 1.1); A/t gives 61.3, its residuals trend with log t (correlation +0.81); a free power law gives t^-0.841
+[PASS] check_scaling
+         S/l^2 vs k l, t = 100-3000: rms spread 0.083; l ~ t^0.361 (pure power law), l ~ (t/ln t)^0.430 (prediction 1/2)
+4/4 passed.
+
