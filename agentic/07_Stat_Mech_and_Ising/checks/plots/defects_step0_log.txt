@@ -1,0 +1,15 @@
+--- Defects step 0: the stiffness error bars ---
+[PASS] check_streams
+         256 tasks x 8 draws: all task streams distinct = True; seed(1) twice gives identical parallel draws = False
+[PASS] check_independence
+         L=16: mean rho = +0.0019 (+0.4 sigma); L=32: mean rho = +0.0021 (+0.2 sigma); L=64: mean rho = +0.0036 (+0.4 sigma)
+[PASS] check_plateau
+         L=16: last three within 1%, tau_int = 1.8 sweeps; L=32: last three within 2%, tau_int = 1.7 sweeps; L=64: last three within 0%, tau_int = 1.6 sweeps
+[PASS] check_agreement
+         L=16: replica / blocked = 1.02; L=32: replica / blocked = 0.83; L=64: replica / blocked = 0.75
+[PASS] check_repeats
+         8 runs: mean 0.0039 +/- 0.0003, chi^2 = 5.2 for 7 dof (p = 0.64); the old value was 0.0084 +/- 0.0022
+[PASS] check_scaling
+         L=16: 0.00404 +/- 0.00036 (+11.2 sigma); L=32: -0.00022 +/- 0.00069 (-0.3 sigma); L=64: -0.00048 +/- 0.00068 (-0.7 sigma)
+6/6 passed.
+
