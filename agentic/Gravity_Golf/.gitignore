@@ -5,3 +5,5 @@ results/step3_ckpt/
 results/*.tmp.png
 results/step3_live.png
 results/step3b_ckpt/
+results/step4_ckpt/
+results/step4_live*.png

@@ -1,0 +1,20 @@
+--- Kibble-Zurek step 2: critical slowing down (checkerboard Glauber) ---
+    L = 8: tau_int = 12.8 +/- 0.1 sweeps, run = 3906 tau (12 s)
+    L = 16: tau_int = 52.0 +/- 0.9 sweeps, run = 961 tau (27 s)
+    L = 32: tau_int = 222.8 +/- 8.1 sweeps, run = 449 tau (62 s)
+    L = 64: tau_int = 968.4 +/- 60.5 sweeps, run = 207 tau (185 s)
+    L = 128: tau_int = 4513.6 +/- 432.1 sweeps, run = 111 tau (1804 s)
+[PASS] check_tau_at_tc
+         L = 8: tau_int = 12.8 +/- 0.1 sweeps, run = 3906 tau (12 s); L = 16: tau_int = 52.0 +/- 0.9 sweeps, run = 961 tau (27 s); L = 32: tau_int = 222.8 +/- 8.1 sweeps, run = 449 tau (62 s); L = 64: tau_int = 968.4 +/- 60.5 sweeps, run = 207 tau (185 s); L = 128: tau_int = 4513.6 +/- 432.1 sweeps, run = 111 tau (1804 s)
+[PASS] check_z
+         L = 8-128: z = 2.064 +/- 0.015 (-4.7% from 2.167; chi^2 = 5.2 for 3 dof); L = 16-128: z = 2.121 +/- 0.031 (-2.1% from 2.167; chi^2 = 0.5 for 2 dof)
+[PASS] check_hot
+         at 1.3 T_c: L = 16: tau_int = 10.32 +/- 0.18, L = 32: tau_int = 11.05 +/- 0.20, L = 64: tau_int = 10.86 +/- 0.34
+    Binder L = 8 done
+    Binder L = 16 done
+    Binder L = 32 done
+    Binder L = 64 done
+[PASS] check_binder
+         L = 8/16 cross at T/T_c = 0.9993, U = 0.613; L = 16/32 cross at T/T_c = 0.9987, U = 0.614; L = 32/64 cross at T/T_c = 1.0003, U = 0.610 (U* = 0.611); collapse with nu = 1, L >= 16: chi^2/dof = 1.91
+4/4 passed.
+

@@ -129,6 +129,15 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
 - **Movie:** `checks/plots/kz_quench.{mp4,gif,png}`. Excess wall density falls with slope -0.52
   for t ≥ 50 (Allen–Cahn -1/2, measured properly in step 4).
 
+*Step 2 result (2026-11-27), `checks/kz_step2_z.py`, 4/4 checks:*
+- **z = 2.121 ± 0.031** for checkerboard Glauber (L = 16–128, χ² = 0.5 for 2 dof), within 2.1% of
+  2.167. With L = 8 included it is 2.064 ± 0.015 (χ² = 5.2 for 3 dof): the small-L correction.
+- **τ_int(M²) at T_c:** 13, 52, 223, 968 and 4514 sweeps for L = 8–128, every run at least 111 τ long.
+  At 1.3 T_c it stays at 10–11 sweeps for every L.
+- **Binder crossings** at T/T_c = 0.9993, 0.9987, 1.0003 with U = 0.613, 0.614, 0.610 (U* = 0.611).
+  The collapse with ν = 1 has χ²/dof = 1.9 for L ≥ 16.
+- **For step 3:** a = ν/(1 + zν) = 0.320 ± 0.003 from this z, against 0.316 from z = 2.167.
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs
