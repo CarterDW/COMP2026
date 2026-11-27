@@ -190,6 +190,30 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
 - **Estimator note:** ℓ = 2π/⟨k⟩ doesn't show the KZ collapse near T_c, because the critical S(k) tail
   dominates ⟨k⟩. The wall spacing 1/Δu does (figure, left).
 
+*Step 6 result (2026-11-27), `checks/kz_step6_walls.py`, 3/4 checks:*
+- **α for 2D:** β = 0 with α = N = 2. Oliveira, Martins & Avelino (2005, hep-ph/0410356) use α = 3 in 3D for
+  wall momentum conservation and report α = 2 and 4 make no significant difference. Here α = 1, 2 and 3 give
+  A·η = 1.29, 1.27 and 1.33 at η = 300 (radiation era). The PRS paper itself couldn't be fetched.
+- **Static kink:** doesn't move, and its energy per length is σ − 0.5%.
+- **Flat space:** energy is second order (ratio 3.89). A kink boosted to u = 0.6 moves at 0.577 with γ = 1.273
+  at the production width (2.5 dx, contracted to 2 dx), and 0.599 with γ = 1.251 at 10 dx: lattice
+  dispersion, so production walls run about 4% slow.
+- **Scaling: FAIL.** A ∝ η^-0.872 (radiation) and η^-0.895 (matter) over η = 300–1000 at 8192², against
+  0.996 and 0.992 for Garagounis & Hindmarsh (2D, white-noise starts).
+  - Earlier windows: 0.76 (2048², η = 64–512, inside the transient) and 0.85 / 0.88 (4096², box-limited).
+  - With ξ̂-correlated starts (step 3's ξ̂ = 7.9 Ising spacings, taken as 7.9 wall widths), A·η rises until
+    η ~ 300 and then sits at 1.2–1.35.
+  - A free-offset fit gives b ≈ 0.88 with no offset, but a straight line with an offset fits equally well
+    (1% residuals). Local slopes wander between 0.83 and 0.98.
+  - Not settled with one realization and a factor 3 in η. Possible next step, not done: several seeds and a
+    longer range.
+- **Zel'dovich** (A = 0.64 from the 2D radiation run; order of magnitude): σ^1/3 = 1 TeV walls dominate at
+  t ~ 5e3 s (T ~ 17 keV, during nucleosynthesis); 1 GeV at ~5e12 s (around recombination); 1 MeV at ~5e21 s,
+  after the present age. The last two are past matter–radiation equality, so the radiation-era formula is
+  only indicative there.
+- **Signature figure:** `checks/plots/kz_step6_walls.png`. Frames with the horizon circle, the spacing growing
+  ∝ η against Ising's t^1/2, and the table.
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs
