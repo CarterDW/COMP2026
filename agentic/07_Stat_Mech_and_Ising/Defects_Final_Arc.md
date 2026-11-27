@@ -231,6 +231,19 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
 - **z = 2.02:** τ_int(M²) at T = 0.6 is 61, 231 and 999 sweeps for L = 16, 32, 64.
 - **Finite size:** τ_Q = 10⁴ at L = 128 agrees with L = 256 (+0.8σ).
 
+*Step 10 result (2026-11-27), `checks/kz_step10_strings.py`, 4/4 checks (run before step 9's figure was final):*
+- **Setup:** global strings, complex φ⁴ in 3D on the GPU (torch, float32 for production), radiation era, β = 0 with
+  α = 2. That is the PRS rule for strings, also the physical value, and exactly Gorghetto, Hardy & Villadoro's
+  "fat string" system (arXiv:1806.04677, Sec. 2). λ = 0.5, so the comoving m_r = 1 per grid spacing; 512³ to η = 256.
+- **Checks:** the torch kernel matches numpy to 1.6e-15 on 32³. A straight static string stays put, and its energy
+  per length grows as π v² ln R (−0.7%). A planted ring pierces exactly (4/π)·2πR plaquettes (R = 20, 40), and
+  network length = (2/3) × pierced count (isotropic average), calibrated once.
+- **ξ = string length per Hubble volume = ℓ_c η²/(4V_c)** with log = ln(m_r η) = ln(m_r/H): it climbs 0.31 → 0.73
+  over log = 3–5.55. Fit over log ≥ 4: ξ = 0.18 log − 0.26. Gorghetto et al. find a slope of 0.22 for fat strings
+  (0.20–0.24 in the 2020 update), with scaling from log ≈ 4–4.5. So the slope is close, over a short window.
+  Our ξ is lower than theirs (they start near the attractor), and by η = 256 the box holds only ~8 Hubble volumes.
+- **Figure:** `checks/plots/kz_step10_strings.png` (the network at η = 64, 128, 256 with the horizon sphere; ξ vs log).
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs
