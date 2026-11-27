@@ -1,0 +1,1 @@
+tier 2: 900 candidate courses; CMA-ES@3000 finds a sink on 100.0%, a sink touching >= 2 stars on 73.4%, all three on 26.0%; test set = the first 300 accepted

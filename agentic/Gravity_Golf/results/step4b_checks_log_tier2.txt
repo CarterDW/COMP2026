@@ -1,0 +1,4 @@
+[PASS] touch detection: |rmin - closest approach along the recorded path| <= 0.0e+00 over 60 shots x 4 bodies; one step's travel is up to 6.7e-03
+[PASS] reward accounting: sink, no star: reward 1.0000 = parts 1.0000; sink + 1 star: reward 1.5000 = parts 1.5000; sink + 2 stars: reward 2.0000 = parts 2.0000; sink + 3 stars: reward 3.5000 = parts 3.5000; miss touching stars: reward -0.5997 = parts -0.5997
+[PASS] policy vs CMA-ES@3000: the policy's sinking shot touches more stars than CMA-ES's best on 0.0% of courses (noise level: <= 2%)
+3/3 checks passed

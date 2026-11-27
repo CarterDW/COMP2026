@@ -470,6 +470,23 @@ record.
 - The policy's star count never exceeds CMA-ES@3000's on the same course by more than
   noise. If it does, recheck the touch rule.
 
+**Findings (2026-11-27), `step4b.py`:**
+- **Courses.** Of 900 candidate courses, CMA-ES@3000 (star objective) finds a sink touching ≥ 2 stars on 39.7%
+  (tier 1) and 73.4% (tier 2), and all three on 5.1% and 26.0%. Each test set is the first 300 accepted.
+  Long flights make the star tour possible.
+- **Policy.** Deep Sets with a kind input, started from step 4's ds_s1 (new weights zero), PPO with a 200-update
+  warm-up, 3000 updates in tier 1, then 2000 in tier 2. It sinks **77.7% (tier 1) and 84.7% (tier 2)** of test
+  courses with one shot, but **always with no stars touched**. CMA-ES@3000 sinks 100% of the same courses and
+  touches all three on 11.7% / 36.3% (2.7% at 100 shots in tier 2).
+  The policy found the safe sink and never the star bonus. Star paths are thin loops (gallery), and a policy
+  whose spread is floored at 0.01 rarely samples one; the bonus only pays if the shot also sinks. Not pursued
+  (possible next step: bigger sampled spread, or a curriculum on the star reward).
+- **Checks (both tiers): PASS.** rmin equals the closest approach along the recorded path exactly. Reward = sum
+  of parts in all five categories. The policy never touches more stars than CMA-ES@3000 (0.0%).
+- **Plots:** `results/step4b_gallery_tier{1,2}.png` (CMA-ES's three-star loops vs the policy's straight sinks) and
+  `results/step4b_stars_tier{1,2}.png`.
+- Step 4b is done.
+
 *About 60 min.*
 
 ### 5. Steering in flight (PPO)

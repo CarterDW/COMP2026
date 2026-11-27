@@ -1,0 +1,1 @@
+tier 1 st_s0: policy sinks 77.7% of test courses, touching all three on 0.0%; CMA-ES@3000: sinks 100.0%, all three 11.7%; CMA-ES@100: all three 0.7%
