@@ -266,6 +266,17 @@ out to be.
   stamp, P(class) for each class, and the OOD scores.
 - The anomaly gallery.
 
+*Step 6 result (2026-11-27):*
+- **Ledger landing grid** on the classifier page. Each ingredient card shows the same simulated star at its rung and
+  that rung's real-star accuracy. Clicking opens why the ingredient was needed, the star next to the real one, its
+  necessity-matrix row with the 6.7-point bar, and step 1's verdict (`finalarc_step6_ledger_export.py`).
+- **What the network sees:** the attribution grid (already on the page) plus the feature clouds (`finalarc_step2_clouds.png`).
+- **The redshift strip, the faint-galaxy fix and the anomaly gallery:** already on the page.
+- **Interactive field browser** (`sky-classifier/fields/`, data from `finalarc_step6_browser_export.py`): all 300 real
+  fields and 1859 sources. Click a source for its 120 px window, P(star)/P(galaxy), the three OOD scores with
+  percentiles and flags, the SDSS match and any by-eye label; the 40 strangest are one click away.
+- **Talk:** `Sky_Classifier_Talk_Outline.md` (9 slides on the six beats). This completes the plan.
+
 **Talk:**
 1. A classifier must call everything something: a satellite trail is "spiral, 98%."
 2. Training on simulations, and the leaks that fake success.
