@@ -1,0 +1,4 @@
+wide_s1 (MLP (step 3), tier 1): success by N = 0..6: 100.0, 98.0, 90.2, 8.0, 2.4, 6.6, 6.8
+ds_s1 (Deep Sets, tier 1): success by N = 0..6: 100.0, 99.8, 76.8, 46.6, 27.6, 5.8, 5.2
+t2_wide_s1 (MLP (step 3), tier 2): success by N = 0..6: 100.0, 99.6, 96.2, 13.0, 4.0, 7.4, 7.6
+t2_ds_s1 (Deep Sets, tier 2): success by N = 0..6: 100.0, 98.2, 88.0, 81.2, 80.6, 5.8, 1.8

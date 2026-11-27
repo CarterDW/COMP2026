@@ -1,0 +1,7 @@
+[PASS] permutation (first 4 planet slots shuffled, 1500 courses with 2-4 planets): Deep Sets shot moves by at most 1.8e-07; the MLP's by median 0.309, max 1.02 (rad or log v0)
+[PASS] ghost planet (M = 0 at (3, 3), outside the course): Deep Sets shot moves by 0.0e+00
+policy + CMA-ES refine, budget 1 (incl. the policy's shot): N = 1: 99.8%, N = 2: 76.8%, N = 3: 46.6%, N = 4: 27.6%
+policy + CMA-ES refine, budget 30 (incl. the policy's shot): N = 1: 100.0%, N = 2: 98.6%, N = 3: 91.2%, N = 4: 81.4%
+policy + CMA-ES refine, budget 100 (incl. the policy's shot): N = 1: 100.0%, N = 2: 100.0%, N = 3: 97.0%, N = 4: 96.8%
+cold-start CMA-ES, budget 1000 (step 2): N = 1: 100.0%, N = 2: 100.0%, N = 3: 99.4%, N = 4: 99.8%
+2/2 checks passed

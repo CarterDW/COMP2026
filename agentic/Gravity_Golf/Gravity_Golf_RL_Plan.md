@@ -416,6 +416,27 @@ success at the current maximum N passes 60%, up to N = 4.
   simulations. This adds two points to the headline figure. The question is whether a
   good starting guess beats 1000 simulations from a cold start.
 
+**Findings (2026-11-27), `step4.py`.** PPO loop and settings of step 3's wide_s1; Deep Sets with φ of 2 × 256,
+ρ of 3 × 512, and a mass gate M/(M + 0.02):
+- **Curriculum.** ds_s0 (2000 updates) stuck at level 2: it sank 93% of N = 1 but only 21% of N = 2. With 6000
+  updates, ds_s1 reached N ≤ 2 at update 750 and N ≤ 3 at 3100. Tier 2 (t2_ds_s1, 2000 more updates from ds_s1)
+  reached N ≤ 4 at its update 850.
+- **Success on held-out courses, one shot, N = 0..6** (`results/step4_success_vs_N.png`):
+  - Deep Sets, tier 1: 100, 99.8, 76.8, 46.6, 27.6, 5.8, 5.2%. MLP wide_s1: 100, 98, 90, 8, 2.4, 6.6, 6.8.
+  - Tier 2: Deep Sets 100, 98.2, 88.0, **81.2, 80.6**, 5.8, 1.8. MLP t2_wide_s1: 100, 99.6, 96.2, 13, 4, 7.4, 7.6.
+  - Deep Sets gives up a few points at N = 2 and gains ~70 at N = 3–4.
+  - Neither generalizes to N = 5–6. Caveat: the relay layout only goes to N = 4, so those test courses
+    use the uniform layout and the test mixes planet count with layout shift.
+- **Checks (both tiers): PASS.**
+  - Permutation: the Deep Sets shot moves by ≤ 2e-7; the MLP's by a median of 0.31 and up to 1.0.
+  - Ghost planet: M = 0 outside the course moves the shot by exactly 0. The mass gate makes it so.
+- **Policy + refine**, CMA-ES started at the Deep Sets shot, σ₀ = 0.02:
+  - Tier 2 sinks 99.4–99.8% of N = 1–4 within 30 simulations, and 99.8–100% within 100.
+  - A cold-start CMA-ES gets 99.2–100% only with 1000. So a good guess beats a cold start with 1000
+    simulations, using 30.
+  - Tier 1: 81–100% at 30 and 97–100% at 100.
+- Step 4 is done.
+
 *About 50 min.*
 
 ### 4b. Triple-star challenge
