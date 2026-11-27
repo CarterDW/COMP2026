@@ -307,9 +307,28 @@ it, about 50 lines.
   updates. Its strip shows precise bends around the blocker into the hole, but no long
   relay loops yet. So the plateau is a trap that some runs escape, not a limit of the
   task. Tier 1 has no chaos (step 1), so chaos isn't the cause.
-- Still to do: wide-network seeds 1 and 2, and resume small seeds 1 and 2, to see whether
-  width makes escaping reliable (queued for an overnight run). 3–4-planet courses stay
-  ~8% for every run: the fixed-slot network never used slots 3–4, which step 4's Deep Sets fixes.
+- **Seeds (2026-11-26).** Width makes escaping the plateau reliable. On 1–2-planet test courses
+  the three wide (3 × 512) runs reach 85% (floor_wide), 94% (wide_s1) and 93% (wide_s2). Small
+  networks: seeds 0 and 1 stay at 29%, seed 2 escapes to 78%. 3–4-planet courses stay at 3–11%
+  for every run: the fixed-slot network never used slots 3–4, which step 4's Deep Sets fixes.
+- **The prediction holds (tier 1).** Policy basins are wider than CMA-ES's for all three wide runs:
+  median width 0.0082–0.0104 vs 0.0065 (1.3–1.6×), policy wider on 55–68% of courses, Wilcoxon
+  p ≤ 1.4e-8 (`step3_basins.py`, `results/step3_basins_tier1.png`). The spread floor keeps σ at
+  0.011, so the policy still pays for slivers. Most of the gain is centering: the CMA-ES first sink
+  often sits near a basin edge, while the policy aims mid-band.
+- **Tier 2 (T_max = 20), `t2_wide_s1`.** It starts from wide_s1 and needed its Adam moments plus a
+  100-update LR warm-up (`--init`, `--warmup`). A fresh Adam destroyed the policy in one update,
+  90% → 1%. One transient collapse at update 300 recovered by 350. After 2000 updates it sinks 99.6%
+  (1 planet) and 96.2% (2 planets) of unseen courses with one shot. CMA-ES needs ~300 simulations
+  for that (85.8% at 100). 3–4 planets: 13% and 4%. Basins: median 0.0104 vs 0.0065, wider on
+  72%, p = 6e-75.
+- **The policy never enters the chaotic regime.** Every sink of the tier-2 policy lands within 1.4
+  time units (median 0.95), far below even tier 1's T_max = 4. The tier-1 policy already scores
+  the same under T_max = 20 as under 4. Tier-2 training made the shots faster (median 1.2 → 0.95)
+  and better aimed, not longer: the strip (`results/step3_strip_t2_wide_s1.png`) shows the same
+  quick bends, no slingshots. CMA-ES's first sinks include 6–12% long flights (> 4). Step 1b's
+  fractal boundary only appears for long flights, so a policy with a choice simply avoids it.
+- Step 3 is done.
 
 *About 60 min.*
 

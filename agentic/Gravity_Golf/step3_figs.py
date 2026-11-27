@@ -1,6 +1,6 @@
 """Step 3 figures and checks from the saved runs (works on finished or stopped runs).
 
-    python step3_figs.py            # all runs in results/step3_runs/
+    python step3_figs.py [--tier 2] [RUN ...]   # all runs of the tier in results/step3_runs/ (tier 2: the t2_ runs)
 
 Plots: results/step3_learning.png         final learning curves (same layout as the live plot)
        results/step3_strip_<run>.png      4 test courses x milestone checkpoints, rendered
@@ -9,8 +9,9 @@ Log:   results/step3_log.txt
 import sys, os, math, glob
 import numpy as np
 import torch
-ONLY = sys.argv[1:]                         # optional: run names to draw (default: all)
-sys.argv = sys.argv[:1]                     # step3's argparse should see defaults
+TIER = 2 if "--tier" in sys.argv and sys.argv[sys.argv.index("--tier") + 1] == "2" else 1
+ONLY = [a for a in sys.argv[1:] if a not in ("--tier", "1", "2")]   # optional: run names to draw (default: all)
+sys.argv = sys.argv[:1] + ["--tier", str(TIER)]                       # step3's argparse sees only the tier
 import step3 as s3
 import golf as g
 import render
@@ -21,13 +22,13 @@ lines = []
 def log(x=""):
     print(x, flush=True); lines.append(x)
 
-s3.draw_live(OUT + "step3_learning.png", planned=s3.args.updates)
+s3.draw_live(OUT + ("step3_learning.png" if TIER == 1 else "step3_learning_tier2.png"), planned=s3.args.updates)
 runs = sorted(os.path.basename(p)[:-4] for p in glob.glob(s3.RUNS + "*.csv"))
-runs = [r for r in runs if (not ONLY or r in ONLY) and not r.startswith("t2_")]   # tier-1 runs only
+runs = [r for r in runs if (not ONLY or r in ONLY) and r.startswith("t2_") == (TIER == 2)]
 data = s3.read_runs()
 
 # fixed showcase courses: the first test course with N = 1..4 that the straight shot can't sink
-o2 = np.load(OUT + "step2_tier1.npz")
+o2 = np.load(OUT + f"step2_tier{TIER}.npz")
 show = [int(np.flatnonzero((s3.TEST_N == N) & ~o2["straight"])[0]) for N in (1, 2, 3, 4)]
 
 for run in runs:
@@ -94,4 +95,5 @@ for run in runs:
     fig.savefig(OUT + f"step3_strip_{run}.png", dpi=85, facecolor=render.SKY_BOT)
     plt.close(fig)
     log("")
-open(OUT + ("step3_log.txt" if not ONLY else f"step3_log_{'_'.join(ONLY)}.txt"), "w").write("\n".join(lines) + "\n")
+name = f"step3_log_{'_'.join(ONLY)}.txt" if ONLY else ("step3_log.txt" if TIER == 1 else "step3_log_tier2.txt")
+open(OUT + name, "w").write("\n".join(lines) + "\n")

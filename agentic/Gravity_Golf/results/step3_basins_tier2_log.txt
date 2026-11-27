@@ -1,0 +1,6 @@
+tier 2 (T_max = 20); 1-2 planet test courses: 1000, sunk by CMA-ES: 1000
+t2_wide_s1: 979 courses sunk by both; median basin width policy 0.0104, CMA-ES 0.0065 (ratio of medians 1.6); policy wider on 72%, equal on 8% (Wilcoxon one-sided p = 5.7e-75); policy sigma (theta, log v0) median 0.0109, 0.0109
+    width below the policy's own sigma_theta: policy 52% of courses, CMA-ES 79%
+    N = 1: n = 498, median width policy 0.0116, CMA-ES 0.0065
+    N = 2: n = 481, median width policy 0.0104, CMA-ES 0.0065
+prediction (policy basins wider than CMA-ES's, every run): HOLDS

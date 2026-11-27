@@ -1,0 +1,7 @@
+=== t2_wide_s1: 2000 updates, 1349 s ===
+test success, deterministic shot (%): N=0: 100.0, N=1: 99.6, N=2: 96.2, N=3: 13.0, N=4: 4.0; all: 62.6; sampled: 49.4
+best eval: 62.9% at update 600
+final sigma_theta 0.0109 rad (0.63 deg), sigma_logv 0.0109; training sink rate (last 50) 79.8%
+check, deterministic >= sampled (within 2 points) at every eval: PASS
+check, N = 0: aim within the hole's half-width on 100.0% of courses (median error 0.073 deg vs half-width 1.422)
+
