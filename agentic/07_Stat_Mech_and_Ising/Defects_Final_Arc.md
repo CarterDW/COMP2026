@@ -214,6 +214,23 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
 - **Signature figure:** `checks/plots/kz_step6_walls.png`. Frames with the horizon circle, the spacing growing
   ∝ η against Ising's t^1/2, and the table.
 
+*Step 7 result (2026-11-27), `checks/kz_step7_xy.py`, 3/4 checks:*
+- **Form confirmed against Jelić & Cugliandolo (arXiv:1012.0417).** The paper counts the remnant vortex
+  density at the end of the ramp, not at the crossing. It predicts n_v ≈ τ_Q⁻¹ + [λτ_Q / ln(τ_Q/t₀)]⁻¹, so
+  ln(τ_Q)/τ_Q for long ramps, "easily confused with an effective power law" (τ_Q^-0.72 in their data).
+  The freeze-out length itself goes as ξ̂² ∝ τ_Q/(ln τ_Q)³. Ramp T = T_KT(1 − t/τ_Q) from 1.5 to 0.3, with
+  uniform-proposal Metropolis as in the paper, L = 256, 16 replicas, τ_Q = 30–10⁴ in half decades.
+- **Remnant density:** 1.1e-2 (τ_Q = 30) down to 1.6e-4 (10⁴). Free and total counts agree at T = 0.3.
+- **Power law vs log form: FAIL as written.**
+  - The power-law exponent drifts across one-decade windows, 0.70 → 0.79 (3.3σ), toward the log form's
+    steeper effective slope. One power law over everything fits τ_Q^-0.71 (χ²/dof = 2.8, residuals curved).
+  - But the plain log form A ln(τ_Q/τ₀)/τ_Q does not fit the whole range (χ²/dof = 14): short ramps need the
+    paper's extra τ_Q⁻¹ term.
+  - For τ_Q ≥ 178 the log form fits (χ²/dof 0.54) and beats a power law (2.50), as the paper finds for long
+    ramps.
+- **z = 2.02:** τ_int(M²) at T = 0.6 is 61, 231 and 999 sweeps for L = 16, 32, 64.
+- **Finite size:** τ_Q = 10⁴ at L = 128 agrees with L = 256 (+0.8σ).
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs
