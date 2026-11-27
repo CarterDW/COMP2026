@@ -5,9 +5,11 @@ Black sites (i + j even) only have white neighbours and vice versa, so all sites
 of one colour can be updated at once. Every (replica, row) of a colour is a
 separate parallel task.
 
-The XY model (spins are angles theta, H = -sum cos(theta_i - theta_j)) is here
-now. The Ising model will reuse the same sweep structure with a different site
-move. J = 1, k_B = 1, and one sweep is L^2 attempted moves.
+Two models share the sweep structure:
+- XY: spins are angles theta (float), H = -sum cos(theta_i - theta_j).
+- Ising: spins are +-1 (int8), H = -sum s_i s_j.
+J = 1, k_B = 1, and one sweep is L^2 attempted moves. L must be even: with odd L
+two sites of the same colour are neighbours across the periodic wrap.
 
 Random numbers come from numba's per-thread generators, seeded by seed() below.
 Streams are independent across threads but not bit-reproducible, because which
@@ -139,3 +141,103 @@ def run_xy(L, T, n_warm, n_meas, s, ordered=False):
         xy_sweep(theta, beta, delta)
         u[n] = xy_energy(theta)
     return theta, u
+
+
+# ---- Ising ------------------------------------------------------------------------------------------------
+
+T_C = 2 / np.log(1 + np.sqrt(2))
+
+
+@njit(parallel=True, cache=True)
+def ising_sweep(s, beta, glauber=True):
+    """One sweep, black then white, in place. s is int8 (R, L, L), beta is (R,). Returns the acceptance rate (R,).
+
+    Flipping s_i costs dE = 2 s_i h_i with h_i the sum of the four neighbours, so dE = 2x with
+    x = s_i h_i in {-4, -2, 0, 2, 4}; the acceptance comes from a five-entry table per replica.
+    - glauber=True (heat bath, the default): p = 1 / (1 + exp(beta dE)).
+    - glauber=False (Metropolis): p = min(1, exp(-beta dE)).
+    Both sample the Boltzmann distribution exactly, but only Glauber has sound dynamics on a
+    checkerboard. Metropolis accepts every dE = 0 flip, so all zero-cost spins of a sublattice flip
+    together, deterministically, and kinks on a wall run ballistically instead of diffusing: after a
+    quench to 0.5 T_c the wall density falls as t^-0.75 instead of the t^-1/2 that random-site
+    Metropolis gives (check_coarsening_rule in checks/kz_step1_engine.py). Use Glauber for dynamics.
+    """
+    R, L, _ = s.shape
+    w = np.empty((R, 5))
+    for r in range(R):
+        for m in range(5):
+            dE = 2.0 * (2 * m - 4)
+            w[r, m] = 1 / (1 + np.exp(beta[r] * dE)) if glauber else min(1.0, np.exp(-beta[r] * dE))
+    acc_row = np.zeros((R, L))
+    for colour in (0, 1):
+        for k in prange(R * L):
+            r, i = k // L, k % L
+            up, dn = (i + 1) % L, (i - 1) % L
+            n = 0
+            for j in range((i + colour) % 2, L, 2):
+                x = s[r, i, j] * (s[r, up, j] + s[r, dn, j] + s[r, i, (j + 1) % L] + s[r, i, (j - 1) % L])
+                if np.random.random() < w[r, x // 2 + 2]:
+                    s[r, i, j] = -s[r, i, j]
+                    n += 1
+            acc_row[r, i] += n
+    return acc_row.sum(axis=1) / (L * L)
+
+
+def ising_energy(s):
+    """Energy per spin, per replica: -(1/N) sum over the 2N bonds of s_i s_j."""
+    s = s.astype(np.int32)
+    return -(s * np.roll(s, -1, 1) + s * np.roll(s, -1, 2)).mean(axis=(1, 2))
+
+
+def ising_mag(s):
+    """Magnetization per spin, per replica (signed)."""
+    return s.mean(axis=(1, 2), dtype=np.float64)
+
+
+def ising_walls(s):
+    """Unsatisfied bonds, for drawing domain walls: (x-bonds, y-bonds), each bool (R, L, L).
+
+    x-bond (i, j) joins (i, j) and (i, j+1); y-bond (i, j) joins (i, j) and (i+1, j).
+    """
+    return s != np.roll(s, -1, 2), s != np.roll(s, -1, 1)
+
+
+def onsager_u(T):
+    """Exact energy per spin of the infinite lattice (Onsager)."""
+    from scipy.special import ellipk
+    b = 1 / np.asarray(T, float)
+    kappa = 2 * np.sinh(2 * b) / np.cosh(2 * b) ** 2
+    return -1 / np.tanh(2 * b) * (1 + 2 / np.pi * (2 * np.tanh(2 * b) ** 2 - 1) * ellipk(kappa ** 2))
+
+
+def kaufman_logz(K, L):
+    """Exact ln Z of the finite L x L periodic lattice at coupling K = 1/T (Kaufman 1949), J = 1.
+
+    Z = (1/2) (2 sinh 2K)^(L^2/2) [Z1 + Z2 + Z3 + Z4], products of 2 cosh or 2 sinh of L gamma_k / 2 over
+    odd (Z1, Z2) or even (Z3, Z4) k < 2L, with cosh gamma_k = cosh 2K cosh 2K* - cos(pi k / L) and the signed
+    gamma_0 = 2(K - K*), tanh K* = exp(-2K). Checked against enumeration of all 4 x 4 states.
+    """
+    Ks = -0.5 * np.log(np.tanh(K))
+    k = np.arange(2 * L)
+    g = np.arccosh(np.maximum(np.cosh(2 * K) * np.cosh(2 * Ks) - np.cos(np.pi * k / L), 1.0))
+    g[0] = 2 * (K - Ks)
+    terms = []
+    for x in (g[1::2], g[0::2]):
+        for f in (np.cosh, np.sinh):
+            v = 2 * f(L * x / 2)
+            terms.append((np.log(np.abs(v)).sum(), np.prod(np.sign(v))))
+    mx = max(t[0] for t in terms)
+    tot = sum(sg * np.exp(lv - mx) for lv, sg in terms)
+    return np.log(0.5) + L * L / 2 * np.log(2 * np.sinh(2 * K)) + mx + np.log(tot)
+
+
+def kaufman_u(T, L, h=1e-6):
+    """Exact energy per spin of the finite L x L periodic lattice, -d ln Z / dK / L^2."""
+    K = 1 / T
+    return -(kaufman_logz(K + h, L) - kaufman_logz(K - h, L)) / (2 * h) / L ** 2
+
+
+def yang_m(T):
+    """Exact spontaneous magnetization (Yang); zero at and above T_c."""
+    b = 1 / np.asarray(T, float)
+    return np.where(np.asarray(T) < T_C, np.clip(1 - np.sinh(2 * b) ** -4.0, 0, None) ** 0.125, 0.0)

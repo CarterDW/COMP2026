@@ -1,0 +1,3 @@
+L = 512, T = 0.5 T_c, 2000 sweeps, 4 replicas; equilibrium wall density 1.90e-03
+t, excess wall density: 0: 4.980e-01, 7: 1.018e-01, 16: 6.995e-02, 34: 4.947e-02, 73: 3.483e-02, 159: 2.440e-02, 343: 1.630e-02, 742: 1.061e-02, 1605: 7.267e-03
+log-log slope of the excess wall density for t >= 50: -0.516 (Allen-Cahn: -0.5; step 4 measures it)

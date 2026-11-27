@@ -115,6 +115,20 @@ unchanged. This plan adds the signature figures and one new piece of physics in 
 **Step 1:** add the quench movie (the first-hour milestone) after the checks pass:
 L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
 
+*Step 1 result (2026-11-27), `checks/kz_step1_engine.py`, 6/6 checks:*
+- **The engine uses Glauber (heat-bath) acceptance, not Metropolis.** Checkerboard Metropolis
+  passed every equilibrium check but had the wrong dynamics. It accepts every zero-cost flip, so
+  all such spins on a sublattice flip together, deterministically, and wall kinks run ballistically.
+  After a quench to 0.5 T_c its wall density fell as t^-0.8 instead of t^-1/2. Glauber on the
+  checkerboard matches random-site Metropolis (slopes -0.44 to -0.51). Every dynamical step
+  (2–6) uses Glauber; `check_coarsening_rule` guards it.
+- **Exact references.** The 4 × 4 state histogram matches Boltzmann (65536 states, both rules). At L = 64,
+  u matches Kaufman's exact finite-lattice energy within 2.4σ and |M| matches Yang. Onsager's
+  infinite-lattice u is 4.5σ off at 1.05 T_c, where ξ ≈ L/6: a real finite-size shift of 5e-4.
+- **Benchmark:** 100 M spin updates/s on 4 threads (L = 512, 30 replicas), so step 3 takes ~30 min.
+- **Movie:** `checks/plots/kz_quench.{mp4,gif,png}`. Excess wall density falls with slope -0.52
+  for t ≥ 50 (Allen–Cahn -1/2, measured properly in step 4).
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs

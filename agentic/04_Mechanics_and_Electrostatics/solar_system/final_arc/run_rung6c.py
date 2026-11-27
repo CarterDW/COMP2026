@@ -157,6 +157,9 @@ def record():
         snap[key].append(np.copy(value))
 
 
+if "--resume" in sys.argv and OUT.exists() and not CHECKPOINT.exists():
+    print(f"{TAG} already finished ({OUT.name}); nothing to resume", flush=True)   # never rerun over a result
+    sys.exit(0)
 if "--resume" in sys.argv and CHECKPOINT.exists():
     c = np.load(CHECKPOINT)
     Q, v, m, R, alive, comp, rc = (np.array(c[k]) for k in ("Q", "v", "m", "R", "alive", "comp", "rc"))
