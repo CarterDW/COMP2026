@@ -140,3 +140,32 @@ started seed 4 (pid 1669179), log: /home/carterw/COMP2026/agentic/04_Mechanics_a
 11-27 09:50:52 progress: 25 solar runs; Myr range 2.08-18.40; RAM avail 5907 MB, headroom 6195 MB
 11-27 10:20:53 progress: 25 solar runs; Myr range 2.08-18.70; RAM avail 5919 MB, headroom 6208 MB
 11-27 10:50:54 progress: 25 solar runs; Myr range 2.08-19.00; RAM avail 2430 MB, headroom 2440 MB
+11-27 11:20:55 progress: 25 solar runs; Myr range 2.08-19.20; RAM avail 3280 MB, headroom 3284 MB
+11-27 11:50:55 progress: 25 solar runs; Myr range 2.08-19.50; RAM avail 3241 MB, headroom 3247 MB
+11-27 12:20:56 progress: 25 solar runs; Myr range 2.08-19.80; RAM avail 3203 MB, headroom 3209 MB
+11-27 12:38:56 solar: run count 25 -> 24. Finished so far: 9
+11-27 12:38:56   last lines of recently changed logs:
+11-27 12:38:56   rung6c_seed3_pl200_inner1.87.log: done in 40789 s; saved /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c
+11-27 12:50:57 progress: 24 solar runs; Myr range 2.08-19.80; RAM avail 3470 MB, headroom 3761 MB
+11-27 13:13:57 solar: run count 24 -> 23. Finished so far: 10
+11-27 13:13:57   last lines of recently changed logs:
+11-27 13:13:57   rung6c_seed5_pl200_inner1.87_frag.log: t =  12.50 Myr ( 42913 s): 22 embryos, 109 planetesimals, 1 fragments (1 slots used), 57 collisions [34 10 13 0 0], larg
+11-27 13:20:57 progress: 23 solar runs; Myr range 2.08-19.20; RAM avail 3689 MB, headroom 4276 MB
+11-27 13:50:58 progress: 23 solar runs; Myr range 2.08-19.50; RAM avail 3644 MB, headroom 4232 MB
+11-27 14:20:59 progress: 23 solar runs; Myr range 2.08-19.80; RAM avail 4106 MB, headroom 4165 MB
+11-27 14:44:59 solar: run count 23 -> 22. Finished so far: 11
+11-27 14:44:59   last lines of recently changed logs:
+11-27 14:44:59   rung6c_seed1_pl200_inner1.87.log: t =  17.00 Myr ( 48357 s): 14 embryos, 82 planetesimals, 0 fragments (0 slots used), 69 collisions, largest [1.   0.83 0
+11-27 14:50:59 progress: 22 solar runs; Myr range 2.08-18.50; RAM avail 4339 MB, headroom 4654 MB
+11-27 15:21:00 progress: 22 solar runs; Myr range 2.08-18.80; RAM avail 4295 MB, headroom 4609 MB
+11-27 15:49:00 RAM guard WARNING: headroom 1091 MB with no golf running
+11-27 15:51:01 progress: 22 solar runs; Myr range 2.08-19.00; RAM avail 2880 MB, headroom 2924 MB
+11-27 16:21:01 progress: 22 solar runs; Myr range 2.08-19.20; RAM avail 4709 MB, headroom 4713 MB
+11-27 16:51:02 progress: 22 solar runs; Myr range 2.08-19.50; RAM avail 4760 MB, headroom 4783 MB
+11-27 17:21:03 progress: 22 solar runs; Myr range 2.08-19.80; RAM avail 4728 MB, headroom 4733 MB
+11-27 17:41:03 solar: run count 22 -> 21. Finished so far: 12
+11-27 17:41:03   last lines of recently changed logs:
+11-27 17:41:03   rung6c_seed6_pl200_inner1.87.log: done in 58905 s; saved /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c
+11-27 17:51:03 progress: 21 solar runs; Myr range 2.08-18.60; RAM avail 4898 MB, headroom 5216 MB
+11-27 18:21:04 progress: 21 solar runs; Myr range 2.08-18.80; RAM avail 4998 MB, headroom 5324 MB
+11-27 18:51:05 progress: 21 solar runs; Myr range 2.08-19.10; RAM avail 4155 MB, headroom 4476 MB

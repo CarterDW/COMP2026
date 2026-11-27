@@ -1,0 +1,12 @@
+--- Defects step 10: global strings in 3D ---
+[PASS] check_kernel
+         torch vs numpy, 30 damped steps on 32^3 in float64: max difference 1.6e-15
+[PASS] check_static_string
+         string moved 0.00 dx in 100 time units; energy per length dE/dlnR over R = 8-60: 3.1182 vs pi v^2 (-0.7%)
+[PASS] check_ring
+         R = 20: 160 pierced plaquettes = 1.000 x (4/pi) 2 pi R; R = 40: 320 pierced plaquettes = 1.000 x (4/pi) 2 pi R. Network length l = (2/3) x pierced count (isotropic average).
+    512^3 to eta = 256.0: 219 s; pierced plaquettes at the end 9024
+[PASS] check_network
+         xi from 0.31 to 0.73 over log = 3-5.55; fit over log >= 4: xi = 0.18 log + -0.26 (Gorghetto et al., fat strings: slope 0.22; 0.24 in the 2020 update)
+4/4 passed.
+

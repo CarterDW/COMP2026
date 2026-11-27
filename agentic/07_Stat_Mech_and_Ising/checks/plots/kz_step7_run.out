@@ -1,0 +1,23 @@
+--- Defects step 7: XY Kibble-Zurek through T_KT ---
+    tau_Q = 30, L = 256: n_v(end) = 1.12e-02 (free 9.63e-03), 62 s
+    tau_Q = 56, L = 256: n_v(end) = 7.11e-03 (free 6.70e-03), 64 s
+    tau_Q = 100, L = 256: n_v(end) = 4.82e-03 (free 4.65e-03), 70 s
+    tau_Q = 178, L = 256: n_v(end) = 3.16e-03 (free 3.11e-03), 81 s
+    tau_Q = 316, L = 256: n_v(end) = 2.18e-03 (free 2.16e-03), 98 s
+    tau_Q = 562, L = 256: n_v(end) = 1.48e-03 (free 1.48e-03), 130 s
+    tau_Q = 1000, L = 256: n_v(end) = 9.59e-04 (free 9.57e-04), 186 s
+    tau_Q = 1778, L = 256: n_v(end) = 6.03e-04 (free 6.03e-04), 283 s
+    tau_Q = 3162, L = 256: n_v(end) = 3.97e-04 (free 3.94e-04), 455 s
+    tau_Q = 5623, L = 256: n_v(end) = 2.23e-04 (free 2.23e-04), 766 s
+    tau_Q = 10000, L = 256: n_v(end) = 1.62e-04 (free 1.62e-04), 1295 s
+[PASS] check_runs
+         30: 1.12e-02; 56: 7.11e-03; 100: 4.82e-03; 178: 3.16e-03; 316: 2.18e-03; 562: 1.48e-03; 1000: 9.59e-04; 1778: 6.03e-04; 3162: 3.97e-04; 5623: 2.23e-04; 10000: 1.62e-04
+[FAIL] check_forms
+         power-law exponent in one-decade windows: 30-300: 0.699 +/- 0.007, 56-560: 0.683 +/- 0.009, 100-1000: 0.692 +/- 0.011, 178-1780: 0.700 +/- 0.016, 316-3160: 0.737 +/- 0.018, 562-5620: 0.786 +/- 0.023, 1000-10000: 0.787 +/- 0.026 (first vs last: -3.3 sigma); one power law over all tau_Q: tau_Q^-0.707, chi^2/dof = 2.8; log form A ln(tau_Q/tau_0)/tau_Q: A = 0.152, tau_0 = 3.5, chi^2/dof = 14.0
+    tau_Q = 10000, L = 128: n_v(end) = 1.79e-04 (free 1.79e-04), 648 s
+[PASS] check_finite_size
+         tau_Q = 10^4: n_v(end) = 1.62e-04 +/- 1.1e-05 at L = 256, 1.79e-04 +/- 1.8e-05 at L = 128 (+0.8 sigma)
+[PASS] check_z
+         L = 16: tau_int = 61 sweeps (655 tau); L = 32: tau_int = 231 sweeps (346 tau); L = 64: tau_int = 999 sweeps (200 tau); z = 2.02 (2 for XY Metropolis below T_KT)
+3/4 passed.
+

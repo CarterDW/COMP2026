@@ -1,0 +1,13 @@
+--- Defects step 9: relativistic global vortices in 2D ---
+[PASS] check_kernel
+         torch vs numpy, 50 damped steps on 32^2 in float64: max difference 2.0e-15
+[PASS] check_static
+         vortex moved 0.00 dx in 200 time units (boundary held); dE/dlnR over R = 10-100: 3.1321 vs pi v^2 = 3.1416 (-0.3%)
+[FAIL] check_flat_energy
+         max |dE/E| over 200 time units: 1.25e-02 (dt = 0.2), 1.74e-03 (dt = 0.1); ratio 7.19
+    p = 0, alpha = 0, 4096^2: 667 s, n_v(end) = 2.15e-06
+    p = 1, alpha = 1, 4096^2: 770 s, n_v(end) = 1.07e-06
+[PASS] check_networks
+         flat: n_v ~ eta^-1.68; vortices per horizon area n_v eta^2 = 3.35, slope d(n_v eta^2)/d ln eta = 1.09 (eta = 100-1000); radiation: n_v ~ eta^-1.67; vortices per horizon area n_v eta^2 = 1.76, slope d(n_v eta^2)/d ln eta = 0.58 (eta = 100-1000)
+3/4 passed.
+
