@@ -1,0 +1,9 @@
+Deep Sets, one shot: 83.3% at 1 simulation
+MLP, one shot: 37.7% at 1 simulation
+Deep Sets + CMA-ES, 30: 99.7% at 30 simulations
+Deep Sets + CMA-ES, 100: 100.0% at 100 simulations
+grid, 16384: 100.0% at 16384 simulations
+grid + refine, ~21500: 100.0% at 21504 simulations
+CMA-ES: 29.6% at 30, 83.3% at 100, 100.0% at 3000; random shots: 58.4% at 100, 100.0% at 3000
+the one-shot Deep Sets policy (83.3%) is worth ~100 CMA-ES simulations per course on 2-4 planet courses
+movie: test course 2168 (4 planets); policy sunk at t = 1.01, CMA-ES sunk at t = 1.06

@@ -535,6 +535,22 @@ thrust every 10 integrator steps (Δt = 0.02, so 200 decisions per flight) with
 3. One paragraph that answers the question: how many simulations of per-course search
    the trained policy is worth, and whether it learned robust basins.
 
+**Findings (2026-11-27), `step6.py`. The answer:**
+- On held-out 2–4-planet courses in the full game, the one-shot Deep Sets policy sinks **83.3%**. CMA-ES
+  searching each course from scratch reaches that at **~100 simulations** (83.3% at 100; 29.6% at 30), and
+  ideal random shots at ~250.
+  - So one forward pass of the network is worth about a hundred simulated shots of search.
+  - Used as a starting guess it gets better still: policy + CMA-ES reaches 99.7% within 30 simulations,
+    where CMA-ES alone needs ~300.
+  - The slot MLP is worth far less here (37.7%), because it never learned 3–4 planets.
+- **Robust basins: yes, modestly.** Its shots sit in basins 1.3–1.6× wider than CMA-ES's first sinks (step 3,
+  both tiers, Wilcoxon p < 1e-8), mostly by aiming mid-band. It also never flies into the chaotic long-flight
+  regime (every sink lands within 1.4 time units), so it avoids the fractal slivers entirely.
+- **Figures:** `results/step6_headline.png`, and the movie `results/step6_shot.mp4` (a 4-planet course; the
+  policy's one shot next to CMA-ES's shot found after 319 tries). The GIF is 9 MB and kept local; the MP4 is
+  72 kB. The in-flight controller is absent: step 5 was dropped.
+- Step 6 is done, and with it the plan (step 5 dropped).
+
 *About 45 min.*
 
 ## Push Harder
