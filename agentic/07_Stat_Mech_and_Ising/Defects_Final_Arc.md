@@ -176,6 +176,20 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
 - **Signature:** `checks/plots/kz_step4_sidebyside.{mp4,gif,png}` (same start, same sweeps, 0.7 T_c) and
   `checks/plots/kz_step4_kawasaki.png` (both growth laws, and the Huse plot).
 
+*Step 5 result (2026-11-27), `checks/kz_step5_slow.py`, 5/5 checks (ramp 1.5 → 0.5 T_c, L = 1024):*
+- **What survives:** the wall density at the end of the ramp falls as τ_Q^-0.453 over τ_Q = 10–300, and as
+  τ_Q^-0.472 for τ_Q ≥ 300 (0.482 for τ_Q ≥ 1000). That is between KZ's 0.316 and the 1/2 of coarsening,
+  and approaching 1/2 as Biroli, Cugliandolo & Sicilia (2010) predict (defect number ∝ τ_Q^-d/z_d at
+  t ~ τ_Q; scaling form R = ξ_eq(T(t)) f(t/τ_eq(T(t))), checked from arXiv:1001.0693v1).
+- **Two-regime model, no new parameters:** KZ density at t̂ (B = 1.22 from step 3), then Allen–Cahn at
+  0.5 T_c (C = 0.87 from step 4). It predicts the surviving density to 0.79–1.11 of the measured value
+  for τ_Q = 10–10⁴, best for slow ramps.
+- **Finite size:** Δu_end agrees between L = 512 and 1024 (0.0562 vs 0.0565), although ℓ_end > L/8 there.
+- **The cosmology lesson:** naive KZ overcounts the surviving walls by 1.3× at τ_Q = 10, rising to 3.6× at
+  τ_Q = 10⁴, and the error grows with slower cooling.
+- **Estimator note:** ℓ = 2π/⟨k⟩ doesn't show the KZ collapse near T_c, because the critical S(k) tail
+  dominates ⟨k⟩. The wall spacing 1/Δu does (figure, left).
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs
