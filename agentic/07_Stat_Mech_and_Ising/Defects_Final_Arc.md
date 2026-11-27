@@ -208,7 +208,7 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
   - Not settled with one realization and a factor 3 in η. Possible next step, not done: several seeds and a
     longer range.
 - **Zel'dovich** (A = 0.64 from the 2D radiation run; order of magnitude): σ^1/3 = 1 TeV walls dominate at
-  t ~ 5e3 s (T ~ 17 keV, during nucleosynthesis); 1 GeV at ~5e12 s (around recombination); 1 MeV at ~5e21 s,
+  t ~ 5e3 s (T ~ 17 keV, just after nucleosynthesis); 1 GeV at ~5e12 s (around recombination); 1 MeV at ~5e21 s,
   after the present age. The last two are past matter–radiation equality, so the radiation-era formula is
   only indicative there.
 - **Signature figure:** `checks/plots/kz_step6_walls.png`. Frames with the horizon circle, the spacing growing
