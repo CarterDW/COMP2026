@@ -155,6 +155,27 @@ L = 512, random spins to 0.5 T_c, about 2000 sweeps, frames on a log time axis.
   wide, block-averaged to one 43 × 43 grid; they look alike. Without the block average, thermal noise
   near T_c (the slow ramps are still at 0.96 T_c at t̂) hides the likeness.
 
+*Step 4 result (2026-11-27). Coarsening, `checks/kz_step4_coarsening.py` (4/4), and conserved dynamics,
+`checks/kz_step4_kawasaki.py` (4/4):*
+- **Mechanism:** single droplets (R₀ = 20, 40, 80) at 0.5 T_c shrink with a linear area loss and vanish at
+  t ∝ R₀^2.10.
+- **Growth (Glauber, 0.5 T_c, L = 512):** ℓ = 2π/⟨k⟩ and 1/Δu give t^0.457 and t^0.465 from t = 10 until
+  ℓ = L/8 (t ≈ 100). That is within 0.05 of 1/2, but low. Neither an offset fit (ℓ₀ ≈ 0) nor subtracting the
+  thermal S(k) background changes it. This ℓ is 2–3 domain widths, so it reaches L/3 by t = 1000, and the
+  first fit window (30–1000) gave 0.43.
+- **Scaling:** S/ℓ² vs kℓ collapses for t = 100–1000 (rms 0.043). Porod tail slope −3.17.
+- **T = 0 (zero-temperature Glauber, ΔE = 0 flips with probability 1/2, L = 64, 1000 runs):** 62.9% reach
+  the ground state and 37.1 ± 1.5% freeze into stripes (348 with two walls, 23 with four). Spirin et al. ~1/3.
+- **Kawasaki engine:** `lattice.kawasaki_sweep`, 16 classes of non-touching bonds, Glauber acceptance,
+  68 M bond attempts/s. M conserved exactly. The 4 × 4 histogram over the 12870 M = 0 states matches
+  Boltzmann (p = 0.10, 0.07); it needs ~300 sweeps to mix at T = 2, and 100 failed. Fixed-M vs canonical u
+  at 1.5 T_c differs by +0.0057 (L = 32) and +0.0018 (L = 64), shrinking like 1/N.
+- **Lifshitz–Slyozov (Kawasaki, 0.7 T_c, L = 256, 10⁵ sweeps):** the local exponent reaches 0.27 at
+  ℓ = 28 and is linear in 1/ℓ. Huse's extrapolation gives **0.318** at 1/ℓ → 0 (1/3). At 0.5 T_c the
+  approach is slower still.
+- **Signature:** `checks/plots/kz_step4_sidebyside.{mp4,gif,png}` (same start, same sweeps, 0.7 T_c) and
+  `checks/plots/kz_step4_kawasaki.png` (both growth laws, and the Huse plot).
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs

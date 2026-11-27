@@ -1,0 +1,11 @@
+--- Defects step 4b: conserved dynamics (Kawasaki) ---
+[PASS] check_conservation
+         max |M(t) - M(0)| over 1000 sweeps x 8 replicas at T/T_c = 0.5, 1, 2: 0
+[PASS] check_exact_4x4
+         12870 states with M = 0; T = 2.0: chi^2 = 2467 for 2376 dof (p = 0.10); T = 3.5: chi^2 = 10202 for 9996 dof (p = 0.07)
+[PASS] check_canonical
+         T = 1.5 T_c: L = 32: u(M = 0) = -0.67927, u(canonical) = -0.68501, difference +0.00574 +/- 0.00049; L = 64: u(M = 0) = -0.68314, u(canonical) = -0.68494, difference +0.00180 +/- 0.00050; ratio L=64/L=32 0.31 (1/N scaling: 0.25)
+[PASS] check_huse
+         Kawasaki at 0.7 T_c, L = 256: l(10^5) = 33.8; effective exponent 0.271 at l = 28.3; Huse extrapolation n_eff = 0.318 -1.26/l -> 0.318 at 1/l = 0 (Lifshitz-Slyozov 1/3). Glauber at 0.7 T_c, same L: l ~ t^0.441 (t = 10-36, until l = L/8)
+4/4 passed.
+

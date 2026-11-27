@@ -241,3 +241,46 @@ def yang_m(T):
     """Exact spontaneous magnetization (Yang); zero at and above T_c."""
     b = 1 / np.asarray(T, float)
     return np.where(np.asarray(T) < T_C, np.clip(1 - np.sinh(2 * b) ** -4.0, 0, None) ** 0.125, 0.0)
+
+
+# ---- Kawasaki (conserved magnetization) --------------------------------------------------------------------
+
+@njit(parallel=True, cache=True)
+def kawasaki_sweep(s, beta, order):
+    """One Kawasaki sweep, in place: every one of the 2 L^2 bonds is offered one spin exchange, Glauber acceptance.
+
+    Bonds are split into 16 classes, (orientation, line parity, offset mod 4): horizontal bonds
+    (i, j)-(i, j+1) with i % 2 == p and j % 4 == c, and vertical ones (i, j)-(i+1, j) with j % 2 == p and
+    i % 4 == c. No two bonds of one class share a site or have neighbouring sites, so a class is updated
+    in parallel exactly. order (16,) is the class order for this sweep (shuffle it per sweep). Needs
+    L % 4 == 0. Exchanging unequal spins a, b costs dE = (s_a - s_b)(h_a - h_b) with h the sum over the
+    other three neighbours of each; accepted with probability 1 / (1 + exp(beta dE)). Returns the
+    accepted exchanges per site (R,).
+    """
+    R, L, _ = s.shape
+    acc = np.zeros((R, L))
+    for cls in order:
+        o, p, c = cls // 8, (cls // 4) % 2, cls % 4
+        for k in prange(R * (L // 2)):
+            r, line = k // (L // 2), 2 * (k % (L // 2)) + p
+            n = 0
+            for pos in range(c, L, 4):
+                if o == 0:
+                    ai, aj, bi, bj = line, pos, line, (pos + 1) % L
+                else:
+                    ai, aj, bi, bj = pos, line, (pos + 1) % L, line
+                sa, sb = s[r, ai, aj], s[r, bi, bj]
+                if sa == sb:
+                    continue
+                if o == 0:
+                    ha = s[r, (ai + 1) % L, aj] + s[r, (ai - 1) % L, aj] + s[r, ai, (aj - 1) % L]
+                    hb = s[r, (bi + 1) % L, bj] + s[r, (bi - 1) % L, bj] + s[r, bi, (bj + 1) % L]
+                else:
+                    ha = s[r, ai, (aj + 1) % L] + s[r, ai, (aj - 1) % L] + s[r, (ai - 1) % L, aj]
+                    hb = s[r, bi, (bj + 1) % L] + s[r, bi, (bj - 1) % L] + s[r, (bi + 1) % L, bj]
+                dE = (sa - sb) * (ha - hb)
+                if np.random.random() < 1.0 / (1.0 + np.exp(beta[r] * dE)):
+                    s[r, ai, aj], s[r, bi, bj] = sb, sa
+                    n += 1
+            acc[r, line] += n
+    return acc.sum(axis=1) / (L * L)
