@@ -267,6 +267,20 @@ at T = 0.3 then frozen):*
   Our ξ is lower than theirs (they start near the attractor), and by η = 256 the box holds only ~8 Hubble volumes.
 - **Figure:** `checks/plots/kz_step10_strings.png` (the network at η = 64, 128, 256 with the horizon sphere; ξ vs log).
 
+*Step 11 result (2026-11-27), `checks/kz_step11_atlas.py`. The project is complete.*
+- **Atlas** (`checks/plots/kz_step11_atlas.png`, cells in `checks/plots/atlas_cells/`): 2 symmetries × 4 dynamics.
+  - Each cell is a window 8 of its own typical spacings wide (walls: area per wall length; vortices: 1/√n_v),
+    resampled to one grid, so the cells are compared at matched coarsening length.
+  - Lattice Z₂ snapshots are fresh (512² at 0.7 T_c, majority-filtered); the others are saved frames from steps 6, 8, 9.
+  - Each cell carries its defect card. U(1) Kawasaki is marked not applicable.
+- **Growth laws** (`checks/plots/kz_step11_growth.png`): every model's spacing against time, rescaled to meet where
+  it first triples, with t^½, t^⅓, (t/ln t)^½ and η drawn through the same point.
+- **Website:** the defects page is now the clickable atlas plus three story pages, each cell linking to its model:
+  - `kibble-zurek.html`: KT warm-up, z, the collapse, slow cooling, vortex KZ;
+  - `dynamics.html`: Ising quench, flips vs swaps, vortex annihilation;
+  - `cosmology.html`: walls, relativistic vortices, strings.
+- **Talk:** `Defects_Talk_Outline.md` (10 slides on the five beats, with figures and caveats).
+
 **Step 3, signature figure:** a row of four snapshots at the freeze-out time t̂ for
 τ_Q = 30, 300, 3000 and 30000, each rescaled by ξ̂. They should look statistically
 identical; that is the Kibble–Zurek collapse in a picture. Below the row, the ξ(t)/ξ̂ vs
