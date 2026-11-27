@@ -51,7 +51,7 @@ in-flight controller.
 | 3b | Backprop through the physics (analytic gradients) | ~50 min | Learning curve vs REINFORCE, tier 1 and tier 2; gradient norm vs flight time |
 | 4 | Deep Sets and a curriculum | ~50 min | Success vs number of planets, beyond the training range; MLP vs Deep Sets; permutation check |
 | 4b | Triple-star challenge: sink it *and* touch three stars | ~60 min | Rendered best paths; success vs number of stars touched for CMA-ES and the policy |
-| 5 | Steering in flight (PPO) | ~75 min | Success vs fuel budget; trajectories with thrust arrows; histogram of when the agent fires |
+| ~~5~~ | ~~Steering in flight (PPO)~~ **Dropped 2026-11-27:** thrust in flight defeats the point of a one-shot game | ~75 min | Success vs fuel budget; trajectories with thrust arrows; histogram of when the agent fires |
 | 6 | Headline figures | ~45 min | Success vs simulations per course for every method; a GIF of the agent's shot on a 4-planet course |
 
 **First-hour milestone:** steps 0–1. The (θ, v₀) landscape image arrives about 45 min
@@ -490,6 +490,9 @@ record.
 *About 60 min.*
 
 ### 5. Steering in flight (PPO)
+**Dropped (2026-11-27, Carter's call):** steering in flight defeats the purpose of the game, which is one shot.
+The headline figures (step 6) leave this method out.
+
 Now the launch is imperfect and the agent steers. Each episode launches the step-4
 policy's shot with a "mishit" (θ off by 1–3°, v₀ off by 2%). Then the agent fires
 thrust every 10 integrator steps (Δt = 0.02, so 200 decisions per flight) with
