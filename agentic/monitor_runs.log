@@ -169,3 +169,21 @@ started seed 4 (pid 1669179), log: /home/carterw/COMP2026/agentic/04_Mechanics_a
 11-27 17:51:03 progress: 21 solar runs; Myr range 2.08-18.60; RAM avail 4898 MB, headroom 5216 MB
 11-27 18:21:04 progress: 21 solar runs; Myr range 2.08-18.80; RAM avail 4998 MB, headroom 5324 MB
 11-27 18:51:05 progress: 21 solar runs; Myr range 2.08-19.10; RAM avail 4155 MB, headroom 4476 MB
+11-27 19:21:05 progress: 21 solar runs; Myr range 2.08-19.40; RAM avail 4546 MB, headroom 4875 MB
+11-27 19:51:06 progress: 21 solar runs; Myr range 2.08-19.60; RAM avail 4463 MB, headroom 4790 MB
+11-27 20:21:06 progress: 21 solar runs; Myr range 2.08-19.90; RAM avail 4427 MB, headroom 4750 MB
+11-27 20:23:06 solar: run count 21 -> 20. Finished so far: 13
+11-27 20:23:06   last lines of recently changed logs:
+11-27 20:23:06   rung6c_seed3_pl200_inner1.87_frag_nogiant.log: t =  11.70 Myr ( 68644 s): 24 embryos, 166 planetesimals, 1 fragments (1 slots used), 55 collisions [33 11 11 0 0], larg
+11-27 20:38:07 solar: run count 20 -> 19. Finished so far: 14
+11-27 20:38:07   last lines of recently changed logs:
+11-27 20:38:07   rung6c_seed6_pl200_inner1.87_frag.log: t =  18.90 Myr ( 69542 s): 10 embryos, 88 planetesimals, 0 fragments (0 slots used), 72 collisions [49 6 17 0 0], larges
+11-27 20:51:07 progress: 19 solar runs; Myr range 2.08-19.90; RAM avail 4814 MB, headroom 5779 MB
+11-27 20:55:07 solar: run count 19 -> 18. Finished so far: 15
+11-27 20:55:07   last lines of recently changed logs:
+11-27 20:55:07   rung6c_seed1_pl200_inner1.87_frag.log: done in 70517 s; saved /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c
+11-27 21:21:08 progress: 18 solar runs; Myr range 2.08-19.50; RAM avail 5143 MB, headroom 6439 MB
+11-27 21:51:08 progress: 18 solar runs; Myr range 2.08-19.60; RAM avail 4568 MB, headroom 5556 MB
+11-27 22:21:09 progress: 18 solar runs; Myr range 2.08-19.70; RAM avail 3794 MB, headroom 4641 MB
+11-27 22:25:09 RAM guard WARNING: headroom 1346 MB with no golf running
+11-27 22:32:16 RAM guard WARNING: headroom 982 MB with no golf running
