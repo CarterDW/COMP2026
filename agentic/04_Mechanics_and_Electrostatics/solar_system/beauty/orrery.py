@@ -209,20 +209,37 @@ def rocky(img, cx, cy, rad, Lv, tint, seed=0):
     sub[:] = sub * (1 - edge) + col * edge
 
 
-NQ = 600
-DTAU = 0.05                                                                   # display years per frame
+HOLD = 110                                                                    # ~4.5 s at the start and at the end
+NMAIN = 600
+NQ = HOLD + NMAIN + HOLD
+DTAU_MAIN, DTAU_HOLD = 0.05, 0.012                                            # display years per frame (holds: slow orbits)
 MOVIE_T = lambda f: 20e6 * f ** 2.2                                           # most frames in the violent early phase
 
 
+def movie_clock(q):
+    """(data time, display years per frame) for frame q: hold at t = 0, run 0-20 Myr, hold at 20 Myr; the orbital
+    speed eases between the slow holds and the main run over 30 frames."""
+    if q < HOLD:
+        t = 0.0
+    elif q < HOLD + NMAIN:
+        t = MOVIE_T((q - HOLD) / (NMAIN - 1))
+    else:
+        t = float(T[-1])
+    ease = lambda x: 0.5 - 0.5 * np.cos(np.pi * np.clip(x, 0, 1))
+    w = ease((q - (HOLD - 15)) / 30) * (1 - ease((q - (HOLD + NMAIN - 15)) / 30))
+    return min(t, float(T[-1])), DTAU_HOLD + (DTAU_MAIN - DTAU_HOLD) * w
+
+
 def movie_states():
-    """Display mean anomalies advance at each body's current mean motion; data time follows MOVIE_T."""
+    """Display mean anomalies advance at each body's current mean motion; data time follows movie_clock."""
     r = np.random.default_rng(3)
     M = r.uniform(0, 2 * np.pi, NB)
     out = []
     for q in range(NQ):
-        st = state_at(MOVIE_T(q / (NQ - 1)), M.copy())
+        t, dtau = movie_clock(q)
+        st = state_at(t, M.copy())
         out.append(st)
-        M = M + np.sqrt(MU / st["a"] ** 3) * DTAU
+        M = M + np.sqrt(MU / st["a"] ** 3) * dtau
     return out
 
 
@@ -259,11 +276,52 @@ def movie():
         im = Image.fromarray(tonemap(img, exposure=1.0))
         dr = ImageDraw.Draw(im)
         nb = int((st["w"] > 0).sum())
+        fade = min(1.0, min(q, HOLD - 1 - q) / 12) if q < HOLD else (min(1.0, (q - HOLD - NMAIN) / 12) if q >= HOLD + NMAIN else 0)
+        if fade > 0:
+            v_ = lambda c_: tuple(int(x * fade) for x in c_)
+            F3 = ImageFont.truetype("DejaVuSans.ttf", 22)
+            if q < HOLD:
+                dr.text((40, 130), f"The start: {int(d['n_emb'])} embryos and {int(d['n_pl'])} planetesimals on nearly circular orbits,",
+                        fill=v_((220, 200, 160)), font=F3)
+                dr.text((40, 160), "the giant already in place at 6 AU. Colour: where each body starts.", fill=v_((220, 200, 160)), font=F3)
+            else:
+                dr.text((40, 130), "The end: the rocky planets that survived, with their masses and orbits.", fill=v_((220, 200, 160)), font=F3)
+                planet_labels(dr, st, v_)
         dr.text((40, 36), "Rocky planets assemble", fill=(235, 238, 250), font=F2)
         dr.text((40, 86), f"{st['t'] / 1e6:5.2f} million years · {nb} bodies left", fill=(165, 175, 205), font=F)
         dr.text((40, 1080 - 50), "simulated · 14 AU across · colour: where each planet's material started (red inner, blue outer)",
                 fill=(120, 130, 165), font=ImageFont.truetype("DejaVuSans.ttf", 19))
         im.save(f)
+
+
+def planet_labels(dr, st, v_, n=1080, half=7.0, incl=58.0, pa=-10.0, min_me=0.08):
+    """Label the final planets (above min_me Earth masses) with mass and semi-major axis, next to their screen position."""
+    ex, ey, ez = frame(incl)
+    c, s_ = np.cos(np.radians(pa)), np.sin(np.radians(pa))
+    pos = on_orbit(st["a"], st["ev"], st["Lh"], st["M"])
+    F = ImageFont.truetype("DejaVuSans.ttf", 18)
+    me = st["m"] / M_EARTH
+    items = []
+    for i in np.flatnonzero((st["w"] > 0) & (me >= min_me)):
+        V = pos[i, 0] * ex + pos[i, 1] * ey + pos[i, 2] * ez
+        x_, y_ = c * V[0] - s_ * V[1], s_ * V[0] + c * V[1]
+        X_, Y_ = n / 2 + x_ / half * n / 2, n / 2 - y_ / half * n / 2
+        txt = f"giant · {me[i]:.0f} M⊕ · {st['a'][i]:.1f} AU" if i == GIANT else f"{me[i]:.2f} M⊕ · {st['a'][i]:.2f} AU"
+        items.append([X_, Y_, txt])
+    # labels in two columns (left and right of the star), stacked without overlap, joined to planets by leader lines
+    for side in (-1, 1):
+        col = sorted([it for it in items if (it[0] < n / 2) == (side < 0)], key=lambda it: it[1])
+        ys, last = [], -1e9
+        for it in col:
+            y = max(it[1] - 70, last + 30)
+            ys.append(y); last = y
+        for it, y in zip(col, ys):
+            tw = dr.textlength(it[2], font=F)
+            lx = (it[0] - 60 - tw) if side < 0 else (it[0] + 60)
+            lx = min(max(lx, 12), n - 12 - tw)
+            end = (lx + tw + 4, y + 10) if side < 0 else (lx - 4, y + 10)
+            dr.line([(it[0], it[1]), end], fill=v_((120, 135, 180)), width=1)
+            dr.text((lx, y), it[2], fill=v_((215, 225, 248)), font=F)
 
 
 def still_state(tf):

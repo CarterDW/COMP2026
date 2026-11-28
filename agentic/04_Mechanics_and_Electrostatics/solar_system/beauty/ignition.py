@@ -101,10 +101,12 @@ def sphere(img, cx, cy, rad, teff, incl=70.0, seed=0, nspots=0, spot_size=0.12, 
     T_loc = teff * (0.80 + 0.20 * mu ** 0.5) * (0.92 + 0.08 * gran) * (0.7 + 0.3 * spot)
     I = surf * (0.35 + 0.65 * mu) * gran * spot
     col = bb(T_loc) * I[:, None]
-    for hv, hw in hot:
+    for spot_ in hot:
+        hv, hw = spot_[0], spot_[1]
+        amp = spot_[2] if len(spot_) > 2 else 1.0
         a = np.arccos(np.clip(B @ hv, -1, 1))
-        g = np.exp(-(a / hw) ** 2)
-        col = col * (1 - 0.6 * g[:, None]) + bb(np.full(len(g), 9000.0)) * (2.2 * surf * g)[:, None]
+        g = np.exp(-(a / (hw * (0.8 + 0.2 * amp))) ** 2)
+        col = col * (1 - 0.6 * g[:, None]) + bb(np.full(len(g), 9000.0)) * (2.2 * surf * amp * g)[:, None]
     # antialiased edge: blend over what is already there
     edge = np.clip((1 - np.sqrt(rr)) * rad + 0.5, 0, 1)
     sub = img[y0:y1, x0:x1]
@@ -237,6 +239,7 @@ def hero(n=1800, incl=76.0, tau=0.0, nd=900000, text=True):
         phi0 = 2 * np.pi * k / 9 + r.normal(0, 0.15)
         phi = phi0 + spin
         for hemi in (1, -1):
+            landing = 0.0
             for j in range(5):
                 dphi = phi + r.normal(0, 0.06)
                 th = np.linspace(th0, np.pi / 2, 1500)
@@ -247,10 +250,17 @@ def hero(n=1800, incl=76.0, tau=0.0, nd=900000, text=True):
                 f = (rr_ - 1) / (r_in - 1)                                       # 0 at the star, 1 at the disk
                 sx.append(cx + v[:, 0] * rad); sy.append(cy - v[:, 1] * rad); sz.append(v[:, 2])
                 sw.append((0.5 + 2.5 * (1 - f) ** 2) * r.uniform(0.5, 1.0) * np.ones_like(f))
-                pulse = 0.55 + 0.45 * np.sin(2 * np.pi * (4 * f + 3 * tau) + j) ** 2   # clumps falling down the field
-                sT.append(2500 + 5500 * (1 - f) ** 3)
-                sw[-1] = sw[-1] * pulse
-            hot.append((np.array([np.sin(th0) * np.cos(phi0), np.sin(th0) * np.sin(phi0), hemi * np.cos(th0)]), 0.055))
+                # clumps of gas leave the disk slowly and accelerate as they fall (f = 1 - s^2), 0.75 falls per spin
+                clump = np.zeros_like(f)
+                for b_ in range(3):
+                    s_b = (0.75 * tau + 0.37 * j + b_ / 3 + 0.21 * k + (0.5 if hemi < 0 else 0)) % 1.0
+                    f_b = 1 - s_b ** 2
+                    clump += np.exp(-((f - f_b) / 0.05) ** 2) * (0.6 + 1.6 * (1 - f_b))
+                    landing += np.exp(-(1 - s_b) / 0.02) + np.exp(-s_b / 0.05)
+                sT.append(2500 + 5500 * (1 - f) ** 3 + 3500 * np.clip(clump, 0, 1.5))   # clumps glow hotter
+                sw[-1] = sw[-1] * (0.08 + 3.0 * clump)
+            hot.append((np.array([np.sin(th0) * np.cos(phi0), np.sin(th0) * np.sin(phi0), hemi * np.cos(th0)]), 0.055,
+                        1 + 1.5 * min(landing, 2.0)))                           # the spot flares as clumps land
     sx, sy, sw, sT, sz = map(np.concatenate, (sx, sy, sw, sT, sz))
     occl = (np.hypot(sx - cx, sy - cy) < rad) & (sz < 0)                           # behind the star
     sstream = np.zeros((n, n, 3))
@@ -281,21 +291,43 @@ def hero(n=1800, incl=76.0, tau=0.0, nd=900000, text=True):
 
 def evolution_frame(q, nq, n=1080):
     """Frame q of nq: the star from 20 kyr to 150 Myr (log time), to scale, rotating, with the core temperature below."""
-    hold = 40
-    lt = np.interp(min(q, nq - hold), [0, nq - hold], np.log10([2e4, 1.5e8]))
+    hold = 60
+    u = min(q, nq - hold) / (nq - hold)
+    lt = float(np.interp(u, [0, 0.42, 0.60, 0.84, 1], [4.3, 6.5, 7.25, 7.62, np.log10(1.5e8)]))   # slow motion at ignition
     e = at(10 ** lt)
+    lt_H = np.log10(h["t"][np.argmax(h["L_H"] > 0.5 * h["L_phot"])])
+    flash = float(np.exp(-((lt - lt_H) / 0.018) ** 2))                     # hydrogen ignition: the picture's flourish
+    after = float(np.clip((lt - lt_H) / 0.12, 0, 1))
     img = starfield(n, seed=11, density=0.6) * 0.07
     rmax = h["R"].max()
-    rp = e["R"] / rmax * 300 * n / 1080
+    scale = 300 * n / 1080 / rmax                                          # pixels per AU at the start
+    zoom = (e["R"] / rmax) ** -0.55                                       # the camera closes in as the star shrinks
+    rp = e["R"] * scale * zoom
     cx, cy = n / 2, 0.40 * n
     L = e["L_total"] / L_SUN
-    corona(img, cx, cy, rp, e["Teff"], 0.25 + 0.12 * np.log10(1 + L))
+    corona(img, cx, cy, rp, e["Teff"], (0.25 + 0.12 * np.log10(1 + L)) * (1 + 3 * flash + 0.8 * after))
     nsp = float(np.interp(lt, [4.3, 5.0, 6.0, 7.0, 8.0], [26, 26, 18, 7, 3]))
     sphere(img, cx, cy, rp, e["Teff"], incl=72, seed=20, nspots=nsp, spot_size=float(np.interp(lt, [6, 7.5], [0.16, 0.09])),
-           surf=(e["Teff"] / 5432) ** 1.5 * 1.7, rot=-2 * np.pi * q / 120, ncell=5000)
-    im = Image.fromarray(tonemap(img, exposure=1.0))
+           surf=(e["Teff"] / 5432) ** 1.5 * 1.7 * (1 + 0.35 * after), rot=-2 * np.pi * q / 120, ncell=5000)
+    yy, xx = np.mgrid[:n, :n]
+    dd = np.hypot(xx - cx, yy - cy)
+    img += (flash * 2.2 * np.exp(-(dd / (0.55 * rp)) ** 2))[..., None] * bb(9000.0)      # white-hot from the core outward
+    s_r = (lt - lt_H + 0.01) / 0.12
+    if 0 < s_r < 1:                                                        # a ring of light racing outward
+        rr_ = rp * (1 + 8 * s_r)
+        img += ((1 - s_r) ** 2 * 0.9 * np.exp(-((dd - rr_) / (0.035 * rp + 3)) ** 2))[..., None] * bb(7500.0)
+    if flash + after > 0.02:
+        glow(img, cx, cy, bb(6500.0), radius=rp * 0.45, strength=1.0 * flash + 0.22 * after, spikes=True, spike_len=9.0)
+    im = Image.fromarray(tonemap(img, exposure=1.0 + 0.15 * flash))
     dr = ImageDraw.Draw(im)
     F = lambda s_: ImageFont.truetype("DejaVuSans.ttf", int(s_ * n / 1080))
+    sun = 0.00465047 * scale * zoom                                        # the Sun's radius (AU) at the same zoom
+    for a0 in np.arange(0, 360, 10):
+        dr.arc([cx - sun, cy - sun, cx + sun, cy + sun], a0, a0 + 5, fill=(110, 125, 170), width=max(1, int(2 * n / 1080)))
+    dr.text((cx + sun * 0.75 + 8, cy + sun * 0.75 + 4), "the Sun, same scale", fill=(110, 125, 170), font=F(17))
+    if lt_H - 0.012 < lt < lt_H + 0.10:
+        dr.text((cx + 2, 0.60 * n + 2), "HYDROGEN IGNITES", fill=(10, 10, 20), font=F(44), anchor="mm")
+        dr.text((cx, 0.60 * n), "HYDROGEN IGNITES", fill=(255, 232, 190), font=F(44), anchor="mm")
     dr.text((0.04 * n, 0.035 * n), "A star switches on", fill=(235, 238, 250), font=F(40))
     stage = ("feeding on its cloud" if e["L_acc"] > 0.5 * e["L_total"] else
              "burning deuterium" if e["L_D"] > 0.1 * e["L_total"] else
@@ -331,7 +363,7 @@ def movie(which):
     from common import chunk_args, FRAMES
     me, nproc = chunk_args()
     d_ = FRAMES / which; d_.mkdir(parents=True, exist_ok=True)
-    nq = 400 if which == "ignition_evolution" else 240
+    nq = 520 if which == "ignition_evolution" else 240
     for q in range(me, nq, nproc):
         f = d_ / f"f{q:05d}.png"
         if f.exists():

@@ -64,7 +64,7 @@ def snapshot(k):
                 w=np.ones(len(MASS[k])), ids=np.arange(len(MASS[k])))
 
 
-def scene(st, n, half, incl=64.0, pa=-14.0, seed=0, norm=None, sky=0.07, tau=None):
+def scene(st, n, half, incl=64.0, pa=-14.0, seed=0, norm=None, sky=0.07, tau=None, edge=False):
     """Render a state (snapshot() or a movie frame); returns linear image and the disk normalisation used.
 
     tau: display time in years by which the gas texture has turned (differentially); None for stills."""
@@ -121,6 +121,12 @@ def scene(st, n, half, incl=64.0, pa=-14.0, seed=0, norm=None, sky=0.07, tau=Non
         x_, y_ = c * V[..., 0] - s_ * V[..., 1], s_ * V[..., 0] + c * V[..., 1]
         return n / 2 + x_ / half * n / 2, n / 2 - y_ / half * n / 2, V[..., 2]
 
+    if edge:                                                                 # the run's inner boundary: bodies inside 1 AU are removed
+        th = np.linspace(0, 2 * np.pi, 2400)
+        dash = (np.floor(th / (2 * np.pi) * 24) % 2) == 0
+        ox, oy, _ = to_screen(np.stack([np.cos(th), np.sin(th), 0 * th], 1))
+        o = splat(ox[dash], oy[dash], np.full(dash.sum(), 1.0), np.full(dash.sum(), 1.1), n, nbins=1)
+        img += o[..., None] * np.array([0.75, 0.85, 1.0]) * 0.9
     # orbits of the big bodies (faint)
     for i in live:
         Rp = np.hypot(*Xk[i, :2])
@@ -194,7 +200,7 @@ def at_time(myr):
 
 NQ = 480
 MOVIE_T = lambda f: 1e6 * np.interp(f, [0, 0.15, 0.7, 1], [1.0, 1.15, 1.75, 3.0])   # linger where the giant forms
-DTAU = 0.078                                                                  # display years per frame
+DTAU = 0.2                                                                    # display years per frame: migration reads as a spiral
 
 
 def movie_states():
@@ -205,8 +211,9 @@ def movie_states():
     out = []
     for q in range(NQ):
         k = min(int(kf[q]), len(T) - 2); w = kf[q] - k
-        R = (1 - w) * np.hypot(X[k, :, 0], X[k, :, 1]) + w * np.hypot(X[k + 1, :, 0], X[k + 1, :, 1])
-        z = (1 - w) * X[k, :, 2] + w * X[k + 1, :, 2]
+        R0_, R1_ = np.hypot(X[k, :, 0], X[k, :, 1]), np.hypot(X[k + 1, :, 0], X[k + 1, :, 1])
+        R = np.where(ALIVE[k + 1], (1 - w) * R0_ + w * R1_, R0_)              # a body leaving holds its orbit and fades
+        z = np.where(ALIVE[k + 1], (1 - w) * X[k, :, 2] + w * X[k + 1, :, 2], X[k, :, 2])
         m = (1 - w) * MASS[k] + w * MASS[k + 1]
         if q:
             phi = phi + np.sqrt(G * MSTAR / np.maximum(R, 0.05) ** 3) * DTAU
@@ -229,14 +236,17 @@ def movie():
         if f.exists():
             continue
         st = states[q]
-        img, _ = scene(st, 1080, 30.0, incl=63.0, pa=-13.0, seed=3, norm=norm, tau=q * DTAU)
+        img, _ = scene(st, 1080, 30.0, incl=63.0, pa=-13.0, seed=3, norm=norm, tau=q * DTAU, edge=True)
         im = Image.fromarray(tonemap(img, exposure=1.03))
         dr = ImageDraw.Draw(im)
         mg = st["m"][st["big"]].max() / M_EARTH if st["big"].any() else 0
         dr.text((40, 36), "Planets forming", fill=(235, 238, 250), font=F2)
         dr.text((40, 86), f"{st['t'] / 1e6:4.2f} million years · largest body {mg:5.0f} Earth masses", fill=(165, 175, 205), font=F)
-        dr.text((40, 1080 - 50), "simulated · 60 AU across · orbits sped up, planet sizes exaggerated", fill=(120, 130, 165),
-                font=ImageFont.truetype("DejaVuSans.ttf", 20))
+        f3 = ImageFont.truetype("DejaVuSans.ttf", 20)
+        dr.text((40, 1080 - 106), "Embryos drift inward through the gas (type I migration). The dashed ring at 1 AU",
+                fill=(150, 160, 195), font=f3)
+        dr.text((40, 1080 - 78), "is the simulation's inner edge, where it stops following them.", fill=(150, 160, 195), font=f3)
+        dr.text((40, 1080 - 50), "60 AU across · orbits sped up · planet sizes exaggerated", fill=(120, 130, 165), font=f3)
         im.save(f)
 
 
