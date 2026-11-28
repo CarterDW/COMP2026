@@ -140,3 +140,16 @@ Running notes; the morning summary goes at the top when the loop stops (~08:45).
 - No-swarm frag nested: seed 1 -2e-6, seeds 2-4 -1.1 to -1.4e-4, flat since ~0.5 Myr: a one-off early event, not drift, and not the pericenter substeps. Proposed diagnostic (needs approval): fine energy trace of seed 3 over 0-0.5 Myr.
 - Classifier: catalog-color point-source rerun done (uncommitted, awaiting approval).
 - 2026-11-22 afternoon: no-swarm energy diagnostic (seed 3, 0-350 kyr fine trace from t = 0, ic_checkpoint.py): reproduces production exactly; loss is NOT collisions (3e-9), giant approaches, embryo pairs or pericenters; it accrues gradually in windows (0-50, 160-170, 205-215, 230-316 kyr) and is ~0 at 50-160 kyr. Pending: dt/2 rerun of 0-50 kyr (TRACE_DT_DIV=2) to split truncation error (expect 4x drop) from a budget bug; killed by the pause, rerun on resume. All runs paused losslessly (./pause_rung6c.sh).
+
+## Night of 2026-11-28: steps 7 and 8 started (user: "start step 7 and fill cores overnight")
+- 02:40 **Step 7** (`lyapunov.py`, tests `test_lyapunov.py` pass: bitwise determinism, exact chunking, shift): 12 runs
+  of the step-6 system (GR, dt 0.01 yr): reference + Earth shifted by 1e-14..1e-6 AU (one per decade) to 50 Myr, and
+  a dt/2 pair (reference + 1e-10) to 25 Myr. One shared reference works because the integrator is deterministic.
+  Measured 32 min per Myr per core: ~27 h per run. Note: Earth's orbital shear spreads a finite delta along-track
+  by ~1e7 delta per Myr before chaos, so large deltas saturate within ~1 Myr; the small ones show the exponential.
+- 03:25 **Step 8** (`longterm.py`): final step-5 systems cut to surviving embryos + giant (planetesimals and fragments
+  dropped, perfect mergers: stated approximations), Rung 6c's integrator and 0.0432 yr step, to 100 Myr, plus a
+  shadow copy (1e-10 AU) per system. Trial: 0.2 Myr, dE/E 5e-8, ~20 min per Myr (~33 h per copy).
+  `night_queue.sh` fills free slots (<= 31 processes, >= 3 GB RAM) as solar runs finish; full model first.
+- Everything pauses at 08:30 (STOP_AT; checkpoints) so the PC is free in the daytime; `launch_lyapunov.sh` and
+  `night_queue.sh` resume from checkpoints the next night.
