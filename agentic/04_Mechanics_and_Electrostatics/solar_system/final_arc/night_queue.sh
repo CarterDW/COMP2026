@@ -4,6 +4,7 @@
 # the next STOP_AT (the runs themselves pause at STOP_AT and resume from checkpoints when this script runs again).
 # Order: checkpointed (paused) jobs first, then the full model, the other arms, and finally the shadow copies.
 cd "$(dirname "$0")"
+rm -f STOP_LONGTERM                                    # launching means: run (the stop file pauses a running queue)
 PY=~/anaconda3/envs/HaloPipeline/bin/python
 MAX_PROCS=${MAX_PROCS:-31}; MIN_RAM_MB=${MIN_RAM_MB:-3000}; STOP_AT=${STOP_AT:-08:30}
 LOG=data/longterm/queue.log; mkdir -p data/longterm
