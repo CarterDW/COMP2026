@@ -1,7 +1,7 @@
 #!/bin/bash
 # Overnight filler for the final arc: as solar (Rung 6c) runs finish, start step-8 long-term runs in the freed slots.
 # Keeps solar + step 7 + step 8 processes <= MAX_PROCS and available RAM >= MIN_RAM_MB; launches nothing after
-# STOP_AT (the runs themselves pause at STOP_AT and resume from checkpoints when this script runs again).
+# the next STOP_AT (the runs themselves pause at STOP_AT and resume from checkpoints when this script runs again).
 # Order: checkpointed (paused) jobs first, then the full model, the other arms, and finally the shadow copies.
 cd "$(dirname "$0")"
 PY=~/anaconda3/envs/HaloPipeline/bin/python
@@ -15,7 +15,9 @@ jobs() {
       t=$(basename "$f" .npz); echo "$t$sh"
     done; done; done
 }
-while [ "$(date +%H:%M)" \< "$STOP_AT" ] || [ "$(date +%H)" -ge 20 ]; do
+# run until the next STOP_AT from now (works whether started at night or in the day)
+END=$(date -d "today $STOP_AT" +%s); [ "$END" -le "$(date +%s)" ] && END=$(date -d "tomorrow $STOP_AT" +%s)
+while [ "$(date +%s)" -lt "$END" ]; do
   [ -e STOP_LONGTERM ] && { echo "$(date +%H:%M) stop file, queue exits" >> $LOG; exit 0; }
   n=$(ps aux | grep -cE "[r]un_rung6c|[l]yapunov.py|[l]ongterm.py")
   ram=$(free -m | awk '/Mem:/ {print $7}')
