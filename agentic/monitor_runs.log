@@ -187,3 +187,14 @@ started seed 4 (pid 1669179), log: /home/carterw/COMP2026/agentic/04_Mechanics_a
 11-27 22:21:09 progress: 18 solar runs; Myr range 2.08-19.70; RAM avail 3794 MB, headroom 4641 MB
 11-27 22:25:09 RAM guard WARNING: headroom 1346 MB with no golf running
 11-27 22:32:16 RAM guard WARNING: headroom 982 MB with no golf running
+11-27 22:54:17 progress: 18 solar runs; Myr range 2.08-19.90; RAM avail 5268 MB, headroom 5497 MB
+11-27 23:08:17 solar: run count 18 -> 17. Finished so far: 16
+11-27 23:08:17   last lines of recently changed logs:
+11-27 23:08:17   rung6c_seed6_pl200_inner1.87_frag.log: done in 78535 s; saved /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c
+11-27 23:14:17 solar: run count 17 -> 16. Finished so far: 17
+11-27 23:14:17   last lines of recently changed logs:
+11-27 23:14:17   rung6c_seed3_pl200_inner1.87_frag_nogiant.log: t =  12.30 Myr ( 78907 s): 24 embryos, 165 planetesimals, 1 fragments (1 slots used), 56 collisions [34 11 11 0 0], larg
+11-27 23:24:17 progress: 16 solar runs; Myr range 2.08-19.90; RAM avail 2762 MB, headroom 3414 MB
+11-27 23:25:17 solar: run count 16 -> 15. Finished so far: 18
+11-27 23:25:17   last lines of recently changed logs:
+11-27 23:25:17   rung6c_seed5_pl200_inner1.87.log: done in 79558 s; saved /home/carterw/COMP2026/agentic/04_Mechanics_and_Electrostatics/solar_system/final_arc/data/rung6c
