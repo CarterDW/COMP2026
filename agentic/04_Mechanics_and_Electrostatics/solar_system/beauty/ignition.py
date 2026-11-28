@@ -317,7 +317,7 @@ def evolution_frame(q, nq, n=1080):
         rr_ = rp * (1 + 8 * s_r)
         img += ((1 - s_r) ** 2 * 0.9 * np.exp(-((dd - rr_) / (0.035 * rp + 3)) ** 2))[..., None] * bb(7500.0)
     if flash + after > 0.02:
-        glow(img, cx, cy, bb(6500.0), radius=rp * 0.45, strength=1.0 * flash + 0.22 * after, spikes=True, spike_len=9.0)
+        glow(img, cx, cy, bb(6500.0), radius=rp * 0.45, strength=1.0 * flash + 0.22 * after, spikes=False)
     im = Image.fromarray(tonemap(img, exposure=1.0 + 0.15 * flash))
     dr = ImageDraw.Draw(im)
     F = lambda s_: ImageFont.truetype("DejaVuSans.ttf", int(s_ * n / 1080))

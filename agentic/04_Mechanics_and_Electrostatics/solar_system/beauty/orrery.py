@@ -209,9 +209,10 @@ def rocky(img, cx, cy, rad, Lv, tint, seed=0):
     sub[:] = sub * (1 - edge) + col * edge
 
 
-HOLD = 110                                                                    # ~4.5 s at the start and at the end
+HOLD = 110                                                                    # ~4.5 s on the initial conditions
 NMAIN = 600
-NQ = HOLD + NMAIN + HOLD
+HOLD_END = 300                                                                # ~12.5 s on the finished system
+NQ = HOLD + NMAIN + HOLD_END
 DTAU_MAIN, DTAU_HOLD = 0.05, 0.012                                            # display years per frame (holds: slow orbits)
 MOVIE_T = lambda f: 20e6 * f ** 2.2                                           # most frames in the violent early phase
 
