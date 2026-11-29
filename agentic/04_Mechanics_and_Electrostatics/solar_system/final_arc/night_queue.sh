@@ -37,7 +37,7 @@ while [ "$(date +%s)" -lt "$END" ]; do
     done
     if [ -n "$pick" ]; then
       name=${pick%% *}; [[ "$pick" == *--shadow ]] && name=${name}_shadow
-      env NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 STOP_AT=$STOP_AT nohup $PY -u longterm.py $pick >> data/longterm/$name.log 2>&1 &
+      env NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1 STOP_AT=$STOP_AT nohup nice -n 15 $PY -u longterm.py $pick >> data/longterm/$name.log 2>&1 &
       echo "$(date +%H:%M) start $pick (procs $n, RAM $ram MB)" >> $LOG
       sleep 60; continue
     fi
