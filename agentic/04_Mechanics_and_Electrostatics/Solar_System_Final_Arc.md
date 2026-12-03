@@ -274,6 +274,20 @@ Rung 5's existing runs fill in the gas-era rows (pebbles, migration, two-alpha d
 10.3–14.7 Myr), and seeds 4 and 6 carry energy jumps from single plunging planetesimals.
 State this wherever the baseline appears; the new arms do not have it.
 
+**Result (2026-12-03, `final_arc/ladder.py`, from finished runs only; compute frozen).**
+Arm A skipped (steps 2–3 not run). Arms B and C: 8 seeds each to 20 Myr. Removals: no
+swarm (4 seeds, on `step_nested`), no giant (4), no fragmentation = arm B (8).
+- Checks: the recomputed Rung 6 scorecards match `scorecard_rung6.txt`; split-half null
+  test of arm C (seeds 1–4 vs 5–8) gives |z| ≤ 0.76, so the |z| > 2 bar is not loose.
+- Ladder: the swarm cuts AMD 0.064 → 0.016 but leaves 0.07 Mearth inside 1.5 AU; the
+  mass-matched disk restores 1.37 (arm B), and fragmentation changes little (arm C 1.14).
+  The full model still has AMD 0.021 (Solar 0.0016) and 1.1 Mearth at 1.3–2 AU (Solar 0.11).
+- Necessity: swarm needed (planets +2.8, largest mass +4.1, AMD +2.1); giant needed
+  (largest −2.5, its location +2.6, AMD −2.5, S_c −2.1); fragmentation moves no row
+  (|z| < 1). e, i ×1/3 compared at 13.27 Myr: no row. e, i ×3: not finished (2.0–2.3 Myr).
+- Not done: water (fragment genealogies aren't tracked), family trees for the new arms,
+  and Rung 5's gas-era rows in the matrix.
+
 ### Step 6: Rung 7a, the real Solar System with GR (~60 min)
 
 Integrate the Sun and eight planets with our Wisdom–Holman step. The initial conditions
