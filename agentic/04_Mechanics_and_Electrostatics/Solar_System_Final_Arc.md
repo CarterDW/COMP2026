@@ -326,6 +326,23 @@ reach the same slope. Next to it, the predictability horizon vs log δ, a straig
 This is the week-3 "fixed extra time per decade" plot, made for the Solar System.
 Optionally, an animation of Earth's position in two copies drifting apart over 50 Myr.
 
+**Result (2026-12-03, `final_arc/lyapunov_figs.py`, finished runs only; compute frozen).**
+Ref and δ = 1e-14…1e-10 reached 50 Myr; δ = 1e-9…1e-6 stopped at ~41 Myr; the dt/2 pair at
+~20.6 Myr.
+- Earth's position: for δ ≥ 1e-9 AU the copies separate linearly along track (shear); the
+  0.001 AU horizon shrinks ~10× per decade of δ. For δ ≤ 1e-10 AU every run follows one
+  curve: floating-point round-off, not δ, sets the separation (spread ≤ 9× at 1–50 Myr
+  across a 1e4 range of δ).
+- Inner planets' eccentricity vectors over 10–50 Myr: a power law t^1.4–2.1 fits better
+  than an exponential in all five small-δ runs; forced exponential 1/λ = 13–20 Myr (mean
+  15). Over 5–20 Myr, 1/λ = 8.3 Myr (dt) vs 8.0 Myr (dt/2): ratio 1.04, check passes.
+- **Check "1/λ near 5 Myr": not reproduced within 50 Myr.** Candidates, untested: the
+  window is too short for the exponential to dominate; the model has no Moon (Earth alone)
+  and uses Standish mean elements as osculating ICs; shadow separation instead of a
+  tangent vector with renormalization.
+- Talk line: with Earth's position known to 15 m (1e-10 AU), Earth is lost to 150,000 km
+  within ~3 Myr.
+
 **Push harder:** Laskar & Gastineau (2009) found about a 1% chance that Mercury's orbit
 destabilizes within 5 Gyr, and showed GR matters for this. A small ensemble with and
 without GR over 100 Myr shows the GR effect on λ, not the instability itself.

@@ -1,0 +1,28 @@
+=== Check 1: below delta ~ 1e-10 AU, is the separation set by delta or by round-off? ===
+t =  0.01 Myr: d_sec for delta = 1e-14 ... 1e-10 AU: 5.4e-11, 3.6e-11, 1.6e-11, 1.8e-10, 2.0e-09   (spread 128x for a 1e4x range of delta)
+t =  1.00 Myr: d_sec for delta = 1e-14 ... 1e-10 AU: 9.5e-08, 6.6e-08, 2.2e-08, 5.5e-08, 2.0e-07   (spread 9x for a 1e4x range of delta)
+t = 10.00 Myr: d_sec for delta = 1e-14 ... 1e-10 AU: 2.8e-06, 3.8e-07, 3.6e-06, 8.9e-07, 3.5e-06   (spread 9x for a 1e4x range of delta)
+t = 50.00 Myr: d_sec for delta = 1e-14 ... 1e-10 AU: 4.4e-05, 9.0e-06, 5.4e-05, 1.8e-05, 3.3e-05   (spread 6x for a 1e4x range of delta)
+If the separation followed delta, the 1e-14 and 1e-10 runs would differ by 1e4 at every time.
+
+=== Growth rate of d_sec, fitted over 10-50 Myr on 1 Myr RMS bins ===
+d1e-14: lambda = 0.069 /Myr (1/lambda =  14.4 Myr), rms about the exponential 0.12 e-folds; power law t^1.8: rms 0.09
+d1e-13: lambda = 0.075 /Myr (1/lambda =  13.4 Myr), rms about the exponential 0.33 e-folds; power law t^2.1: rms 0.16
+d1e-12: lambda = 0.065 /Myr (1/lambda =  15.5 Myr), rms about the exponential 0.10 e-folds; power law t^1.7: rms 0.06
+d1e-11: lambda = 0.073 /Myr (1/lambda =  13.6 Myr), rms about the exponential 0.27 e-folds; power law t^2.0: rms 0.11
+d1e-10: lambda = 0.050 /Myr (1/lambda =  20.1 Myr), rms about the exponential 0.14 e-folds; power law t^1.4: rms 0.05
+mean over the five: 1/lambda = 15.1 Myr (spread 13.4-20.1); Laskar (1989) ~5 Myr, Sussman & Wisdom (1992) ~4 Myr
+
+=== Check 3: the dt/2 pair (delta = 1e-10), same window for both, 5-20 Myr ===
+dt = 0.01 yr: 1/lambda = 8.3 Myr; dt = 0.005 yr: 1/lambda = 8.0 Myr (ratio 1.04; the plan expects ~1)
+
+=== Predictability horizon: first time Earth's position error exceeds 0.001 AU ===
+delta = 1e-14 AU:    9.405 Myr
+delta = 1e-13 AU:   24.625 Myr
+delta = 1e-12 AU:   13.704 Myr
+delta = 1e-11 AU:   10.038 Myr
+delta = 1e-10 AU:    3.193 Myr
+delta = 1e-09 AU:    0.279 Myr
+delta = 1e-08 AU:    0.029 Myr
+delta = 1e-07 AU:    0.003 Myr
+delta = 1e-06 AU:    0.000 Myr
