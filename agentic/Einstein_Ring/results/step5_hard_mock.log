@@ -1,0 +1,12 @@
+data pixels used: 3932 of 10000; source pixels seen: 17%
+galaxy 1884: seen  Gauss 0.048  diffusion 0.043 | unseen  Gauss 0.032  diffusion 0.033
+galaxy 2227: seen  Gauss 0.034  diffusion 0.034 | unseen  Gauss 0.062  diffusion 0.050
+galaxy 2922: seen  Gauss 0.036  diffusion 0.033 | unseen  Gauss 0.029  diffusion 0.027
+galaxy 3074: seen  Gauss 0.036  diffusion 0.026 | unseen  Gauss 0.024  diffusion 0.018
+galaxy 2034: seen  Gauss 0.029  diffusion 0.029 | unseen  Gauss 0.057  diffusion 0.056
+galaxy 2527: seen  Gauss 0.053  diffusion 0.053 | unseen  Gauss 0.086  diffusion 0.102
+
+mean over 6 galaxies, rms error of posterior mean on bright pixels:
+   seen pixels:   Gaussian 0.039   diffusion 0.036   ratio 0.93
+   unseen pixels: Gaussian 0.048   diffusion 0.048   ratio 0.99
+wrote results/step5_hard_mock.png

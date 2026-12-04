@@ -33,7 +33,7 @@ class Likelihood:
 def posterior_samples(net, sd, lik, n, steps=800, smax=20.0, smin=0.003, seed=0, device="cuda",
                       keep=(), denoiser=None):
     """n posterior samples (n, 64, 64). `keep`: step indices whose denoised estimate D(s_t)
-    is also returned, for movies. `denoiser(x, sigma)` replaces the network if given
+    (with the noisy state s_t and sigma) is also returned, for movies. `denoiser(x, sigma)` replaces the network if given
     (the exact Gaussian-prior check)."""
     if denoiser is None:
         denoiser = lambda x, sig: denoise(net, x, sig, sd)
@@ -48,6 +48,6 @@ def posterior_samples(net, sd, lik, n, steps=800, smax=20.0, smin=0.003, seed=0,
         dv = si**2 - sj**2
         x = x + dv * score + dv.sqrt() * torch.randn(x.shape, device=device, generator=g)
         if i in keep:
-            frames.append(d[:, 0].cpu().numpy())
+            frames.append((d[:, 0].cpu().numpy(), x[:, 0].cpu().numpy(), si.item()))
     out = denoiser(x, s[-1].expand(n))[:, 0].cpu().numpy()
     return (out, frames) if keep else out

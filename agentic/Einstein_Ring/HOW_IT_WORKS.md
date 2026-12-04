@@ -205,6 +205,25 @@ samples would be the mean plus Gaussian static. Mean-squared error of the mean
 doesn't measure that. A longer-trained prior (Adam et al. trained for far longer) and
 a harder setup (a source half off the caustic) are the obvious next tests.
 
+**Harder mock: incomplete data** (`step5_hard_mock.py`, `results/step5_hard_mock.png`).
+The source is off-centre at (0.45″, 0.25″), data are used only in an annulus 0.7–1.9″,
+and S/N is 10. The data then see only 17% of the source pixels. Over 6 random galaxies,
+rms error of the posterior mean on bright pixels:
+
+| | Gaussian prior | Diffusion prior | Ratio |
+|---|---|---|---|
+| Pixels the data see | 0.039 | 0.036 | 0.93 |
+| Pixels the data don't see | 0.048 | 0.048 | 0.99 |
+
+Even where the data are silent, the learned prior's *average* is no better. Both priors
+fall back to "a typical galaxy profile" there. The figure shows the real difference.
+Gaussian-prior samples are the mean plus mottled static, with ringing around the
+constrained region. Diffusion-prior samples are each a smooth, plausible galaxy,
+differing mainly in how far the unseen outskirts extend. So the learned prior buys
+**realistic samples, not a more accurate mean**. It might buy more with a
+longer-trained prior or with metrics that reward realism (morphology statistics,
+clump counts), but this test doesn't show that.
+
 ## Where it sits among methods
 
 - **Not simulation-based inference.** In SBI the likelihood is unknown and a network
