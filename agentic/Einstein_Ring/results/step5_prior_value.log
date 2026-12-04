@@ -1,0 +1,4 @@
+sigma_n   peak S/N   Gaussian-prior error   diffusion-prior error   ratio
+   0.03         33                  0.025                   0.024    0.95
+   0.10         10                  0.036                   0.034    0.95
+   0.30          3                  0.050                   0.048    0.96

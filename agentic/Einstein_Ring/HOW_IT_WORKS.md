@@ -186,6 +186,25 @@ calibration test like TARP (Lemos et al. 2023) on many galaxies would track it.
 
 ---
 
+**Does the learned prior beat the best Gaussian prior?** (`step5_prior_value.py`:
+6 random held-out galaxies; rms error of the posterior mean on bright pixels)
+
+| Noise σ_n | Peak S/N | Gaussian prior (exact) | Diffusion prior | Ratio |
+|---|---|---|---|---|
+| 0.03 | 33 | 0.025 | 0.024 | 0.95 |
+| 0.10 | 10 | 0.036 | 0.034 | 0.95 |
+| 0.30 | 3 | 0.050 | 0.048 | 0.96 |
+
+For the *average* answer, the 15-minute learned prior is only about 5% better than a
+Gaussian prior with the right covariance, at every noise level. That held even at
+S/N 3, where I predicted a large gain. At S/N 33 both errors sit near 0.024, which is
+the HST pixel noise in the "true" stamps themselves (median peak S/N 42), so neither
+method can do better there. The learned prior's real difference is in the
+*individual samples*: they look like galaxies, with clumps and arms, where Gaussian
+samples would be the mean plus Gaussian static. Mean-squared error of the mean
+doesn't measure that. A longer-trained prior (Adam et al. trained for far longer) and
+a harder setup (a source half off the caustic) are the obvious next tests.
+
 ## Where it sits among methods
 
 - **Not simulation-based inference.** In SBI the likelihood is unknown and a network
