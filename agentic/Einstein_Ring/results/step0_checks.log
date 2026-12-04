@@ -1,0 +1,10 @@
+PASS  q->1 limit, max |alpha_SIE - alpha_SIS| (arcsec), q = 1 - 1e-4: 4.00e-05
+PASS  div alpha = 2 kappa, max relative error (q = 0.7, with shear): 8.15e-09
+PASS  curl alpha = 0, max |curl|: 3.38e-07
+PASS  theta_E = 0 gives back the source, max |diff|: 0.0e+00
+PASS  ring radius, brightness-weighted <|theta|> (theta_E = 1.2): 1.20019
+PASS  SIS magnification at beta = 0.3: measured / (2 theta_E / beta = 8): 8.010 / 8 = 1.0012
+PASS  lensed peak / source peak (analytic 1): 1.00000000
+PASS  SIE critical curve = kappa 1/2 ellipse, max relative deviation (grid 0.006"): 1.7e-05
+
+8/8 checks pass
