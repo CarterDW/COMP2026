@@ -360,6 +360,19 @@ planetesimals; state this as an approximation. Run them to 100–200 Myr.
 **Signature figure:** AMD vs time for every system, colored by arm, with the Solar
 System's AMD as a line. Next to it, Lyapunov time vs planet count.
 
+**Result (2026-12-03, `final_arc/longterm_figs.py`, finished runs only; compute frozen).**
+18 systems (arms B and C × 8, no-swarm × 2), cut to embryos + giant at 20 Myr. 7 reached
+120 Myr; the rest stopped at 23–118 Myr (their snapshot history is used to there).
+- Checks: each hand-off reproduces the step-5 planet count and AMD exactly; energy
+  budget median 1e-4, max 8e-4.
+- **Stable? No.** 17 of 18 change their planet count after 20 Myr (59 mergers; 94 small
+  bodies hit the star or were ejected). First merger at a median age of 24 Myr. Counts
+  settle from 5–9 planets to 2–4 by ~40–100 Myr.
+- **Solar-like AMD? Mostly not.** Final/initial AMD: median 0.76 (0.22–4.9); 1 of 18 ends
+  within 2× of the Solar System's 0.0016.
+- **Lyapunov time vs planet count: not made.** The shadow copies were never run (the queue
+  ran the main systems first, then compute froze).
+
 ### Step 9: Website and talk (~3 h)
 
 - **Landing page:** the ledger as a clickable grid. Each ingredient opens its page with

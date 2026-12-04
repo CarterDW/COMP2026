@@ -1,0 +1,31 @@
+=== Check 1: each system's first snapshot has the step-5 final planets (count and AMD) ===
+18 systems: planet counts identical; AMD relative difference at most 0.0e+00: PASS
+
+=== Check 2: energy budget at the last checkpoint, (E + removed - E0) / |E0| ===
+median 9.8e-05, max 8.2e-04 (rung6c_seed7_pl200_inner1.87); PASS against 1e-3 (the step-5 runs' own level)
+
+=== Each system (ages in Myr; planets > 0.05 Mearth inside 5 AU) ===
+system                                      reached   planets               AMD  mergers  removed  giant
+rung6c_seed1_pl200_inner1.87                  120.0    6 -> 3   0.0095 -> 0.0025        3        5    yes
+rung6c_seed2_pl200_inner1.87                  120.0    6 -> 4   0.0094 -> 0.0073        2        5    yes
+rung6c_seed3_pl200_inner1.87                  120.0    4 -> 3   0.0037 -> 0.0076        4        3    yes
+rung6c_seed4_pl200_inner1.87                  118.0    8 -> 2   0.0168 -> 0.0582        5        6    yes
+rung6c_seed5_pl200_inner1.87                   75.0    8 -> 5   0.0217 -> 0.0210        0        5    yes
+rung6c_seed6_pl200_inner1.87                   96.0    6 -> 2   0.0321 -> 0.0111        4        6    yes
+rung6c_seed7_pl200_inner1.87                   55.0    7 -> 3   0.0185 -> 0.0192        5        4    yes
+rung6c_seed8_pl200_inner1.87                   46.0    9 -> 6   0.0742 -> 0.0470        4        3    yes
+rung6c_seed1_pl200_inner1.87_frag             120.0    7 -> 3   0.0211 -> 0.0046        3        5    yes
+rung6c_seed2_pl200_inner1.87_frag             120.0    7 -> 3   0.0420 -> 0.0233        2        9    yes
+rung6c_seed3_pl200_inner1.87_frag              91.0    9 -> 4   0.0077 -> 0.0076        4       11    yes
+rung6c_seed4_pl200_inner1.87_frag             120.0    7 -> 4   0.0212 -> 0.0063        5        7    yes
+rung6c_seed5_pl200_inner1.87_frag             114.0    8 -> 4   0.0258 -> 0.0125        4        6    yes
+rung6c_seed6_pl200_inner1.87_frag             120.0    5 -> 3   0.0076 -> 0.0372        3        3    yes
+rung6c_seed7_pl200_inner1.87_frag              83.0    8 -> 4   0.0078 -> 0.0058        5        7    yes
+rung6c_seed8_pl200_inner1.87_frag             120.0    8 -> 3   0.0322 -> 0.0209        5        8    yes
+rung6c_seed1_inner1.87_frag                    23.0   11 -> 10  0.0488 -> 0.0406        1        1    yes
+rung6c_seed2_inner1.87_frag                    24.0    5 -> 5   0.0332 -> 0.0653        0        0    yes
+
+Stable? 17 of 18 systems changed their planet count after 20 Myr (59 mergers, 94 bodies removed in all).
+   first merger after the hand-off: median age 24 Myr (range 21-61)
+Cooling toward the Solar System? final/initial AMD: median 0.76 (range 0.22-4.87); systems within 2x of the Solar System's 0.0016 at the end: 1 of 18
+Lyapunov time vs planet count: not available (the shadow copies were never run; compute frozen 2026-12-03).
