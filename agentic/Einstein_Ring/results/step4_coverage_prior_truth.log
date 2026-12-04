@@ -1,0 +1,4 @@
+
+20 random held-out galaxies: truth within 1 / 2 std all pixels 0.40 / 0.67, bright pixels 0.36 / 0.63
+target for a perfect posterior with 16 samples (Student-t, 15 dof): 0.67 / 0.93
+chi2/N: median 1.003, range 0.977-1.080

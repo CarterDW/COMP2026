@@ -31,20 +31,23 @@ class Likelihood:
 
 @torch.no_grad()
 def posterior_samples(net, sd, lik, n, steps=800, smax=20.0, smin=0.003, seed=0, device="cuda",
-                      keep=()):
+                      keep=(), denoiser=None):
     """n posterior samples (n, 64, 64). `keep`: step indices whose denoised estimate D(s_t)
-    is also returned, for movies."""
+    is also returned, for movies. `denoiser(x, sigma)` replaces the network if given
+    (the exact Gaussian-prior check)."""
+    if denoiser is None:
+        denoiser = lambda x, sig: denoise(net, x, sig, sd)
     g = torch.Generator(device=device).manual_seed(seed)
     s = torch.tensor(np.geomspace(smax, smin, steps), dtype=torch.float32, device=device)
     x = torch.randn(n, 1, 64, 64, device=device, generator=g) * s[0]
     frames = []
     for i in range(steps - 1):
         si, sj = s[i], s[i + 1]
-        d = denoise(net, x, si.expand(n), sd)
+        d = denoiser(x, si.expand(n))
         score = (d - x) / si**2 + lik.score(x.flatten(1), si).view_as(x)
         dv = si**2 - sj**2
         x = x + dv * score + dv.sqrt() * torch.randn(x.shape, device=device, generator=g)
         if i in keep:
             frames.append(d[:, 0].cpu().numpy())
-    out = denoise(net, x, s[-1].expand(n), sd)[:, 0].cpu().numpy()
+    out = denoiser(x, s[-1].expand(n))[:, 0].cpu().numpy()
     return (out, frames) if keep else out

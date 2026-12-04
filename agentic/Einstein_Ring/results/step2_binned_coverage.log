@@ -1,0 +1,10 @@
+galaxy 1130: pixel noise in the 'true' stamp (edge rows) ~ 0.079; median posterior std 0.027
+   1x1 bins (0.03"): truth within 1 / 2 std 0.41 / 0.70
+   2x2 bins (0.06"): truth within 1 / 2 std 0.39 / 0.68
+   4x4 bins (0.12"): truth within 1 / 2 std 0.48 / 0.76
+   8x8 bins (0.24"): truth within 1 / 2 std 0.47 / 0.77
+galaxy 2541: pixel noise in the 'true' stamp (edge rows) ~ 0.089; median posterior std 0.026
+   1x1 bins (0.03"): truth within 1 / 2 std 0.40 / 0.69
+   2x2 bins (0.06"): truth within 1 / 2 std 0.39 / 0.68
+   4x4 bins (0.12"): truth within 1 / 2 std 0.42 / 0.72
+   8x8 bins (0.24"): truth within 1 / 2 std 0.52 / 0.83

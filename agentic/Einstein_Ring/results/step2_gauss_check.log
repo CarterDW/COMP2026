@@ -1,0 +1,13 @@
+prior covariance eigenvalues: 2.00e-05 .. 1.51e+01
+
+A. sampler vs exact, Gaussian prior, 512 samples:
+   mean offset / exact std: rms 0.303, max 1.113 (sampling noise alone: rms 0.044)
+   std ratio sampler/exact: median 0.923, 5-95% 0.874-0.973 (sampling noise ~ +-0.031)
+
+B. exact Gaussian posterior vs the real (non-Gaussian) hidden galaxy:
+   truth within 1 / 2 std: 0.42 / 0.74; rms error, bright pixels: 0.053
+
+C. diffusion prior, coverage vs number of sampler steps (16 samples):
+   800 steps: truth within 1 / 2 std 0.40 / 0.69; median posterior std 0.0261; rms error bright 0.050
+   3200 steps: truth within 1 / 2 std 0.38 / 0.68; median posterior std 0.0255; rms error bright 0.050
+wrote results/step2_gauss_check_2541.png

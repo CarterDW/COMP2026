@@ -1,0 +1,24 @@
+galaxy  975: within 1/2 std 0.41/0.71, chi2/N 1.029
+galaxy 3061: within 1/2 std 0.42/0.72, chi2/N 1.016
+galaxy 2025: within 1/2 std 0.29/0.55, chi2/N 0.992
+galaxy 2218: within 1/2 std 0.39/0.68, chi2/N 1.017
+galaxy 1626: within 1/2 std 0.35/0.62, chi2/N 1.050
+galaxy  731: within 1/2 std 0.34/0.62, chi2/N 1.046
+galaxy 2596: within 1/2 std 0.58/0.88, chi2/N 1.002
+galaxy  180: within 1/2 std 0.26/0.49, chi2/N 1.008
+galaxy 1525: within 1/2 std 0.28/0.52, chi2/N 1.022
+galaxy  926: within 1/2 std 0.46/0.77, chi2/N 1.013
+galaxy 2673: within 1/2 std 0.24/0.46, chi2/N 1.029
+galaxy 2967: within 1/2 std 0.20/0.38, chi2/N 1.026
+galaxy  387: within 1/2 std 0.35/0.62, chi2/N 1.043
+galaxy   17: within 1/2 std 0.65/0.91, chi2/N 0.985
+galaxy 2909: within 1/2 std 0.43/0.74, chi2/N 1.016
+galaxy 2839: within 1/2 std 0.39/0.66, chi2/N 0.998
+galaxy 1875: within 1/2 std 0.34/0.62, chi2/N 0.999
+galaxy 2706: within 1/2 std 0.49/0.78, chi2/N 0.986
+galaxy 2517: within 1/2 std 0.29/0.54, chi2/N 1.030
+galaxy  427: within 1/2 std 0.35/0.63, chi2/N 0.999
+
+20 random held-out galaxies: truth within 1 / 2 std all pixels 0.38 / 0.65, bright pixels 0.42 / 0.71
+target for a perfect posterior with 16 samples (Student-t, 15 dof): 0.67 / 0.93
+chi2/N: median 1.016, range 0.985-1.050

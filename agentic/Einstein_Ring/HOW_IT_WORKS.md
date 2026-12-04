@@ -162,16 +162,27 @@ It takes about 5 seconds for 8 samples on the GPU.
 featureless static. The clumps and the arm of the hidden galaxies come back in every
 sample, at the right places.
 
-**What didn't, yet:** The error bars are about 1.7× too small (41% inside 1σ, against
-68%). The posterior is **overconfident**. Candidate causes, not yet separated:
-1. The 15-minute prior is imperfect: its galaxies are ~27% too faint on average and
-   slightly too small.
-2. The convolved likelihood is an approximation at intermediate σ.
-3. The true stamps contain HST pixel noise, which no posterior can recover exactly.
+**What didn't:** The error bars are too small. The posterior is **overconfident**.
 
-Plan step 2/4's exact-Gaussian test (swap in a Gaussian prior, where the true
-posterior is known in closed form) would show whether the sampler itself is at fault.
-It was skipped to fit the time budget.
+**Tracking down the overconfidence** (`step2_gauss_check.py`, `step4_coverage.py`;
+logs in `results/`). With 16 samples, a perfect posterior gives 0.67 / 0.93 within
+1 / 2 std (Student-t, 15 degrees of freedom).
+
+| Test | Truth within 1σ / 2σ | What it rules in or out |
+|---|---|---|
+| Sampler with an **exact Gaussian prior**, against the closed-form posterior | std 8% too small, mean off 0.3σ | The sampling algorithm itself is only slightly off when the score is exact |
+| 800 → 3200 sampler steps (diffusion prior) | 0.40/0.69 → 0.38/0.68 | Not time-step discretization |
+| Binning truth and samples to 0.24″ | 0.40 → 0.52 at 1σ | Pixel noise in the "true" stamp is a minor part |
+| **20 random** held-out galaxies (not hand-picked) | 0.38 / 0.65 | Not my choice of unusual galaxies |
+| **Truths drawn from the prior itself** (prior right by construction) | **0.40 / 0.67** | **The overconfidence is in the posterior sampling with the learned prior**, not a mismatch between the prior and real galaxies |
+
+In Gaussian terms, 0.40 / 0.67 means the posterior std is about 2× too small. The
+sampler is nearly exact with the exact Gaussian score, but not with the learned score.
+So the suspects are the learned denoiser's errors at small σ (a bias shared by all
+samples doesn't widen their spread) and the convolved-likelihood approximation, which
+is exact only for a Gaussian prior. Possible fixes, not tried: a longer-trained prior,
+Langevin corrector steps, or a sampler with an exact likelihood treatment. A
+calibration test like TARP (Lemos et al. 2023) on many galaxies would track it.
 
 ---
 
