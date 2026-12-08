@@ -297,3 +297,33 @@ cb.set_label("z  (blue: lower without it, orange: higher; clipped at ±5)", font
 save(fig, PLOTS, "necessity_matrix.png")
 
 (HERE / "ladder_scorecard.txt").write_text("\n".join(lines) + "\n")
+
+# ------------------------------------------------------------------ the talk version of the matrix: plain words, same numbers
+PLAIN_ROWS = ["No fragmentation\n(perfect mergers)", "No planetesimal swarm", "No giant planet",
+              "Stronger gas damping\n(compared at 13 Myr)", "Weaker gas damping\n(not finished)"]
+PLAIN_COLS = ["number of\nplanets", "biggest\nplanet's mass", "where the\nbiggest is", "how excited\nthe orbits are",
+              "how bunched\ntogether", "mass inside\n1.5 AU", "mass in the\nMars zone"]
+fig, ax = plt.subplots(figsize=(13, 5.6))
+ax.imshow(np.where(np.isfinite(shown), shown, 0), cmap=cmap, vmin=-5, vmax=5, aspect="auto")
+for i in range(Z.shape[0]):
+    for j in range(Z.shape[1]):
+        if not np.isfinite(Z[i, j]):
+            ax.add_patch(Rectangle((j - 0.5, i - 0.5), 1, 1, facecolor="white", edgecolor=GRID, hatch="///", lw=0))
+            continue
+        strong = abs(Z[i, j]) > BAR
+        ax.text(j, i, f"{Z[i, j]:+.1f}", ha="center", va="center", fontsize=13, color=INK,
+                fontweight="bold" if strong else None)
+        if strong:
+            ax.add_patch(Rectangle((j - 0.47, i - 0.47), 0.94, 0.94, fill=False, edgecolor=INK, lw=2))
+ax.set_xticks(range(len(COLS)), PLAIN_COLS, fontsize=12)
+ax.set_yticks(range(len(PLAIN_ROWS)), PLAIN_ROWS, fontsize=12.5)
+ax.xaxis.tick_top()
+ax.tick_params(length=0)
+for s in ax.spines.values():
+    s.set_visible(False)
+cb = fig.colorbar(sm, ax=ax, fraction=0.025, pad=0.02)
+cb.set_label("change, in units of the normal\nrun-to-run variation", fontsize=11)
+cb.set_ticks([-4, -2, 0, 2, 4], labels=["−4\nlower", "−2", "0", "+2", "+4\nhigher"])
+fig.text(0.01, 0.015, "Boxed: changed by more than twice the normal variation, so that physics is needed for that number.",
+         fontsize=11, color=MUTED)
+save(fig, PLOTS, "necessity_matrix_talk.png")

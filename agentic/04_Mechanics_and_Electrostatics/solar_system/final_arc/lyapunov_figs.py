@@ -181,3 +181,26 @@ fig.suptitle("Step 7: two copies of the Solar System, one with Earth shifted by 
 PLOTS.mkdir(exist_ok=True)
 save(fig, PLOTS, "lyapunov_fan.png")
 (HERE / "lyapunov_log.txt").write_text("\n".join(lines) + "\n")
+
+# ------------------------------------------------------------------ the talk version: one panel, in km, the 15 m nudge highlighted
+AU_KM = 1.495978707e8
+fig, ax = plt.subplots(figsize=(13, 5.4))
+for name, lw, label in (("d1e-06", 1.6, "Earth nudged by 150 km"), ("d1e-08", 1.6, "nudged by 1.5 km"),
+                        ("d1e-10", 3.2, "nudged by 15 m")):
+    t, dp, ds, delta = runs[name]
+    tc, yp = binned(t, dp, 0.25)
+    ax.semilogy(tc, yp * AU_KM, color=ORANGE if name == "d1e-10" else colors[name], lw=lw, label=label)
+ax.axhline(HORIZON_AU * AU_KM, color=INK, lw=1.2, ls="--")
+ax.text(46, HORIZON_AU * AU_KM * 1.35, "150,000 km", color=INK, fontsize=12, ha="right")
+t15 = hor[1e-10]
+ax.plot([t15], [HORIZON_AU * AU_KM], "o", color=ORANGE, ms=11, mec="white", mew=1.5, zorder=5)
+ax.annotate(f"15 m becomes 150,000 km\nafter {t15:.0f} million years", (t15, HORIZON_AU * AU_KM),
+            xytext=(t15 + 6, HORIZON_AU * AU_KM * 0.02), fontsize=12.5, color=INK,
+            arrowprops=dict(arrowstyle="->", color=INK, lw=1.2))
+ax.set_xlabel("time [million years]", fontsize=12.5)
+ax.set_ylabel("how far apart the two Earths are [km]", fontsize=12.5)
+ax.set_xlim(0, 50)
+ax.tick_params(labelsize=11)
+style(ax)
+ax.legend(frameon=False, fontsize=12, loc="lower right")
+save(fig, PLOTS, "lyapunov_talk.png")
